@@ -1,0 +1,961 @@
+{
+  "presentationOnly": true,
+  "tables": {
+    "SubscriptionPlans": {
+      "area": "platform",
+      "tenantScoped": false,
+      "key": "PlanID",
+      "columns": [
+        {"name": "PlanID", "type": "int", "primaryKey": true},
+        {"name": "PlanCode", "type": "nvarchar"},
+        {"name": "PlanName", "type": "nvarchar"},
+        {"name": "MaxEmployees", "type": "int"},
+        {"name": "MaxBranches", "type": "int"},
+        {"name": "MonthlyPrice", "type": "decimal"},
+        {"name": "Currency", "type": "char"},
+        {"name": "IsActive", "type": "bit"},
+        {"name": "CreatedAt", "type": "datetime2"}
+      ],
+      "references": {}
+    },
+    "Companies": {
+      "area": "platform",
+      "tenantScoped": false,
+      "key": "CompanyID",
+      "columns": [
+        {"name": "CompanyID", "type": "int", "primaryKey": true},
+        {"name": "CompanyCode", "type": "nvarchar"},
+        {"name": "CompanyName", "type": "nvarchar"},
+        {"name": "Email", "type": "nvarchar"},
+        {"name": "Phone", "type": "nvarchar"},
+        {"name": "Address", "type": "nvarchar"},
+        {"name": "TimeZoneName", "type": "nvarchar"},
+        {"name": "DefaultCurrency", "type": "char"},
+        {"name": "CompanyStatus", "type": "nvarchar"},
+        {"name": "CreatedAt", "type": "datetime2"}
+      ],
+      "references": {}
+    },
+    "CompanySubscriptions": {
+      "area": "platform",
+      "tenantScoped": true,
+      "key": "SubscriptionID",
+      "columns": [
+        {"name": "SubscriptionID", "type": "int", "primaryKey": true},
+        {"name": "CompanyID", "type": "int"},
+        {"name": "PlanID", "type": "int"},
+        {"name": "StartDate", "type": "date"},
+        {"name": "EndDate", "type": "date"},
+        {"name": "SubscriptionStatus", "type": "nvarchar"},
+        {"name": "CreatedAt", "type": "datetime2"}
+      ],
+      "references": {
+        "CompanyID": {"table": "Companies", "key": "CompanyID"},
+        "PlanID": {"table": "SubscriptionPlans", "key": "PlanID"}
+      }
+    },
+    "SubscriptionInvoices": {
+      "area": "platform",
+      "tenantScoped": true,
+      "key": "InvoiceID",
+      "columns": [
+        {"name": "InvoiceID", "type": "int", "primaryKey": true},
+        {"name": "CompanyID", "type": "int"},
+        {"name": "SubscriptionID", "type": "int"},
+        {"name": "InvoiceNumber", "type": "nvarchar"},
+        {"name": "Amount", "type": "decimal"},
+        {"name": "Currency", "type": "char"},
+        {"name": "IssueDate", "type": "date"},
+        {"name": "DueDate", "type": "date"},
+        {"name": "PaidAt", "type": "datetime2"},
+        {"name": "InvoiceStatus", "type": "nvarchar"}
+      ],
+      "references": {
+        "CompanyID": {"table": "Companies", "key": "CompanyID"},
+        "SubscriptionID": {"table": "CompanySubscriptions", "key": "SubscriptionID", "sameCompany": true}
+      }
+    },
+    "PlatformUsers": {
+      "area": "platform",
+      "tenantScoped": false,
+      "key": "PlatformUserID",
+      "sensitive": true,
+      "columns": [
+        {"name": "PlatformUserID", "type": "int", "primaryKey": true},
+        {"name": "Username", "type": "nvarchar"},
+        {"name": "Email", "type": "nvarchar"},
+        {"name": "PasswordHash", "type": "nvarchar", "sensitive": true},
+        {"name": "PlatformRole", "type": "nvarchar"},
+        {"name": "FailedLoginAttempts", "type": "int"},
+        {"name": "IsLocked", "type": "bit"},
+        {"name": "IsActive", "type": "bit"},
+        {"name": "LastLoginAt", "type": "datetime2"},
+        {"name": "CreatedAt", "type": "datetime2"}
+      ],
+      "references": {}
+    },
+    "PlatformAuditLogs": {
+      "area": "platform",
+      "tenantScoped": true,
+      "readOnly": true,
+      "key": "AuditLogID",
+      "columns": [
+        {"name": "AuditLogID", "type": "bigint", "primaryKey": true},
+        {"name": "PlatformUserID", "type": "int"},
+        {"name": "CompanyID", "type": "int"},
+        {"name": "ActionType", "type": "nvarchar"},
+        {"name": "Details", "type": "nvarchar"},
+        {"name": "IPAddress", "type": "nvarchar"},
+        {"name": "ActionDate", "type": "datetime2"}
+      ],
+      "references": {
+        "PlatformUserID": {"table": "PlatformUsers", "key": "PlatformUserID"},
+        "CompanyID": {"table": "Companies", "key": "CompanyID"}
+      }
+    },
+    "Departments": {
+      "area": "dbo",
+      "tenantScoped": true,
+      "key": "DepartmentID",
+      "columns": [
+        {"name": "DepartmentID", "type": "int", "primaryKey": true},
+        {"name": "CompanyID", "type": "int"},
+        {"name": "DepartmentCode", "type": "nvarchar"},
+        {"name": "DepartmentName", "type": "nvarchar"},
+        {"name": "Description", "type": "nvarchar"},
+        {"name": "IsActive", "type": "bit"},
+        {"name": "CreatedAt", "type": "datetime2"}
+      ],
+      "references": {"CompanyID": {"table": "Companies", "key": "CompanyID"}}
+    },
+    "JobPositions": {
+      "area": "dbo",
+      "tenantScoped": true,
+      "key": "JobPositionID",
+      "columns": [
+        {"name": "JobPositionID", "type": "int", "primaryKey": true},
+        {"name": "CompanyID", "type": "int"},
+        {"name": "DepartmentID", "type": "int"},
+        {"name": "PositionCode", "type": "nvarchar"},
+        {"name": "PositionName", "type": "nvarchar"},
+        {"name": "Description", "type": "nvarchar"},
+        {"name": "IsActive", "type": "bit"},
+        {"name": "CreatedAt", "type": "datetime2"}
+      ],
+      "references": {
+        "CompanyID": {"table": "Companies", "key": "CompanyID"},
+        "DepartmentID": {"table": "Departments", "key": "DepartmentID", "sameCompany": true}
+      }
+    },
+    "Employees": {
+      "area": "dbo",
+      "tenantScoped": true,
+      "key": "EmployeeID",
+      "columns": [
+        {"name": "EmployeeID", "type": "int", "primaryKey": true},
+        {"name": "CompanyID", "type": "int"},
+        {"name": "JobPositionID", "type": "int"},
+        {"name": "EmployeeNumber", "type": "nvarchar"},
+        {"name": "FirstName", "type": "nvarchar"},
+        {"name": "LastName", "type": "nvarchar"},
+        {"name": "Gender", "type": "nvarchar"},
+        {"name": "DateOfBirth", "type": "date"},
+        {"name": "NationalID", "type": "nvarchar"},
+        {"name": "Email", "type": "nvarchar"},
+        {"name": "Phone", "type": "nvarchar"},
+        {"name": "Address", "type": "nvarchar"},
+        {"name": "HireDate", "type": "date"},
+        {"name": "EmploymentStatus", "type": "nvarchar"},
+        {"name": "CreatedAt", "type": "datetime2"}
+      ],
+      "references": {
+        "CompanyID": {"table": "Companies", "key": "CompanyID"},
+        "JobPositionID": {"table": "JobPositions", "key": "JobPositionID", "sameCompany": true}
+      }
+    },
+    "EmploymentContracts": {
+      "area": "dbo",
+      "tenantScoped": true,
+      "key": "ContractID",
+      "columns": [
+        {"name": "ContractID", "type": "int", "primaryKey": true},
+        {"name": "CompanyID", "type": "int"},
+        {"name": "EmployeeID", "type": "int"},
+        {"name": "ContractNumber", "type": "nvarchar"},
+        {"name": "ContractType", "type": "nvarchar"},
+        {"name": "ContractStatus", "type": "nvarchar"},
+        {"name": "StartDate", "type": "date"},
+        {"name": "EndDate", "type": "date"},
+        {"name": "BasicSalary", "type": "decimal"},
+        {"name": "SalaryCurrency", "type": "char"},
+        {"name": "Notes", "type": "nvarchar"},
+        {"name": "CreatedAt", "type": "datetime2"}
+      ],
+      "references": {
+        "CompanyID": {"table": "Companies", "key": "CompanyID"},
+        "EmployeeID": {"table": "Employees", "key": "EmployeeID", "sameCompany": true}
+      }
+    },
+    "Users": {
+      "area": "dbo",
+      "tenantScoped": true,
+      "key": "UserID",
+      "sensitive": true,
+      "columns": [
+        {"name": "UserID", "type": "int", "primaryKey": true},
+        {"name": "CompanyID", "type": "int"},
+        {"name": "EmployeeID", "type": "int"},
+        {"name": "Username", "type": "nvarchar"},
+        {"name": "Email", "type": "nvarchar"},
+        {"name": "PasswordHash", "type": "nvarchar", "sensitive": true},
+        {"name": "FailedLoginAttempts", "type": "int"},
+        {"name": "IsLocked", "type": "bit"},
+        {"name": "IsActive", "type": "bit"},
+        {"name": "LastLoginAt", "type": "datetime2"},
+        {"name": "CreatedAt", "type": "datetime2"}
+      ],
+      "references": {
+        "CompanyID": {"table": "Companies", "key": "CompanyID"},
+        "EmployeeID": {"table": "Employees", "key": "EmployeeID", "sameCompany": true}
+      }
+    },
+    "Roles": {
+      "area": "dbo",
+      "tenantScoped": true,
+      "key": "RoleID",
+      "columns": [
+        {"name": "RoleID", "type": "int", "primaryKey": true},
+        {"name": "CompanyID", "type": "int"},
+        {"name": "RoleCode", "type": "nvarchar"},
+        {"name": "RoleName", "type": "nvarchar"},
+        {"name": "Description", "type": "nvarchar"},
+        {"name": "IsSystemRole", "type": "bit"},
+        {"name": "IsActive", "type": "bit"},
+        {"name": "CreatedAt", "type": "datetime2"}
+      ],
+      "references": {"CompanyID": {"table": "Companies", "key": "CompanyID"}}
+    },
+    "Permissions": {
+      "area": "dbo",
+      "tenantScoped": false,
+      "key": "PermissionID",
+      "columns": [
+        {"name": "PermissionID", "type": "int", "primaryKey": true},
+        {"name": "PermissionCode", "type": "nvarchar"},
+        {"name": "PermissionName", "type": "nvarchar"},
+        {"name": "ModuleName", "type": "nvarchar"},
+        {"name": "Description", "type": "nvarchar"}
+      ],
+      "references": {}
+    },
+    "UserRoles": {
+      "area": "dbo",
+      "tenantScoped": true,
+      "key": "UserRoleID",
+      "columns": [
+        {"name": "UserRoleID", "type": "int", "primaryKey": true},
+        {"name": "CompanyID", "type": "int"},
+        {"name": "UserID", "type": "int"},
+        {"name": "RoleID", "type": "int"},
+        {"name": "AssignedByUserID", "type": "int"},
+        {"name": "AssignedAt", "type": "datetime2"}
+      ],
+      "references": {
+        "CompanyID": {"table": "Companies", "key": "CompanyID"},
+        "UserID": {"table": "Users", "key": "UserID", "sameCompany": true},
+        "RoleID": {"table": "Roles", "key": "RoleID", "sameCompany": true},
+        "AssignedByUserID": {"table": "Users", "key": "UserID", "sameCompany": true}
+      }
+    },
+    "RolePermissions": {
+      "area": "dbo",
+      "tenantScoped": true,
+      "key": "RolePermissionID",
+      "columns": [
+        {"name": "RolePermissionID", "type": "int", "primaryKey": true},
+        {"name": "CompanyID", "type": "int"},
+        {"name": "RoleID", "type": "int"},
+        {"name": "PermissionID", "type": "int"},
+        {"name": "AssignedByUserID", "type": "int"},
+        {"name": "AssignedAt", "type": "datetime2"}
+      ],
+      "references": {
+        "CompanyID": {"table": "Companies", "key": "CompanyID"},
+        "RoleID": {"table": "Roles", "key": "RoleID", "sameCompany": true},
+        "PermissionID": {"table": "Permissions", "key": "PermissionID"},
+        "AssignedByUserID": {"table": "Users", "key": "UserID", "sameCompany": true}
+      }
+    },
+    "WorkSchedules": {
+      "area": "dbo",
+      "tenantScoped": true,
+      "key": "WorkScheduleID",
+      "columns": [
+        {"name": "WorkScheduleID", "type": "int", "primaryKey": true},
+        {"name": "CompanyID", "type": "int"},
+        {"name": "ScheduleCode", "type": "nvarchar"},
+        {"name": "ScheduleName", "type": "nvarchar"},
+        {"name": "ScheduleType", "type": "nvarchar"},
+        {"name": "StartTime", "type": "time"},
+        {"name": "EndTime", "type": "time"},
+        {"name": "BreakDurationMinutes", "type": "int"},
+        {"name": "IsFlexible", "type": "bit"},
+        {"name": "IsActive", "type": "bit"},
+        {"name": "CreatedAt", "type": "datetime2"}
+      ],
+      "references": {"CompanyID": {"table": "Companies", "key": "CompanyID"}}
+    },
+    "WorkScheduleDays": {
+      "area": "dbo",
+      "tenantScoped": true,
+      "key": "WorkScheduleDayID",
+      "columns": [
+        {"name": "WorkScheduleDayID", "type": "int", "primaryKey": true},
+        {"name": "CompanyID", "type": "int"},
+        {"name": "WorkScheduleID", "type": "int"},
+        {"name": "DayOfWeek", "type": "tinyint"},
+        {"name": "IsWorkingDay", "type": "bit"},
+        {"name": "CreatedAt", "type": "datetime2"}
+      ],
+      "references": {
+        "CompanyID": {"table": "Companies", "key": "CompanyID"},
+        "WorkScheduleID": {"table": "WorkSchedules", "key": "WorkScheduleID", "sameCompany": true}
+      }
+    },
+    "WorkScheduleFlexRules": {
+      "area": "dbo",
+      "tenantScoped": true,
+      "key": "FlexRuleID",
+      "columns": [
+        {"name": "FlexRuleID", "type": "int", "primaryKey": true},
+        {"name": "CompanyID", "type": "int"},
+        {"name": "WorkScheduleID", "type": "int"},
+        {"name": "WindowStartTime", "type": "time"},
+        {"name": "WindowEndTime", "type": "time"},
+        {"name": "RequiredDailyMinutes", "type": "int"},
+        {"name": "RequiredWeeklyMinutes", "type": "int"},
+        {"name": "CreatedAt", "type": "datetime2"}
+      ],
+      "references": {
+        "CompanyID": {"table": "Companies", "key": "CompanyID"},
+        "WorkScheduleID": {"table": "WorkSchedules", "key": "WorkScheduleID", "sameCompany": true}
+      }
+    },
+    "WorkScheduleShifts": {
+      "area": "dbo",
+      "tenantScoped": true,
+      "key": "ShiftID",
+      "columns": [
+        {"name": "ShiftID", "type": "int", "primaryKey": true},
+        {"name": "CompanyID", "type": "int"},
+        {"name": "WorkScheduleDayID", "type": "int"},
+        {"name": "ShiftName", "type": "nvarchar"},
+        {"name": "StartTime", "type": "time"},
+        {"name": "EndTime", "type": "time"},
+        {"name": "EndsNextDay", "type": "bit"},
+        {"name": "BreakDurationMinutes", "type": "int"},
+        {"name": "IsActive", "type": "bit"},
+        {"name": "CreatedAt", "type": "datetime2"}
+      ],
+      "references": {
+        "CompanyID": {"table": "Companies", "key": "CompanyID"},
+        "WorkScheduleDayID": {"table": "WorkScheduleDays", "key": "WorkScheduleDayID", "sameCompany": true}
+      }
+    },
+    "Branches": {
+      "area": "dbo",
+      "tenantScoped": true,
+      "key": "BranchID",
+      "columns": [
+        {"name": "BranchID", "type": "int", "primaryKey": true},
+        {"name": "CompanyID", "type": "int"},
+        {"name": "BranchCode", "type": "nvarchar"},
+        {"name": "BranchName", "type": "nvarchar"},
+        {"name": "Address", "type": "nvarchar"},
+        {"name": "Latitude", "type": "decimal"},
+        {"name": "Longitude", "type": "decimal"},
+        {"name": "AllowedRadiusMeters", "type": "int"},
+        {"name": "DefaultWorkScheduleID", "type": "int"},
+        {"name": "IsMainBranch", "type": "bit"},
+        {"name": "IsActive", "type": "bit"},
+        {"name": "CreatedAt", "type": "datetime2"}
+      ],
+      "references": {
+        "CompanyID": {"table": "Companies", "key": "CompanyID"},
+        "DefaultWorkScheduleID": {"table": "WorkSchedules", "key": "WorkScheduleID", "sameCompany": true}
+      }
+    },
+    "EmployeeBranchAssignments": {
+      "area": "dbo",
+      "tenantScoped": true,
+      "key": "AssignmentID",
+      "columns": [
+        {"name": "AssignmentID", "type": "int", "primaryKey": true},
+        {"name": "CompanyID", "type": "int"},
+        {"name": "EmployeeID", "type": "int"},
+        {"name": "BranchID", "type": "int"},
+        {"name": "AssignmentType", "type": "nvarchar"},
+        {"name": "AssignmentStatus", "type": "nvarchar"},
+        {"name": "EffectiveFrom", "type": "date"},
+        {"name": "EffectiveTo", "type": "date"},
+        {"name": "WorkScheduleOverrideID", "type": "int"},
+        {"name": "Reason", "type": "nvarchar"},
+        {"name": "RequestedByUserID", "type": "int"},
+        {"name": "ApprovedByUserID", "type": "int"},
+        {"name": "ApprovedAt", "type": "datetime2"},
+        {"name": "CreatedAt", "type": "datetime2"}
+      ],
+      "references": {
+        "CompanyID": {"table": "Companies", "key": "CompanyID"},
+        "EmployeeID": {"table": "Employees", "key": "EmployeeID", "sameCompany": true},
+        "BranchID": {"table": "Branches", "key": "BranchID", "sameCompany": true},
+        "WorkScheduleOverrideID": {"table": "WorkSchedules", "key": "WorkScheduleID", "sameCompany": true},
+        "RequestedByUserID": {"table": "Users", "key": "UserID", "sameCompany": true},
+        "ApprovedByUserID": {"table": "Users", "key": "UserID", "sameCompany": true}
+      }
+    },
+    "EmployeeScheduleAssignments": {
+      "area": "dbo",
+      "tenantScoped": true,
+      "key": "AssignmentID",
+      "columns": [
+        {"name": "AssignmentID", "type": "int", "primaryKey": true},
+        {"name": "CompanyID", "type": "int"},
+        {"name": "EmployeeID", "type": "int"},
+        {"name": "WorkScheduleID", "type": "int"},
+        {"name": "EffectiveFrom", "type": "date"},
+        {"name": "EffectiveTo", "type": "date"},
+        {"name": "CreatedAt", "type": "datetime2"}
+      ],
+      "references": {
+        "CompanyID": {"table": "Companies", "key": "CompanyID"},
+        "EmployeeID": {"table": "Employees", "key": "EmployeeID", "sameCompany": true},
+        "WorkScheduleID": {"table": "WorkSchedules", "key": "WorkScheduleID", "sameCompany": true}
+      }
+    },
+    "Attendance": {
+      "area": "dbo",
+      "tenantScoped": true,
+      "key": "AttendanceID",
+      "columns": [
+        {"name": "AttendanceID", "type": "int", "primaryKey": true},
+        {"name": "CompanyID", "type": "int"},
+        {"name": "EmployeeID", "type": "int"},
+        {"name": "BranchID", "type": "int"},
+        {"name": "ShiftID", "type": "int"},
+        {"name": "AttendanceDate", "type": "date"},
+        {"name": "AttendanceStatus", "type": "nvarchar"},
+        {"name": "CheckInAt", "type": "datetime2"},
+        {"name": "CheckInSource", "type": "nvarchar"},
+        {"name": "CheckInByUserID", "type": "int"},
+        {"name": "CheckInLatitude", "type": "decimal"},
+        {"name": "CheckInLongitude", "type": "decimal"},
+        {"name": "CheckInAccuracyMeters", "type": "decimal"},
+        {"name": "CheckInRecordedAt", "type": "datetime2"},
+        {"name": "CheckOutAt", "type": "datetime2"},
+        {"name": "CheckOutSource", "type": "nvarchar"},
+        {"name": "CheckOutByUserID", "type": "int"},
+        {"name": "CheckOutLatitude", "type": "decimal"},
+        {"name": "CheckOutLongitude", "type": "decimal"},
+        {"name": "CheckOutAccuracyMeters", "type": "decimal"},
+        {"name": "CheckOutRecordedAt", "type": "datetime2"},
+        {"name": "Notes", "type": "nvarchar"},
+        {"name": "CreatedAt", "type": "datetime2"}
+      ],
+      "references": {
+        "CompanyID": {"table": "Companies", "key": "CompanyID"},
+        "EmployeeID": {"table": "Employees", "key": "EmployeeID", "sameCompany": true},
+        "BranchID": {"table": "Branches", "key": "BranchID", "sameCompany": true},
+        "ShiftID": {"table": "WorkScheduleShifts", "key": "ShiftID", "sameCompany": true},
+        "CheckInByUserID": {"table": "Users", "key": "UserID", "sameCompany": true},
+        "CheckOutByUserID": {"table": "Users", "key": "UserID", "sameCompany": true}
+      }
+    },
+    "AttendanceEvaluations": {
+      "area": "dbo",
+      "tenantScoped": true,
+      "key": "EvaluationID",
+      "columns": [
+        {"name": "EvaluationID", "type": "int", "primaryKey": true},
+        {"name": "CompanyID", "type": "int"},
+        {"name": "EmployeeID", "type": "int"},
+        {"name": "WorkDate", "type": "date"},
+        {"name": "WorkScheduleID", "type": "int"},
+        {"name": "ShiftID", "type": "int"},
+        {"name": "BranchID", "type": "int"},
+        {"name": "AssignmentID", "type": "int"},
+        {"name": "EvaluationType", "type": "nvarchar"},
+        {"name": "ScheduledStartAt", "type": "datetime2"},
+        {"name": "ScheduledEndAt", "type": "datetime2"},
+        {"name": "RequiredMinutes", "type": "int"},
+        {"name": "ActualMinutes", "type": "int"},
+        {"name": "LateMinutes", "type": "int"},
+        {"name": "EarlyLeaveMinutes", "type": "int"},
+        {"name": "OvertimeMinutes", "type": "int"},
+        {"name": "ShortageMinutes", "type": "computed", "computed": true},
+        {"name": "EvaluationStatus", "type": "nvarchar"},
+        {"name": "EvaluatedAt", "type": "datetime2"},
+        {"name": "Notes", "type": "nvarchar"}
+      ],
+      "references": {
+        "CompanyID": {"table": "Companies", "key": "CompanyID"},
+        "EmployeeID": {"table": "Employees", "key": "EmployeeID", "sameCompany": true},
+        "WorkScheduleID": {"table": "WorkSchedules", "key": "WorkScheduleID", "sameCompany": true},
+        "ShiftID": {"table": "WorkScheduleShifts", "key": "ShiftID", "sameCompany": true},
+        "BranchID": {"table": "Branches", "key": "BranchID", "sameCompany": true},
+        "AssignmentID": {"table": "EmployeeBranchAssignments", "key": "AssignmentID", "sameCompany": true}
+      }
+    },
+    "WorkTimeShortfalls": {
+      "area": "dbo",
+      "tenantScoped": true,
+      "key": "ShortfallID",
+      "columns": [
+        {"name": "ShortfallID", "type": "int", "primaryKey": true},
+        {"name": "CompanyID", "type": "int"},
+        {"name": "EmployeeID", "type": "int"},
+        {"name": "BranchID", "type": "int"},
+        {"name": "WorkScheduleID", "type": "int"},
+        {"name": "AssignmentID", "type": "int"},
+        {"name": "EvaluationType", "type": "nvarchar"},
+        {"name": "PeriodStartDate", "type": "date"},
+        {"name": "PeriodEndDate", "type": "date"},
+        {"name": "RequiredMinutes", "type": "int"},
+        {"name": "ActualMinutes", "type": "int"},
+        {"name": "ShortageMinutes", "type": "computed", "computed": true},
+        {"name": "ReviewStatus", "type": "nvarchar"},
+        {"name": "Notes", "type": "nvarchar"},
+        {"name": "CreatedAt", "type": "datetime2"}
+      ],
+      "references": {
+        "CompanyID": {"table": "Companies", "key": "CompanyID"},
+        "EmployeeID": {"table": "Employees", "key": "EmployeeID", "sameCompany": true},
+        "BranchID": {"table": "Branches", "key": "BranchID", "sameCompany": true},
+        "WorkScheduleID": {"table": "WorkSchedules", "key": "WorkScheduleID", "sameCompany": true},
+        "AssignmentID": {"table": "EmployeeBranchAssignments", "key": "AssignmentID", "sameCompany": true}
+      }
+    },
+    "WorkTimeShortfallDecisions": {
+      "area": "dbo",
+      "tenantScoped": true,
+      "key": "DecisionID",
+      "columns": [
+        {"name": "DecisionID", "type": "int", "primaryKey": true},
+        {"name": "CompanyID", "type": "int"},
+        {"name": "ShortfallID", "type": "int"},
+        {"name": "DecisionType", "type": "nvarchar"},
+        {"name": "DeductionMinutes", "type": "int"},
+        {"name": "DecisionReason", "type": "nvarchar"},
+        {"name": "DecidedByUserID", "type": "int"},
+        {"name": "DecidedAt", "type": "datetime2"}
+      ],
+      "references": {
+        "CompanyID": {"table": "Companies", "key": "CompanyID"},
+        "ShortfallID": {"table": "WorkTimeShortfalls", "key": "ShortfallID", "sameCompany": true},
+        "DecidedByUserID": {"table": "Users", "key": "UserID", "sameCompany": true}
+      }
+    },
+    "LeaveTypes": {
+      "area": "dbo",
+      "tenantScoped": true,
+      "key": "LeaveTypeID",
+      "columns": [
+        {"name": "LeaveTypeID", "type": "int", "primaryKey": true},
+        {"name": "CompanyID", "type": "int"},
+        {"name": "LeaveTypeCode", "type": "nvarchar"},
+        {"name": "LeaveTypeName", "type": "nvarchar"},
+        {"name": "Description", "type": "nvarchar"},
+        {"name": "IsPaid", "type": "bit"},
+        {"name": "DefaultAnnualAllowance", "type": "decimal"},
+        {"name": "IsActive", "type": "bit"},
+        {"name": "CreatedAt", "type": "datetime2"}
+      ],
+      "references": {"CompanyID": {"table": "Companies", "key": "CompanyID"}}
+    },
+    "LeaveRequests": {
+      "area": "dbo",
+      "tenantScoped": true,
+      "key": "LeaveRequestID",
+      "columns": [
+        {"name": "LeaveRequestID", "type": "int", "primaryKey": true},
+        {"name": "CompanyID", "type": "int"},
+        {"name": "EmployeeID", "type": "int"},
+        {"name": "LeaveTypeID", "type": "int"},
+        {"name": "StartDate", "type": "date"},
+        {"name": "EndDate", "type": "date"},
+        {"name": "Reason", "type": "nvarchar"},
+        {"name": "RequestDate", "type": "datetime2"},
+        {"name": "RequestStatus", "type": "nvarchar"},
+        {"name": "ReviewedByEmployeeID", "type": "int"},
+        {"name": "ReviewedAt", "type": "datetime2"},
+        {"name": "ReviewNotes", "type": "nvarchar"},
+        {"name": "CreatedAt", "type": "datetime2"}
+      ],
+      "references": {
+        "CompanyID": {"table": "Companies", "key": "CompanyID"},
+        "EmployeeID": {"table": "Employees", "key": "EmployeeID", "sameCompany": true},
+        "LeaveTypeID": {"table": "LeaveTypes", "key": "LeaveTypeID", "sameCompany": true},
+        "ReviewedByEmployeeID": {"table": "Employees", "key": "EmployeeID", "sameCompany": true}
+      }
+    },
+    "LeaveBalances": {
+      "area": "dbo",
+      "tenantScoped": true,
+      "key": "LeaveBalanceID",
+      "columns": [
+        {"name": "LeaveBalanceID", "type": "int", "primaryKey": true},
+        {"name": "CompanyID", "type": "int"},
+        {"name": "EmployeeID", "type": "int"},
+        {"name": "LeaveTypeID", "type": "int"},
+        {"name": "BalanceYear", "type": "smallint"},
+        {"name": "OpeningBalance", "type": "decimal"},
+        {"name": "AccruedDays", "type": "decimal"},
+        {"name": "AdjustedDays", "type": "decimal"},
+        {"name": "UsedDays", "type": "decimal"},
+        {"name": "CreatedAt", "type": "datetime2"}
+      ],
+      "references": {
+        "CompanyID": {"table": "Companies", "key": "CompanyID"},
+        "EmployeeID": {"table": "Employees", "key": "EmployeeID", "sameCompany": true},
+        "LeaveTypeID": {"table": "LeaveTypes", "key": "LeaveTypeID", "sameCompany": true}
+      }
+    },
+    "LeaveBalanceTransactions": {
+      "area": "dbo",
+      "tenantScoped": true,
+      "key": "TransactionID",
+      "columns": [
+        {"name": "TransactionID", "type": "int", "primaryKey": true},
+        {"name": "CompanyID", "type": "int"},
+        {"name": "LeaveBalanceID", "type": "int"},
+        {"name": "LeaveRequestID", "type": "int"},
+        {"name": "TransactionType", "type": "nvarchar"},
+        {"name": "DaysChange", "type": "decimal"},
+        {"name": "TransactionReason", "type": "nvarchar"},
+        {"name": "CreatedByUserID", "type": "int"},
+        {"name": "CreatedAt", "type": "datetime2"}
+      ],
+      "references": {
+        "CompanyID": {"table": "Companies", "key": "CompanyID"},
+        "LeaveBalanceID": {"table": "LeaveBalances", "key": "LeaveBalanceID", "sameCompany": true},
+        "LeaveRequestID": {"table": "LeaveRequests", "key": "LeaveRequestID", "sameCompany": true},
+        "CreatedByUserID": {"table": "Users", "key": "UserID", "sameCompany": true}
+      }
+    },
+    "PayrollPeriods": {
+      "area": "dbo",
+      "tenantScoped": true,
+      "key": "PayrollPeriodID",
+      "columns": [
+        {"name": "PayrollPeriodID", "type": "int", "primaryKey": true},
+        {"name": "CompanyID", "type": "int"},
+        {"name": "PeriodName", "type": "nvarchar"},
+        {"name": "StartDate", "type": "date"},
+        {"name": "EndDate", "type": "date"},
+        {"name": "PaymentDate", "type": "date"},
+        {"name": "PeriodStatus", "type": "nvarchar"},
+        {"name": "CreatedAt", "type": "datetime2"}
+      ],
+      "references": {"CompanyID": {"table": "Companies", "key": "CompanyID"}}
+    },
+    "Payroll": {
+      "area": "dbo",
+      "tenantScoped": true,
+      "key": "PayrollID",
+      "columns": [
+        {"name": "PayrollID", "type": "int", "primaryKey": true},
+        {"name": "CompanyID", "type": "int"},
+        {"name": "PayrollPeriodID", "type": "int"},
+        {"name": "EmployeeID", "type": "int"},
+        {"name": "BasicSalary", "type": "decimal"},
+        {"name": "TotalAllowances", "type": "decimal"},
+        {"name": "TotalDeductions", "type": "decimal"},
+        {"name": "NetSalary", "type": "decimal"},
+        {"name": "SalaryCurrency", "type": "char"},
+        {"name": "PaymentStatus", "type": "nvarchar"},
+        {"name": "PaymentDate", "type": "date"},
+        {"name": "Notes", "type": "nvarchar"},
+        {"name": "CreatedAt", "type": "datetime2"}
+      ],
+      "references": {
+        "CompanyID": {"table": "Companies", "key": "CompanyID"},
+        "PayrollPeriodID": {"table": "PayrollPeriods", "key": "PayrollPeriodID", "sameCompany": true},
+        "EmployeeID": {"table": "Employees", "key": "EmployeeID", "sameCompany": true}
+      }
+    },
+    "SalaryComponents": {
+      "area": "dbo",
+      "tenantScoped": true,
+      "key": "SalaryComponentID",
+      "columns": [
+        {"name": "SalaryComponentID", "type": "int", "primaryKey": true},
+        {"name": "CompanyID", "type": "int"},
+        {"name": "ComponentCode", "type": "nvarchar"},
+        {"name": "ComponentName", "type": "nvarchar"},
+        {"name": "ComponentType", "type": "nvarchar"},
+        {"name": "CalculationMethod", "type": "nvarchar"},
+        {"name": "Description", "type": "nvarchar"},
+        {"name": "IsActive", "type": "bit"},
+        {"name": "CreatedAt", "type": "datetime2"}
+      ],
+      "references": {"CompanyID": {"table": "Companies", "key": "CompanyID"}}
+    },
+    "PayrollDetails": {
+      "area": "dbo",
+      "tenantScoped": true,
+      "key": "PayrollDetailID",
+      "columns": [
+        {"name": "PayrollDetailID", "type": "int", "primaryKey": true},
+        {"name": "CompanyID", "type": "int"},
+        {"name": "PayrollID", "type": "int"},
+        {"name": "SalaryComponentID", "type": "int"},
+        {"name": "Amount", "type": "decimal"},
+        {"name": "Notes", "type": "nvarchar"},
+        {"name": "CreatedAt", "type": "datetime2"}
+      ],
+      "references": {
+        "CompanyID": {"table": "Companies", "key": "CompanyID"},
+        "PayrollID": {"table": "Payroll", "key": "PayrollID", "sameCompany": true},
+        "SalaryComponentID": {"table": "SalaryComponents", "key": "SalaryComponentID", "sameCompany": true}
+      }
+    },
+    "Candidates": {
+      "area": "dbo",
+      "tenantScoped": true,
+      "key": "CandidateID",
+      "columns": [
+        {"name": "CandidateID", "type": "int", "primaryKey": true},
+        {"name": "CompanyID", "type": "int"},
+        {"name": "FirstName", "type": "nvarchar"},
+        {"name": "LastName", "type": "nvarchar"},
+        {"name": "NationalID", "type": "nvarchar"},
+        {"name": "Email", "type": "nvarchar"},
+        {"name": "Phone", "type": "nvarchar"},
+        {"name": "Address", "type": "nvarchar"},
+        {"name": "CreatedAt", "type": "datetime2"}
+      ],
+      "references": {"CompanyID": {"table": "Companies", "key": "CompanyID"}}
+    },
+    "JobApplications": {
+      "area": "dbo",
+      "tenantScoped": true,
+      "key": "ApplicationID",
+      "columns": [
+        {"name": "ApplicationID", "type": "int", "primaryKey": true},
+        {"name": "CompanyID", "type": "int"},
+        {"name": "JobVacancyID", "type": "int"},
+        {"name": "CandidateID", "type": "int"},
+        {"name": "ApplicationStatus", "type": "nvarchar"},
+        {"name": "ApplicationSource", "type": "nvarchar"},
+        {"name": "CVPath", "type": "nvarchar"},
+        {"name": "CoverLetter", "type": "nvarchar"},
+        {"name": "HiredEmployeeID", "type": "int"},
+        {"name": "AppliedAt", "type": "datetime2"},
+        {"name": "Notes", "type": "nvarchar"},
+        {"name": "CreatedAt", "type": "datetime2"}
+      ],
+      "references": {
+        "CompanyID": {"table": "Companies", "key": "CompanyID"},
+        "JobVacancyID": {"table": "JobVacancies", "key": "JobVacancyID", "sameCompany": true},
+        "CandidateID": {"table": "Candidates", "key": "CandidateID", "sameCompany": true},
+        "HiredEmployeeID": {"table": "Employees", "key": "EmployeeID", "sameCompany": true}
+      }
+    },
+    "JobVacancies": {
+      "area": "dbo",
+      "tenantScoped": true,
+      "key": "JobVacancyID",
+      "columns": [
+        {"name": "JobVacancyID", "type": "int", "primaryKey": true},
+        {"name": "CompanyID", "type": "int"},
+        {"name": "VacancyCode", "type": "nvarchar"},
+        {"name": "VacancyTitle", "type": "nvarchar"},
+        {"name": "JobPositionID", "type": "int"},
+        {"name": "BranchID", "type": "int"},
+        {"name": "EmploymentType", "type": "nvarchar"},
+        {"name": "OpeningsCount", "type": "int"},
+        {"name": "OpenDate", "type": "date"},
+        {"name": "ClosingDate", "type": "date"},
+        {"name": "VacancyStatus", "type": "nvarchar"},
+        {"name": "Description", "type": "nvarchar"},
+        {"name": "Requirements", "type": "nvarchar"},
+        {"name": "CreatedByUserID", "type": "int"},
+        {"name": "CreatedAt", "type": "datetime2"}
+      ],
+      "references": {
+        "CompanyID": {"table": "Companies", "key": "CompanyID"},
+        "JobPositionID": {"table": "JobPositions", "key": "JobPositionID", "sameCompany": true},
+        "BranchID": {"table": "Branches", "key": "BranchID", "sameCompany": true},
+        "CreatedByUserID": {"table": "Users", "key": "UserID", "sameCompany": true}
+      }
+    },
+    "JobInterviews": {
+      "area": "dbo",
+      "tenantScoped": true,
+      "key": "InterviewID",
+      "columns": [
+        {"name": "InterviewID", "type": "int", "primaryKey": true},
+        {"name": "CompanyID", "type": "int"},
+        {"name": "ApplicationID", "type": "int"},
+        {"name": "InterviewDate", "type": "datetime2"},
+        {"name": "InterviewType", "type": "nvarchar"},
+        {"name": "LocationOrMeetingLink", "type": "nvarchar"},
+        {"name": "InterviewerUserID", "type": "int"},
+        {"name": "InterviewResult", "type": "nvarchar"},
+        {"name": "InterviewStatus", "type": "nvarchar"},
+        {"name": "CreatedAt", "type": "datetime2"}
+      ],
+      "references": {
+        "CompanyID": {"table": "Companies", "key": "CompanyID"},
+        "ApplicationID": {"table": "JobApplications", "key": "ApplicationID", "sameCompany": true},
+        "InterviewerUserID": {"table": "Users", "key": "UserID", "sameCompany": true}
+      }
+    },
+    "JobOffers": {
+      "area": "dbo",
+      "tenantScoped": true,
+      "key": "OfferID",
+      "columns": [
+        {"name": "OfferID", "type": "int", "primaryKey": true},
+        {"name": "CompanyID", "type": "int"},
+        {"name": "ApplicationID", "type": "int"},
+        {"name": "OfferDate", "type": "date"},
+        {"name": "ExpiryDate", "type": "date"},
+        {"name": "ProposedBasicSalary", "type": "decimal"},
+        {"name": "SalaryCurrency", "type": "char"},
+        {"name": "OfferStatus", "type": "nvarchar"},
+        {"name": "ResponseDate", "type": "date"},
+        {"name": "Notes", "type": "nvarchar"},
+        {"name": "CreatedByUserID", "type": "int"},
+        {"name": "CreatedAt", "type": "datetime2"}
+      ],
+      "references": {
+        "CompanyID": {"table": "Companies", "key": "CompanyID"},
+        "ApplicationID": {"table": "JobApplications", "key": "ApplicationID", "sameCompany": true},
+        "CreatedByUserID": {"table": "Users", "key": "UserID", "sameCompany": true}
+      }
+    },
+    "Projects": {
+      "area": "dbo",
+      "tenantScoped": true,
+      "key": "ProjectID",
+      "columns": [
+        {"name": "ProjectID", "type": "int", "primaryKey": true},
+        {"name": "CompanyID", "type": "int"},
+        {"name": "ProjectCode", "type": "nvarchar"},
+        {"name": "ProjectName", "type": "nvarchar"},
+        {"name": "Description", "type": "nvarchar"},
+        {"name": "StartDate", "type": "date"},
+        {"name": "EndDate", "type": "date"},
+        {"name": "ProjectStatus", "type": "nvarchar"},
+        {"name": "CreatedAt", "type": "datetime2"}
+      ],
+      "references": {"CompanyID": {"table": "Companies", "key": "CompanyID"}}
+    },
+    "EmployeeProjects": {
+      "area": "dbo",
+      "tenantScoped": true,
+      "key": "EmployeeProjectID",
+      "columns": [
+        {"name": "EmployeeProjectID", "type": "int", "primaryKey": true},
+        {"name": "CompanyID", "type": "int"},
+        {"name": "EmployeeID", "type": "int"},
+        {"name": "ProjectID", "type": "int"},
+        {"name": "RoleInProject", "type": "nvarchar"},
+        {"name": "StartDate", "type": "date"},
+        {"name": "EndDate", "type": "date"},
+        {"name": "AssignmentStatus", "type": "nvarchar"},
+        {"name": "CreatedAt", "type": "datetime2"}
+      ],
+      "references": {
+        "CompanyID": {"table": "Companies", "key": "CompanyID"},
+        "EmployeeID": {"table": "Employees", "key": "EmployeeID", "sameCompany": true},
+        "ProjectID": {"table": "Projects", "key": "ProjectID", "sameCompany": true}
+      }
+    },
+    "TrainingCourses": {
+      "area": "dbo",
+      "tenantScoped": true,
+      "key": "TrainingCourseID",
+      "columns": [
+        {"name": "TrainingCourseID", "type": "int", "primaryKey": true},
+        {"name": "CompanyID", "type": "int"},
+        {"name": "CourseCode", "type": "nvarchar"},
+        {"name": "CourseName", "type": "nvarchar"},
+        {"name": "ProviderName", "type": "nvarchar"},
+        {"name": "Description", "type": "nvarchar"},
+        {"name": "DurationHours", "type": "decimal"},
+        {"name": "IsActive", "type": "bit"},
+        {"name": "CreatedAt", "type": "datetime2"}
+      ],
+      "references": {"CompanyID": {"table": "Companies", "key": "CompanyID"}}
+    },
+    "EmployeeTraining": {
+      "area": "dbo",
+      "tenantScoped": true,
+      "key": "EmployeeTrainingID",
+      "columns": [
+        {"name": "EmployeeTrainingID", "type": "int", "primaryKey": true},
+        {"name": "CompanyID", "type": "int"},
+        {"name": "EmployeeID", "type": "int"},
+        {"name": "TrainingCourseID", "type": "int"},
+        {"name": "EnrollmentDate", "type": "date"},
+        {"name": "CompletionDate", "type": "date"},
+        {"name": "TrainingStatus", "type": "nvarchar"},
+        {"name": "Score", "type": "decimal"},
+        {"name": "CertificateIssued", "type": "bit"},
+        {"name": "Notes", "type": "nvarchar"},
+        {"name": "CreatedAt", "type": "datetime2"}
+      ],
+      "references": {
+        "CompanyID": {"table": "Companies", "key": "CompanyID"},
+        "EmployeeID": {"table": "Employees", "key": "EmployeeID", "sameCompany": true},
+        "TrainingCourseID": {"table": "TrainingCourses", "key": "TrainingCourseID", "sameCompany": true}
+      }
+    },
+    "Notifications": {
+      "area": "dbo",
+      "tenantScoped": true,
+      "key": "NotificationID",
+      "columns": [
+        {"name": "NotificationID", "type": "int", "primaryKey": true},
+        {"name": "CompanyID", "type": "int"},
+        {"name": "UserID", "type": "int"},
+        {"name": "NotificationTitle", "type": "nvarchar"},
+        {"name": "NotificationMessage", "type": "nvarchar"},
+        {"name": "NotificationType", "type": "nvarchar"},
+        {"name": "RelatedEntityType", "type": "nvarchar"},
+        {"name": "RelatedEntityID", "type": "int"},
+        {"name": "IsRead", "type": "bit"},
+        {"name": "ReadAt", "type": "datetime2"},
+        {"name": "CreatedAt", "type": "datetime2"}
+      ],
+      "references": {
+        "CompanyID": {"table": "Companies", "key": "CompanyID"},
+        "UserID": {"table": "Users", "key": "UserID", "sameCompany": true}
+      }
+    },
+    "AuditLogs": {
+      "area": "dbo",
+      "tenantScoped": true,
+      "readOnly": true,
+      "key": "AuditLogID",
+      "columns": [
+        {"name": "AuditLogID", "type": "bigint", "primaryKey": true},
+        {"name": "CompanyID", "type": "int"},
+        {"name": "UserID", "type": "int"},
+        {"name": "ActionType", "type": "nvarchar"},
+        {"name": "TableName", "type": "nvarchar"},
+        {"name": "RecordID", "type": "int"},
+        {"name": "OldValues", "type": "nvarchar"},
+        {"name": "NewValues", "type": "nvarchar"},
+        {"name": "IPAddress", "type": "nvarchar"},
+        {"name": "ActionDate", "type": "datetime2"}
+      ],
+      "references": {
+        "CompanyID": {"table": "Companies", "key": "CompanyID"},
+        "UserID": {"table": "Users", "key": "UserID", "sameCompany": true}
+      }
+    }
+  }
+}

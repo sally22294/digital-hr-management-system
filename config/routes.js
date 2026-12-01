@@ -14,8 +14,70 @@ window.HRRouteConfig = Object.freeze({
     pageTitleKey: "superAdminRequestsPageTitle",
     descriptionKey: "superAdminRequestsPageDescription",
     marker: "•",
-    type: "requests"
+    type: "database-module",
+    entities: ["Companies"],
+    registrationRequests: true
   },
+  platformRoutes: [
+    {
+      id: "super-admin-subscriptions",
+      parentId: "super-admin",
+      hash: "#subscriptions",
+      navigationKey: "platformSubscriptionsNav",
+      pageTitleKey: "platformSubscriptionsTitle",
+      descriptionKey: "platformSubscriptionsDescription",
+      marker: "•",
+      type: "database-module",
+      entities: ["SubscriptionPlans", "CompanySubscriptions"]
+    },
+    {
+      id: "super-admin-invoices",
+      parentId: "super-admin",
+      hash: "#subscription-invoices",
+      navigationKey: "platformInvoicesNav",
+      pageTitleKey: "platformInvoicesTitle",
+      descriptionKey: "platformInvoicesDescription",
+      marker: "•",
+      type: "database-module",
+      entities: ["SubscriptionInvoices"]
+    },
+    {
+      id: "super-admin-platform-users",
+      parentId: "super-admin",
+      hash: "#platform-users",
+      navigationKey: "platformUsersNav",
+      pageTitleKey: "platformUsersTitle",
+      descriptionKey: "platformUsersDescription",
+      marker: "•",
+      type: "database-module",
+      entities: ["PlatformUsers"]
+    },
+    {
+      id: "super-admin-platform-audit",
+      parentId: "super-admin",
+      hash: "#platform-audit",
+      navigationKey: "platformAuditNav",
+      pageTitleKey: "platformAuditTitle",
+      descriptionKey: "platformAuditDescription",
+      marker: "•",
+      type: "database-module",
+      entities: ["PlatformAuditLogs"],
+      readOnly: true
+    },
+    {
+      id: "super-admin-company-usage",
+      parentId: "super-admin",
+      hash: "#company-usage",
+      navigationKey: "platformUsageNav",
+      pageTitleKey: "platformUsageTitle",
+      descriptionKey: "platformUsageDescription",
+      marker: "•",
+      type: "database-module",
+      entities: ["Employees", "Branches"],
+      companyUsage: true,
+      readOnly: true
+    }
+  ],
   employerRoutes: [
     {
       id: "employer-company-profile",
@@ -25,7 +87,8 @@ window.HRRouteConfig = Object.freeze({
       pageTitleKey: "employerCompanyProfileTitle",
       descriptionKey: "employerCompanyProfileDescription",
       marker: "•",
-      type: "employer-profile"
+      type: "database-module",
+      entities: ["Companies"]
     },
     {
       id: "employer-company-settings",
@@ -45,7 +108,8 @@ window.HRRouteConfig = Object.freeze({
       pageTitleKey: "employerDepartmentsTitle",
       descriptionKey: "employerDepartmentsDescription",
       marker: "•",
-      type: "employer-departments"
+      type: "database-module",
+      entities: ["Departments"]
     },
     {
       id: "employer-positions",
@@ -55,7 +119,8 @@ window.HRRouteConfig = Object.freeze({
       pageTitleKey: "employerPositionsTitle",
       descriptionKey: "employerPositionsDescription",
       marker: "•",
-      type: "employer-positions"
+      type: "database-module",
+      entities: ["JobPositions"]
     },
     {
       id: "employer-branches",
@@ -65,7 +130,8 @@ window.HRRouteConfig = Object.freeze({
       pageTitleKey: "employerBranchesTitle",
       descriptionKey: "employerBranchesDescription",
       marker: "•",
-      type: "employer-branches"
+      type: "database-module",
+      entities: ["Branches", "EmployeeBranchAssignments"]
     },
     {
       id: "employer-employees",
@@ -75,7 +141,8 @@ window.HRRouteConfig = Object.freeze({
       pageTitleKey: "employerEmployeesTitle",
       descriptionKey: "employerEmployeesDescription",
       marker: "•",
-      type: "employer-employees"
+      type: "database-module",
+      entities: ["Employees"]
     },
     {
       id: "employer-work-schedules",
@@ -85,7 +152,8 @@ window.HRRouteConfig = Object.freeze({
       pageTitleKey: "employerWorkSchedulesTitle",
       descriptionKey: "employerWorkSchedulesDescription",
       marker: "•",
-      type: "employer-work-schedules"
+      type: "database-module",
+      entities: ["WorkSchedules", "WorkScheduleDays", "WorkScheduleFlexRules", "WorkScheduleShifts", "EmployeeScheduleAssignments"]
     },
     {
       id: "employer-attendance",
@@ -95,7 +163,8 @@ window.HRRouteConfig = Object.freeze({
       pageTitleKey: "employerAttendanceTitle",
       descriptionKey: "employerAttendanceDescription",
       marker: "•",
-      type: "employer-attendance"
+      type: "database-module",
+      entities: ["Attendance"]
     },
     {
       id: "employer-evaluations",
@@ -105,7 +174,19 @@ window.HRRouteConfig = Object.freeze({
       pageTitleKey: "employerEvaluationsTitle",
       descriptionKey: "employerEvaluationsDescription",
       marker: "•",
-      type: "employer-evaluations"
+      type: "database-module",
+      entities: ["AttendanceEvaluations"]
+    },
+    {
+      id: "employer-shortfalls",
+      parentId: "employer",
+      hash: "#employer-shortfalls",
+      navigationKey: "employerShortfallsNav",
+      pageTitleKey: "employerShortfallsTitle",
+      descriptionKey: "employerShortfallsDescription",
+      marker: "•",
+      type: "database-module",
+      entities: ["WorkTimeShortfalls", "WorkTimeShortfallDecisions"]
     },
     {
       id: "employer-leave",
@@ -115,7 +196,8 @@ window.HRRouteConfig = Object.freeze({
       pageTitleKey: "employerLeaveTitle",
       descriptionKey: "employerLeaveDescription",
       marker: "•",
-      type: "employer-leave"
+      type: "database-module",
+      entities: ["LeaveTypes", "LeaveRequests", "LeaveBalances", "LeaveBalanceTransactions"]
     },
     {
       id: "employer-payroll",
@@ -125,7 +207,86 @@ window.HRRouteConfig = Object.freeze({
       pageTitleKey: "employerPayrollTitle",
       descriptionKey: "employerPayrollDescription",
       marker: "•",
-      type: "employer-payroll"
+      type: "database-module",
+      entities: ["PayrollPeriods", "Payroll", "SalaryComponents", "PayrollDetails"]
+    },
+    {
+      id: "employer-contracts",
+      parentId: "employer",
+      hash: "#employer-contracts",
+      navigationKey: "employerContractsNav",
+      pageTitleKey: "employerContractsTitle",
+      descriptionKey: "employerContractsDescription",
+      marker: "•",
+      type: "database-module",
+      entities: ["EmploymentContracts"]
+    },
+    {
+      id: "employer-access",
+      parentId: "employer",
+      hash: "#employer-access",
+      navigationKey: "employerAccessNav",
+      pageTitleKey: "employerAccessTitle",
+      descriptionKey: "employerAccessDescription",
+      marker: "•",
+      type: "database-module",
+      entities: ["Users", "Roles", "UserRoles", "RolePermissions", "Permissions"]
+    },
+    {
+      id: "employer-recruitment",
+      parentId: "employer",
+      hash: "#employer-recruitment",
+      navigationKey: "employerRecruitmentNav",
+      pageTitleKey: "employerRecruitmentTitle",
+      descriptionKey: "employerRecruitmentPageDescription",
+      marker: "•",
+      type: "database-module",
+      entities: ["JobVacancies", "Candidates", "JobApplications", "JobInterviews", "JobOffers"]
+    },
+    {
+      id: "employer-projects",
+      parentId: "employer",
+      hash: "#employer-projects",
+      navigationKey: "employerProjectsNav",
+      pageTitleKey: "employerProjectsTitle",
+      descriptionKey: "employerProjectsDescription",
+      marker: "•",
+      type: "database-module",
+      entities: ["Projects", "EmployeeProjects"]
+    },
+    {
+      id: "employer-training",
+      parentId: "employer",
+      hash: "#employer-training",
+      navigationKey: "employerTrainingNav",
+      pageTitleKey: "employerTrainingTitle",
+      descriptionKey: "employerTrainingDescription",
+      marker: "•",
+      type: "database-module",
+      entities: ["TrainingCourses", "EmployeeTraining"]
+    },
+    {
+      id: "employer-notifications",
+      parentId: "employer",
+      hash: "#employer-notifications",
+      navigationKey: "employerNotificationsNav",
+      pageTitleKey: "employerNotificationsTitle",
+      descriptionKey: "employerNotificationsDescription",
+      marker: "•",
+      type: "database-module",
+      entities: ["Notifications"]
+    },
+    {
+      id: "employer-audit",
+      parentId: "employer",
+      hash: "#employer-audit",
+      navigationKey: "employerAuditNav",
+      pageTitleKey: "employerAuditTitle",
+      descriptionKey: "employerAuditDescription",
+      marker: "•",
+      type: "database-module",
+      entities: ["AuditLogs"],
+      readOnly: true
     }
   ],
   jobSeekerRoutes: [
@@ -197,7 +358,8 @@ window.HRRouteConfig = Object.freeze({
       pageTitleKey: "superAdminCompaniesTitle",
       descriptionKey: "superAdminCompaniesDescription",
       number: "02",
-      type: "companies"
+      type: "database-module",
+      entities: ["Companies"]
     },
     {
       id: "employer",

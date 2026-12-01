@@ -2,41 +2,40 @@
 
 ## Completed frontend scope
 
-The project is a frontend-only demonstration built with HTML, CSS, and vanilla JavaScript. The four areas currently represented are:
+- **Public Website:** bilingual informational pages, careers, vacancy search/details, and a client-side contact form.
+- **Super Admin Portal:** company dashboard and directory, company status review, and schema-driven platform subscriptions, invoices, users, audit, and usage modules.
+- **Employer Portal:** company-scoped dashboard and modules for company data, organization, workforce, schedules, attendance, leave, payroll, recruitment, contracts, projects, training, notifications, and audit.
+- **Job Seeker Portal:** one demo account can manage a profile and CV metadata, save vacancies, apply, and review applications across companies.
 
-- **Public Website:** bilingual informational pages, careers, sample vacancy search/details, and a client-side-only contact form.
-- **Super Admin Portal:** demo dashboard and company directory, plus registration request review with local approval/rejection decisions.
-- **Employer Portal:** one demo company workspace with profile/settings, departments, positions, branches, employees, schedules, attendance, evaluations, leave, and payroll overview/editor.
-- **Job Seeker Portal:** demo registration/sign-in, dashboard, profile, CV metadata, saved vacancies, application submission, and application history.
-
-Recruitment Administration, Projects, and Training are deferred and shown as coming soon or otherwise not implemented.
+The database modules are generic schema-backed CRUD demonstrations, not full production workflows. Recruitment Administration, Projects, and Training still need workflow-level completion. Company Settings are browser-local frontend preferences, not documented database fields.
 
 ## Shared architecture
 
-- `index.html` starts the public site; `dashboard.html` contains the portal shell and routed templates.
-- `config/routes.js` defines portal and child routes. `assets/js/router.js` renders the selected view and `components/layout/appShell.js` builds shared portal navigation.
-- Shared UI components are in `components/` (layout, forms, filters, data tables, and feedback).
-- Domain-specific browser services are in `services/`; fictional seed data is in `mock/`.
-- English and Arabic translations are in `i18n/en/` and `i18n/ar/`. CSS is in `assets/css/`.
-- Services currently read mock JSON and persist selected demo records in browser `localStorage`; page scripts call those services rather than connecting to a backend.
+- `index.html` starts the Public Website; `dashboard.html` hosts the portal shell and routed templates.
+- `config/routes.js`, `assets/js/router.js`, and `components/layout/appShell.js` define and render routes and navigation.
+- Shared UI components live in `components/`; page modules live in `pages/`; frontend services live in `services/`.
+- `mock/database/schema.json` describes the frontend schema manifest; `mock/database/seed.json` contains browser-local demo rows. `services/databaseDemoService.js` loads them, scopes company records by `CompanyID`, checks documented foreign keys, and provides local CRUD.
+- Super Admin company review and dashboard summaries use the same local `Companies` records. Employer dashboard aggregates records scoped to `HRConfig.defaultDemoCompanyId`.
+- English/Arabic strings are in `i18n/en/` and `i18n/ar/`; styling is in `assets/css/`.
 
-## Data and multi-company decisions
+## Database alignment and tenancy
 
-- Treat the current Employer workspace and its HR records as one demo company. Do not infer a production tenancy model from these fixtures.
-- Preserve the intended multi-company product behavior when designing the future integration: a Job Seeker has one candidate account and can apply to vacancies across multiple companies. Candidate accounts must not be restricted to a single company.
-- Some public vacancy presentation records include `companyId` values. These are mock display data, not confirmation of a database key, foreign key, or relationship.
-- Do not invent or implement database tables, fields, keys, or relationships from the current frontend mock structure.
-- The database schema and final business rules must be confirmed before backend relationships are designed. The existing PDF in `docs/` is a reference to review, not permission to assume an unconfirmed schema.
+- The source of truth is [docs/شرح قاعدة البيانات الجديد.pdf](docs/شرح%20قاعدة%20البيانات%20الجديد.pdf). The supplied approval confirmed the multi-company and platform scope for frontend alignment; the database document itself was not modified.
+- Company-scoped records in the demo service use documented `CompanyID` and same-company foreign-key references. The default Employer context points to the seeded demo company; Super Admin can inspect the multi-company fixture.
+- A Job Seeker has one global demo account and can apply across companies. The documentation does not define a relationship between that account and company-scoped `Candidates`; no mapping is fabricated. Confirm the relationship with the database owner before integrating candidate data.
+- `Users` and `PlatformUsers` contain authentication fields and are not seeded or written to browser storage. Audit entities are read-only.
+- Approval/rejection updates `Companies.CompanyStatus` only. A rejection reason is not collected because no corresponding field is documented.
+- Do not infer database nullability, enumerations, defaults, or API contracts from the UI or mock fixtures where the source document does not specify them.
 
-## Browser-local demo behavior and limitations
+## Browser-local behavior and limitations
 
-- Candidate profiles, saved vacancy IDs, applications, company request decisions, and Employer demo changes are stored locally in the current browser profile.
-- Passwords are not stored or verified; this is not authentication suitable for real accounts.
-- CV files are not uploaded or persisted. CV-related records contain metadata only.
-- Applications are not delivered to employers. Leave and payroll behavior is illustrative and does not apply legal or country-specific rules.
-- Super Admin and Employer dashboard metrics include presentation-only values; not every summary is derived from the editable module records.
-- Public vacancies are mock listings and are not currently gated by company approval state.
+- Schema-shaped entity rows, company status decisions, candidate profiles, saved vacancies, applications, and feature preferences are stored locally in the current browser profile. Clearing site data removes them.
+- Super Admin company/vacancy statistics use the local database fixture. The Job Seeker count is read separately from the global demo-account store; it is not a count from a documented database entity.
+- Authentication is demonstration-only. Passwords are neither verified nor stored.
+- CV files are not uploaded or persisted; only permitted metadata is retained.
+- Applications are not delivered to companies. Leave, payroll, recruitment, projects, and training are not complete production workflows.
+- No backend, database connection, SQL access, or API endpoints are implemented. The schema manifest is a frontend representation and should be checked against the approved document before backend integration, especially where the document is unclear.
 
-## Future integration responsibilities
+## Future integration
 
-Before connecting a backend, confirm the approved database schema, business rules, and API contract with the project stakeholders. Integrate through the agreed frontend API/service boundary; the browser frontend must not connect directly to SQL Server. Define company scoping, authentication/authorization, validation, file storage, application delivery, and leave/payroll rules as separate approved work. No endpoints or database relationships are specified by this handoff.
+Confirm the final schema details, candidate-account relationship, requiredness/constraints, business rules, and API contract with the database owner and stakeholders. Integrate through the agreed frontend service/API boundary; the browser must not access SQL Server directly. Backend authentication/authorization, tenant enforcement, validation, file storage, application delivery, and complete HR workflows are separate work.

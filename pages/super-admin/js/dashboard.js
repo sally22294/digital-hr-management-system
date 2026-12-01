@@ -9,14 +9,14 @@ window.HRSuperAdminDashboard = (function () {
   ];
 
   const quickAccessDefinitions = [
-    { key: "Dashboard", icon: "dashboard", href: "#dashboard" },
-    { key: "Companies", icon: "building", href: "#companies" },
-    { key: "Requests", icon: "clock", href: "#registration-requests" },
-    { key: "JobSeekers", icon: "people" },
-    { key: "Employers", icon: "company" },
-    { key: "Vacancies", icon: "briefcase" },
-    { key: "Roles", icon: "key" },
-    { key: "Settings", icon: "settings" }
+    { titleKey: "superAdminWelcomeHeading", descriptionKey: "superAdminDashboardText", icon: "dashboard", href: "#dashboard" },
+    { titleKey: "superAdminCompaniesTitle", descriptionKey: "superAdminCompaniesDescription", icon: "building", href: "#companies" },
+    { titleKey: "superAdminRequestsPageTitle", descriptionKey: "superAdminRequestsPageDescription", icon: "clock", href: "#registration-requests" },
+    { titleKey: "platformSubscriptionsTitle", descriptionKey: "platformSubscriptionsDescription", icon: "briefcase", routeId: "super-admin-subscriptions" },
+    { titleKey: "platformInvoicesTitle", descriptionKey: "platformInvoicesDescription", icon: "briefcase", routeId: "super-admin-invoices" },
+    { titleKey: "platformUsersTitle", descriptionKey: "platformUsersDescription", icon: "people", routeId: "super-admin-platform-users" },
+    { titleKey: "platformAuditTitle", descriptionKey: "platformAuditDescription", icon: "key", routeId: "super-admin-platform-audit" },
+    { titleKey: "platformUsageTitle", descriptionKey: "platformUsageDescription", icon: "company", routeId: "super-admin-company-usage" }
   ];
 
   const iconPaths = {
@@ -54,6 +54,7 @@ window.HRSuperAdminDashboard = (function () {
   }
 
   function formatDate(value, withTime) {
+    if (typeof value !== "string" || !value) return translate("superAdminDateUnavailable");
     const date = value.length === 10
       ? new Date(value + "T12:00:00")
       : new Date(value);
@@ -164,7 +165,7 @@ window.HRSuperAdminDashboard = (function () {
       const details = document.createElement("div");
       const title = document.createElement("h3");
       const metadata = document.createElement("div");
-      const industry = document.createElement("span");
+      const email = document.createElement("span");
       const submitted = document.createElement("time");
       const status = document.createElement("span");
       const action = document.createElement("button");
@@ -174,16 +175,19 @@ window.HRSuperAdminDashboard = (function () {
       title.className = "super-admin-request__name";
       title.textContent = request.companyName;
       metadata.className = "super-admin-request__metadata";
-      industry.textContent = translate(request.industryKey);
+      email.textContent = request.email || translate("superAdminCompanyEmailUnavailable");
       submitted.dateTime = request.submittedAt;
       submitted.textContent = translate("superAdminSubmittedPrefix") + " " + formatDate(request.submittedAt, false);
-      metadata.append(industry, submitted);
+      metadata.append(email, submitted);
       details.append(title, metadata);
-      status.className = "super-admin-status-chip super-admin-status-chip--" + request.status;
-      status.textContent = translate(statusKeys[request.status]);
+      const normalizedStatus = String(request.status || "unknown").toLowerCase().replace(/[^a-z0-9_-]/g, "-");
+      status.className = "super-admin-status-chip super-admin-status-chip--" + normalizedStatus;
+      status.textContent = statusKeys[request.status]
+        ? translate(statusKeys[request.status])
+        : String(request.status || translate("jobSeekerStatusUnavailable"));
       action.type = "button";
       action.className = "ui-button ui-button--text super-admin-request__action";
-      action.textContent = translate("superAdminViewDetails");
+      action.textContent = translate("superAdminReviewRequests");
       action.addEventListener("click", () => {
         window.location.hash = "#registration-requests";
       });
@@ -234,9 +238,11 @@ window.HRSuperAdminDashboard = (function () {
     if (!container) return;
 
     const cards = quickAccessDefinitions.map((definition) => {
-      const card = definition.href
-        ? document.createElement("a")
-        : document.createElement("article");
+      const route = definition.routeId && window.HRRouteConfig.platformRoutes.find(
+        (item) => item.id === definition.routeId
+      );
+      const href = definition.href || (route && route.hash);
+      const card = document.createElement("a");
       const heading = document.createElement("div");
       const icon = document.createElement("span");
       const title = document.createElement("h3");
@@ -244,23 +250,16 @@ window.HRSuperAdminDashboard = (function () {
       const status = document.createElement("span");
 
       card.className = "super-admin-quick-card";
-      if (definition.href) {
-        card.href = definition.href;
-        card.classList.add("super-admin-quick-card--available");
-      } else {
-        card.classList.add("super-admin-quick-card--upcoming");
-        card.setAttribute("aria-disabled", "true");
-      }
+      card.href = href;
+      card.classList.add("super-admin-quick-card--available");
 
       heading.className = "super-admin-quick-card__heading";
       icon.className = "super-admin-icon super-admin-quick-card__icon";
       icon.appendChild(createIcon(definition.icon));
-      title.textContent = translate("superAdminQuick" + definition.key + "Title");
-      description.textContent = translate("superAdminQuick" + definition.key + "Text");
+      title.textContent = translate(definition.titleKey);
+      description.textContent = translate(definition.descriptionKey);
       status.className = "super-admin-quick-card__status";
-      status.textContent = translate(
-        definition.href ? "superAdminAvailable" : "superAdminComingSoon"
-      );
+      status.textContent = translate("superAdminAvailable");
       heading.append(icon, status);
       card.append(heading, title, description);
       return card;

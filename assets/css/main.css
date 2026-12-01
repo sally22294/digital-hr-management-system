@@ -580,6 +580,151 @@ html[dir="rtl"] .nav-item--active {
     --topbar-height: 68px;
   }
 
+  .database-module {
+    display: grid;
+    gap: 18px;
+    min-width: 0;
+  }
+
+  .database-module__note {
+    margin: 0;
+    padding: 14px 16px;
+    border: 1px solid rgba(197, 161, 91, 0.3);
+    border-radius: 12px;
+    background: rgba(197, 161, 91, 0.08);
+    color: var(--color-navy, #172943);
+    line-height: 1.6;
+  }
+
+  .database-module__status {
+    min-height: 0;
+    color: var(--color-success, #28784d);
+    line-height: 1.5;
+  }
+
+  .database-module__status:empty {
+    display: none;
+  }
+
+  .database-module__status--error {
+    color: var(--color-danger, #a83232);
+  }
+
+  .database-module__toolbar,
+  .database-module__filters {
+    display: flex;
+    align-items: end;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .database-module__entity-field,
+  .database-module__company-field {
+    display: grid;
+    gap: 7px;
+    min-width: min(100%, 240px);
+    color: var(--color-text, #344054);
+    font-size: 0.88rem;
+    font-weight: 600;
+  }
+
+  .database-module__entity-field {
+    flex: 1 1 260px;
+  }
+
+  .database-module__company-field {
+    flex: 1 1 260px;
+  }
+
+  .database-module__toolbar .ui-button {
+    min-height: 44px;
+  }
+
+  .database-module__filters > * {
+    flex: 1 1 220px;
+    max-width: 420px;
+  }
+
+  .database-module__table {
+    min-width: 0;
+    overflow-x: auto;
+    border: 1px solid var(--color-border, #e4e8ee);
+    border-radius: 12px;
+    background: var(--color-white, #fff);
+  }
+
+  .database-module__table .data-table {
+    min-width: 100%;
+  }
+
+  .database-module__table .data-table__table {
+    min-width: max-content;
+  }
+
+  .database-module__table .data-table__table th,
+  .database-module__table .data-table__table td {
+    max-width: 320px;
+    overflow-wrap: anywhere;
+  }
+
+  .database-module__dialog {
+    width: min(760px, calc(100vw - 32px));
+    max-width: none;
+    max-height: min(86dvh, 900px);
+    overflow: auto;
+  }
+
+  .database-module__form {
+    display: grid;
+    gap: 18px;
+  }
+
+  .database-module__form h2 {
+    margin: 0;
+    color: var(--color-navy, #172943);
+    font-size: 1.15rem;
+  }
+
+  .database-module__form-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: 14px;
+  }
+
+  .database-module__form-fields .form-field {
+    min-width: 0;
+  }
+
+  .database-module__form-fields .form-field:has(textarea) {
+    grid-column: 1 / -1;
+  }
+
+  .database-module__form .ui-dialog__actions {
+    position: sticky;
+    bottom: -1px;
+    padding-top: 12px;
+    background: var(--color-white, #fff);
+  }
+
+  @media (max-width: 560px) {
+    .database-module__toolbar,
+    .database-module__filters {
+      align-items: stretch;
+      flex-direction: column;
+    }
+
+    .database-module__filters > *,
+    .database-module__entity-field,
+    .database-module__company-field {
+      max-width: none;
+      width: 100%;
+    }
+
+    .database-module__toolbar .ui-button {
+      width: 100%;
+    }
+  }
+
   .app-shell {
     display: block;
   }
@@ -738,6 +883,10 @@ html[dir="rtl"] .nav-item--active {
   .summary-card {
     min-height: 150px;
   }
+}
+
+.database-module__toolbar [hidden] {
+  display: none !important;
 }
 
 .employer-record-page {
@@ -1683,6 +1832,10 @@ html[dir="rtl"] .nav-item--active {
 
 .employer-status__marker--inactive {
   background: #9aa6b5;
+}
+
+.employer-status__marker--other {
+  background: #64748b;
 }
 
 .employer-recruitment-heading .ui-button:disabled {

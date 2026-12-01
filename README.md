@@ -1,111 +1,119 @@
 # Digital HR Management System
 
-Digital HR Management System is a frontend-only graduation project demonstrating public hiring pages and role-oriented HR portal workflows. It uses fictional data for presentation and browser-based demonstrations; it is not connected to a live HR platform.
+A frontend-only graduation project for demonstrating public hiring pages and HR workflows across a multi-company platform. It is built with HTML, CSS, and vanilla JavaScript; it does not connect to a backend or database.
 
-## Project areas
+## Application areas
 
 ### Public Website
 
-- Bilingual public pages for the home page, company information, services, culture, careers, contact, FAQ, privacy, and terms.
-- Sample vacancy listings with keyword and category filters, vacancy details, and links into the candidate application flow.
-- The contact form provides client-side validation and confirmation only; it does not send a message.
+- Bilingual informational pages, careers, vacancy search/details, FAQ, and legal pages.
+- Client-side contact form and links into the Job Seeker application flow.
 
 ### Super Admin Portal
 
-- Platform overview and demo company directory.
-- Company registration request review, including presentation-only approval and rejection decisions.
-- Other platform areas that are not implemented are labelled as coming soon.
+- Dashboard and company directory driven by the browser-local database fixture.
+- Company registration review that updates the documented `CompanyStatus` field locally.
+- Generic modules for platform subscriptions, invoices, users, audit records, and company usage. Authentication records are excluded from browser storage.
 
 ### Employer Portal
 
-- Demo company profile and settings.
-- Departments, positions, branches, employee directory, work schedules, attendance, and employee evaluations.
-- Leave request review and a payroll record overview/editor using fictional currency values. This is not a payroll engine.
+- Company-scoped dashboard, profile, departments, positions, branches, employees, schedules, attendance, leave, payroll, contracts, recruitment, projects, training, notifications, and audit modules.
+- Database modules render schema-defined fields and validate tenant-scoped records and documented foreign-key references.
+- The Company Settings page contains frontend-only preferences; it does not represent documented database fields.
 
 ### Job Seeker Portal
 
-- Demo registration and sign-in, candidate dashboard, and editable profile.
-- CV metadata management, saved vacancies, applications to sample vacancies, and an application history.
-- One demo candidate account can apply to sample vacancies associated with different demo companies.
+- Demo registration/sign-in, dashboard, profile, saved vacancies, CV metadata, application submission, and application history.
+- One browser-local Job Seeker account can apply to vacancies across companies. Its mapping to the database `Candidates` entity is not established by the documentation and is intentionally not simulated.
 
 ## Technology
 
 - HTML5, CSS3, and vanilla JavaScript.
-- Browser APIs including the DOM, Fetch API, `localStorage`, `Intl`, and native dialog elements.
-- JSON files for fictional mock data.
-- No frontend framework, package manifest, dependency installation, build system, or server script is included.
+- Browser APIs: DOM, Fetch, `localStorage`, `Intl`, native dialogs.
+- JSON fixtures for mock database schema and seed records, plus feature-specific presentation data.
+- No frontend framework, package manifest, dependency installation, build system, or project server script.
 
 ## Run locally
 
-Serve the project root (the directory containing `index.html` and `dashboard.html`) with a static HTTP server. An HTTP origin is recommended because the application fetches local HTML fragments and JSON fixtures.
+Serve the repository root with any installed static HTTP server. An HTTP origin is recommended because the application fetches HTML fragments and JSON fixtures.
 
-If Python is installed, the standard-library server can be used:
+For example, if Python is installed:
 
 ```powershell
 python -m http.server 8000
 ```
 
-Then open:
+Open `http://localhost:8000/` for the Public Website or `http://localhost:8000/dashboard.html#dashboard` for the portal shell. Python is not bundled with the project; no `npm` command is defined.
 
-- Public Website: `http://localhost:8000/`
-- Portal shell: `http://localhost:8000/dashboard.html#dashboard`
+## Languages and layout
 
-Python is not bundled with this project and was not available in the environment used to inspect it. If it is unavailable on your computer, use another installed static-file server. There is no `npm` command for this project.
+English and Arabic are supported. Language switching updates page direction for LTR/RTL layouts; shared and page-specific CSS provide responsive layouts.
 
-## Languages, layout, and styling
+## Architecture and demo data
 
-The interface supports English and Arabic. Language switching updates the document direction for LTR and RTL layouts. The shared CSS and page-specific styles provide responsive layouts for desktop and smaller screens.
-
-## Frontend architecture and data
-
-- `index.html` is the public website entry point; `dashboard.html` hosts the portal shell and its routed page templates.
-- `config/routes.js` defines portal and child routes. `assets/js/router.js` handles hash navigation, while `components/layout/appShell.js` renders shared navigation.
-- Shared UI elements live in `components/`; service modules live in `services/`.
-- Fictional seed data lives in `mock/`. The public vacancy display fixture includes presentation data such as company identifiers.
-- English and Arabic messages live in `i18n/en/` and `i18n/ar/`; shared and page-specific styles live in `assets/css/`.
-- Services load mock JSON and use browser `localStorage` for selected demo records. Data is local to the browser profile and can be removed by clearing site data.
+- `index.html` is the Public Website entry point. `dashboard.html` hosts the portal shell and routed templates.
+- `config/routes.js`, `assets/js/router.js`, and `components/layout/appShell.js` define and render navigation.
+- Shared components are in `components/`; page modules are in `pages/`; frontend services are in `services/`.
+- `mock/database/schema.json` and `mock/database/seed.json` contain the schema-shaped demo manifest and fixture. `services/databaseDemoService.js` provides browser-local access, tenant scoping, and relationship checks.
+- Feature-specific fixtures remain in `mock/`. Some legacy demo preferences and Job Seeker data use separate localStorage stores.
+- English and Arabic messages are in `i18n/en/` and `i18n/ar/`; styles are in `assets/css/`.
+- The default Employer workspace uses the configured demo company. Platform views can inspect the seeded companies; Employer queries use the configured `CompanyID`.
 
 ## Limitations
 
-- There is no backend, API, or database integration.
-- Authentication is for demonstration only. Passwords are not verified or stored.
-- CV selection is not an upload: file binaries are not persisted; the demo stores safe metadata only.
-- Candidate applications and Super Admin/Employer management changes use browser-local demo data. They are not delivered to employers or written to a shared system.
-- Employer sample records represent one demo company. Public vacancy company identifiers and other mock relationships are not a confirmed database schema.
-- Public vacancies are illustrative and are not filtered by Super Admin company approval decisions.
-- Recruitment administration, Projects, and Training are deferred or shown as coming soon.
-- Production authentication, authorization, persistence, file handling, business rules, API contracts, and database relationships require separate agreement and implementation.
+- There is no backend, SQL Server connection, API integration, or shared persistence.
+- Authentication is demo-only; passwords are not stored or verified.
+- CV binaries are not uploaded or persisted; only file metadata is kept.
+- Applications, company decisions, and HR operations use browser-local demo data and are not delivered to employers or persisted centrally.
+- The global Job Seeker account and company-scoped `Candidates` entity have no confirmed documented mapping.
+- Rejection reasons are not collected because no corresponding field is documented for `Companies`.
+- Generic database modules demonstrate schema-shaped CRUD, not complete production workflows. Recruitment Administration, Projects, and Training still need workflow-level completion; Company Settings are frontend-only preferences.
+- Production authentication, authorization, file storage, API contracts, business rules, and database integration require separate implementation through the agreed service/API boundary.
 
-See [HANDOFF.md](./HANDOFF.md) for continuation notes. A database/UI reference PDF is present at `docs/NBD_HR_Database_and_UI_Handoff_AR_EN (3).pdf`; confirm the authoritative schema and business rules before using it to design backend relationships.
+## Database reference
+
+The source document is [docs/شرح قاعدة البيانات الجديد.pdf](docs/شرح%20قاعدة%20البيانات%20الجديد.pdf). It describes the multi-company and platform scope approved for frontend alignment. The candidate-account relationship remains unresolved; confirm it with the database owner before implementing an integration. The older `docs/NBD_HR_Database_and_UI_Handoff_AR_EN (3).pdf` is historical.
+
+See [HANDOFF.md](./HANDOFF.md) for implementation and integration notes.
 
 ## Project structure
 
 ```text
 .
 ├── assets/
-│   ├── css/                 # Shared, public, component, and Job Seeker styles
-│   └── js/                  # Application startup and router
+│   ├── css/
+│   └── js/
 ├── components/
 │   ├── data-table/
 │   ├── feedback/
 │   ├── filters/
 │   ├── forms/
 │   └── layout/
-├── config/                  # Application settings and route definitions
-├── docs/                    # Existing database/UI reference PDF
+├── config/
+├── docs/
 ├── i18n/
 │   ├── ar/
 │   └── en/
 ├── mock/
+│   ├── attendance/
+│   ├── database/
+│   ├── employees/
 │   ├── employer/
+│   ├── leave/
+│   ├── payroll/
+│   ├── projects/
 │   ├── recruitment/
-│   └── super-admin/
+│   ├── schedules/
+│   ├── super-admin/
+│   ├── training/
+│   └── users/
 ├── pages/
-│   ├── employer/js/
-│   ├── job-seeker/          # Standalone pages and portal scripts
-│   ├── public/              # Public pages, templates, and scripts
-│   └── super-admin/js/
-├── services/                # Frontend data and persistence services
+│   ├── employer/
+│   ├── job-seeker/
+│   ├── public/
+│   ├── super-admin/
+│   └── databaseModule.js
+├── services/
 ├── utils/
 ├── dashboard.html
 └── index.html

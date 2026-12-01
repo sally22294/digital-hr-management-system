@@ -85,7 +85,7 @@
               <div class="super-admin-section-heading">
                 <div>
                   <h2 id="superAdminStatsHeading" data-i18n="superAdminStatsHeading">Platform statistics</h2>
-                  <p data-i18n="superAdminDemoDataNote">Illustrative demo data only. These figures are not connected to a live platform or database.</p>
+                  <p data-i18n="superAdminDemoDataNote">Company and vacancy totals use browser-local schema-shaped records and are not live database counts.</p>
                 </div>
               </div>
               <div class="super-admin-stat-grid" data-super-admin-statistics aria-live="polite">
@@ -98,19 +98,19 @@
                 <div class="super-admin-panel__heading">
                   <div>
                     <h2 id="superAdminRequestsHeading" data-i18n="superAdminRequestsHeading">Company registration overview</h2>
-                    <p data-i18n="superAdminRequestsText">Recent presentation-only examples of company requests and their statuses.</p>
+                    <p data-i18n="superAdminRequestsText">Recent company records and their current CompanyStatus values.</p>
                   </div>
                   <button class="ui-button ui-button--secondary" type="button" data-super-admin-view-requests data-i18n="superAdminViewAllRequests">View all requests</button>
                 </div>
                 <ul class="super-admin-request-list" data-super-admin-requests aria-live="polite"></ul>
-                <p class="super-admin-placeholder-note" data-i18n="superAdminRequestsDemoOnly">Request names and statuses are illustrative. No review or status-changing actions are available.</p>
+                <p class="super-admin-placeholder-note" data-i18n="superAdminRequestsDemoOnly">Demo decisions update CompanyStatus in browser-local storage only.</p>
               </section>
 
               <section class="super-admin-panel" aria-labelledby="superAdminActivityHeading">
                 <div class="super-admin-panel__heading">
                   <div>
                     <h2 id="superAdminActivityHeading" data-i18n="superAdminActivityHeading">Recent platform activity</h2>
-                    <p data-i18n="superAdminActivityText">Fictional activity examples for dashboard presentation.</p>
+                    <p data-i18n="superAdminActivityText">Recent entries from the documented read-only audit entities.</p>
                   </div>
                 </div>
                 <ul class="super-admin-activity-list" data-super-admin-activities aria-live="polite"></ul>
@@ -121,7 +121,7 @@
               <div class="super-admin-section-heading">
                 <div>
                   <h2 id="superAdminQuickAccessHeading" data-i18n="superAdminQuickAccessHeading">Quick access</h2>
-                  <p data-i18n="superAdminQuickAccessText">Explore the central platform areas. Unbuilt modules are clearly marked.</p>
+                  <p data-i18n="superAdminQuickAccessText">Open the platform and company modules backed by the local schema-shaped demo data.</p>
                 </div>
               </div>
               <div class="super-admin-quick-grid" data-super-admin-quick-access></div>
@@ -153,7 +153,6 @@
               <div data-request-table></div>
             </div>
             <dialog class="ui-dialog super-admin-company-dialog" data-request-details></dialog>
-            <dialog class="ui-dialog super-admin-reject-dialog" data-request-reject-dialog></dialog>
           </section>
         </template>
 
@@ -221,7 +220,7 @@
                   <h2 id="employerRecruitmentHeading" data-i18n="employerRecruitmentHeading">Recruitment overview</h2>
                   <p data-i18n="employerRecruitmentDescription">Recent fictional vacancies and their application counts.</p>
                 </div>
-                <button class="ui-button ui-button--secondary" type="button" disabled aria-disabled="true" data-i18n="employerRecruitmentFutureLabel">Recruitment Management · Coming Soon</button>
+                <a class="ui-button ui-button--secondary" href="#employer-recruitment" data-i18n="employerRecruitmentOpenLabel">Open recruitment</a>
               </div>
               <div class="employer-vacancy-list" data-employer-vacancies aria-live="polite"></div>
             </section>
@@ -659,6 +658,27 @@
             </div>
           </section>
         </template>
+        <template id="databaseModuleTemplate">
+          <section class="database-module" data-database-module>
+            <p class="database-module__note" data-i18n="databaseDemoNotice"></p>
+            <div class="database-module__status" data-database-status aria-live="polite"></div>
+            <div class="database-module__toolbar">
+              <label class="database-module__entity-field">
+                <span data-i18n="databaseEntityLabel">Data set</span>
+                <select class="form-field__control" data-database-entity></select>
+              </label>
+              <label class="database-module__company-field" data-database-company-field hidden>
+                <span data-i18n="databaseCompanyLabel">Company</span>
+                <select class="form-field__control" data-database-company></select>
+              </label>
+              <button class="ui-button ui-button--primary" type="button" data-database-add data-i18n="databaseAddRecord">Add record</button>
+            </div>
+            <div class="database-module__filters" data-database-filters></div>
+            <p class="super-admin-companies__count" data-database-count aria-live="polite"></p>
+            <div class="database-module__table" data-database-table></div>
+            <dialog class="ui-dialog database-module__dialog" data-database-dialog></dialog>
+          </section>
+        </template>
       </div>
     </div>
     <script src="./i18n/en/messages.js"></script>
@@ -690,6 +710,7 @@
     <script src="./services/jobSeekerAuthService.js"></script>
     <script src="./services/jobApplicationService.js"></script>
     <script src="./services/jobSeekerSavedJobsService.js"></script>
+    <script src="./services/databaseDemoService.js"></script>
     <script src="./pages/super-admin/js/dashboard.js"></script>
     <script src="./pages/super-admin/js/companies.js"></script>
     <script src="./pages/super-admin/js/requests.js"></script>
@@ -712,6 +733,7 @@
     <script src="./pages/job-seeker/js/my-applications.js"></script>
     <script src="./pages/job-seeker/js/cv.js"></script>
     <script src="./pages/job-seeker/js/savedJobs.js"></script>
+    <script src="./pages/databaseModule.js"></script>
     <script src="./assets/js/router.js"></script>
     <script src="./assets/js/app.js"></script>
   </body>

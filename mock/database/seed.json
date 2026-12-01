@@ -1,0 +1,103 @@
+{
+  "presentationOnly": true,
+  "tables": {
+    "SubscriptionPlans": [],
+    "Companies": [
+      {"CompanyID":1,"CompanyCode":"EVERGREEN","CompanyName":"Evergreen People Studio","Email":"hello@evergreenpeople.example","Phone":"+1 415 555 0148","Address":"840 Market Street, San Francisco","TimeZoneName":"America/Los_Angeles","DefaultCurrency":"USD","CompanyStatus":"approved","CreatedAt":"2024-01-15T09:00:00Z"},
+      {"CompanyID":2,"CompanyCode":"HARBORPINE","CompanyName":"Harbor & Pine Logistics","Email":"contact@harborpine-demo.example","Phone":"+1 415 555 0149","Address":"North Harbor, San Francisco","TimeZoneName":"America/Los_Angeles","DefaultCurrency":"USD","CompanyStatus":"approved","CreatedAt":"2024-02-01T09:00:00Z"},
+      {"CompanyID":3,"CompanyCode":"NORTHSTAR","CompanyName":"Northstar Analytics","Email":"maya@northstar-demo.example","Phone":null,"Address":null,"TimeZoneName":null,"DefaultCurrency":null,"CompanyStatus":"pending","CreatedAt":"2026-11-27T00:00:00Z"},
+      {"CompanyID":4,"CompanyCode":"MOSAICHEALTH","CompanyName":"Mosaic Health Network","Email":"hello@mosaichealth-demo.example","Phone":null,"Address":null,"TimeZoneName":null,"DefaultCurrency":null,"CompanyStatus":"rejected","CreatedAt":"2026-11-22T00:00:00Z"},
+      {"CompanyID":5,"CompanyCode":"JUNIPERWORKS","CompanyName":"Juniper Works Studio","Email":null,"Phone":null,"Address":null,"TimeZoneName":null,"DefaultCurrency":null,"CompanyStatus":"pending","CreatedAt":"2026-11-20T00:00:00Z"},
+      {"CompanyID":6,"CompanyCode":"CEDARBAY","CompanyName":"Cedar Bay Learning","Email":"leila@cedarbay-demo.example","Phone":null,"Address":null,"TimeZoneName":null,"DefaultCurrency":null,"CompanyStatus":"approved","CreatedAt":"2026-11-18T00:00:00Z"},
+      {"CompanyID":7,"CompanyCode":"MERIDIAN","CompanyName":"Meridian Finance Group","Email":"samir@meridian-demo.example","Phone":null,"Address":null,"TimeZoneName":null,"DefaultCurrency":null,"CompanyStatus":"approved","CreatedAt":"2026-11-15T00:00:00Z"}
+    ],
+    "CompanySubscriptions": [],
+    "SubscriptionInvoices": [],
+    "PlatformUsers": [],
+    "PlatformAuditLogs": [],
+    "Departments": [
+      {"DepartmentID":1,"CompanyID":1,"DepartmentCode":"OPS","DepartmentName":"Operations","Description":"Coordinates the company's daily business operations.","IsActive":true,"CreatedAt":"2024-01-15T00:00:00Z"},
+      {"DepartmentID":2,"CompanyID":1,"DepartmentCode":"TECH","DepartmentName":"Technology","Description":"Supports internal technology and digital products.","IsActive":true,"CreatedAt":"2024-02-01T00:00:00Z"},
+      {"DepartmentID":3,"CompanyID":1,"DepartmentCode":"PEOPLE","DepartmentName":"People & Culture","Description":"Supports employee experience and people operations.","IsActive":true,"CreatedAt":"2024-03-12T00:00:00Z"},
+      {"DepartmentID":4,"CompanyID":1,"DepartmentCode":"FIN","DepartmentName":"Finance","Description":"Oversees financial planning and company accounting.","IsActive":true,"CreatedAt":"2024-04-04T00:00:00Z"},
+      {"DepartmentID":5,"CompanyID":1,"DepartmentCode":"SUPPORT","DepartmentName":"Customer Support","Description":"Helps customers resolve product and service questions.","IsActive":false,"CreatedAt":"2024-05-20T00:00:00Z"}
+    ],
+    "JobPositions": [
+      {"JobPositionID":1,"CompanyID":1,"DepartmentID":3,"PositionCode":"PEO-COORD","PositionName":"People Operations Coordinator","Description":"Supports people operations and employee experience.","IsActive":true,"CreatedAt":"2025-01-08T00:00:00Z"},
+      {"JobPositionID":2,"CompanyID":1,"DepartmentID":3,"PositionCode":"PEO-HRGEN","PositionName":"HR Generalist","Description":"Coordinates core human resources services.","IsActive":true,"CreatedAt":"2025-02-14T00:00:00Z"},
+      {"JobPositionID":3,"CompanyID":1,"DepartmentID":1,"PositionCode":"OPS-SUP","PositionName":"Operations Supervisor","Description":"Coordinates operational priorities across the team.","IsActive":true,"CreatedAt":"2025-03-03T00:00:00Z"},
+      {"JobPositionID":4,"CompanyID":1,"DepartmentID":2,"PositionCode":"TECH-SUPPORT","PositionName":"IT Support Specialist","Description":"Provides internal technical support.","IsActive":true,"CreatedAt":"2025-04-21T00:00:00Z"},
+      {"JobPositionID":5,"CompanyID":1,"DepartmentID":4,"PositionCode":"FIN-ANALYST","PositionName":"Payroll Analyst","Description":"Supports payroll reporting and financial records.","IsActive":true,"CreatedAt":"2025-06-02T00:00:00Z"},
+      {"JobPositionID":6,"CompanyID":1,"DepartmentID":3,"PositionCode":"PEO-EXP","PositionName":"People Experience Associate","Description":"Helps coordinate employee experience initiatives.","IsActive":false,"CreatedAt":"2025-07-18T00:00:00Z"},
+      {"JobPositionID":7,"CompanyID":1,"DepartmentID":4,"PositionCode":"FIN-ASSIST","PositionName":"Finance Assistant","Description":null,"IsActive":true,"CreatedAt":null},
+      {"JobPositionID":8,"CompanyID":1,"DepartmentID":5,"PositionCode":"SUPPORT-ASSOC","PositionName":"Customer Support Associate","Description":null,"IsActive":true,"CreatedAt":null},
+      {"JobPositionID":9,"CompanyID":1,"DepartmentID":1,"PositionCode":"OPS-OFFICE","PositionName":"Office Coordinator","Description":null,"IsActive":true,"CreatedAt":null}
+    ],
+    "Employees": [
+      {"EmployeeID":1,"CompanyID":1,"JobPositionID":1,"EmployeeNumber":"EMP-1001","FirstName":"Maya","LastName":"Haddad","Gender":null,"DateOfBirth":null,"NationalID":null,"Email":"maya.haddad@example.test","Phone":"+963 11 555 0141","Address":null,"HireDate":"2022-03-14","EmploymentStatus":"active","CreatedAt":null},
+      {"EmployeeID":2,"CompanyID":1,"JobPositionID":3,"EmployeeNumber":"EMP-1002","FirstName":"Omar","LastName":"Nasser","Gender":null,"DateOfBirth":null,"NationalID":null,"Email":"omar.nasser@example.test","Phone":"+963 21 555 0271","Address":null,"HireDate":"2021-08-02","EmploymentStatus":"active","CreatedAt":null},
+      {"EmployeeID":3,"CompanyID":1,"JobPositionID":4,"EmployeeNumber":"EMP-1003","FirstName":"Lina","LastName":"Barakat","Gender":null,"DateOfBirth":null,"NationalID":null,"Email":"lina.barakat@example.test","Phone":null,"Address":null,"HireDate":"2023-01-09","EmploymentStatus":"active","CreatedAt":null},
+      {"EmployeeID":4,"CompanyID":1,"JobPositionID":7,"EmployeeNumber":"EMP-1004","FirstName":"Yousef","LastName":"Saleh","Gender":null,"DateOfBirth":null,"NationalID":null,"Email":"yousef.saleh@example.test","Phone":"+962 6 555 0311","Address":null,"HireDate":"2024-02-19","EmploymentStatus":"active","CreatedAt":null},
+      {"EmployeeID":5,"CompanyID":1,"JobPositionID":2,"EmployeeNumber":"EMP-1005","FirstName":"Rana","LastName":"Khalil","Gender":null,"DateOfBirth":null,"NationalID":null,"Email":"rana.khalil@example.test","Phone":null,"Address":null,"HireDate":"2023-06-05","EmploymentStatus":"inactive","CreatedAt":null},
+      {"EmployeeID":6,"CompanyID":1,"JobPositionID":5,"EmployeeNumber":"EMP-1006","FirstName":"Samir","LastName":"Darwish","Gender":null,"DateOfBirth":null,"NationalID":null,"Email":"samir.darwish@example.test","Phone":"+963 11 555 0142","Address":null,"HireDate":"2020-11-23","EmploymentStatus":"active","CreatedAt":null},
+      {"EmployeeID":7,"CompanyID":1,"JobPositionID":8,"EmployeeNumber":"EMP-1007","FirstName":"Dima","LastName":"Mustafa","Gender":null,"DateOfBirth":null,"NationalID":null,"Email":"dima.mustafa@example.test","Phone":"+971 4 555 0461","Address":null,"HireDate":"2025-04-07","EmploymentStatus":"active","CreatedAt":null},
+      {"EmployeeID":8,"CompanyID":1,"JobPositionID":9,"EmployeeNumber":"EMP-1008","FirstName":"Karim","LastName":"Mansour","Gender":null,"DateOfBirth":null,"NationalID":null,"Email":"karim.mansour@example.test","Phone":null,"Address":null,"HireDate":"2022-09-12","EmploymentStatus":"inactive","CreatedAt":null}
+    ],
+    "EmploymentContracts": [],
+    "Users": [],
+    "UserRoles": [],
+    "Roles": [],
+    "RolePermissions": [],
+    "Permissions": [],
+    "WorkSchedules": [
+      {"WorkScheduleID":1,"CompanyID":1,"ScheduleCode":"SCH-001","ScheduleName":"Standard Office Hours","ScheduleType":"fixed","StartTime":"09:00","EndTime":"17:00","BreakDurationMinutes":60,"IsFlexible":false,"IsActive":true,"CreatedAt":null},
+      {"WorkScheduleID":2,"CompanyID":1,"ScheduleCode":"SCH-002","ScheduleName":"Flexible Core Hours","ScheduleType":"flexible","StartTime":"08:00","EndTime":"16:00","BreakDurationMinutes":45,"IsFlexible":true,"IsActive":true,"CreatedAt":null},
+      {"WorkScheduleID":3,"CompanyID":1,"ScheduleCode":"SCH-003","ScheduleName":"Evening Support Shift","ScheduleType":"shift_based","StartTime":"14:00","EndTime":"22:00","BreakDurationMinutes":45,"IsFlexible":false,"IsActive":true,"CreatedAt":null},
+      {"WorkScheduleID":4,"CompanyID":1,"ScheduleCode":"SCH-004","ScheduleName":"Weekend Coverage","ScheduleType":"shift_based","StartTime":"10:00","EndTime":"18:00","BreakDurationMinutes":30,"IsFlexible":false,"IsActive":false,"CreatedAt":null}
+    ],
+    "WorkScheduleDays": [],
+    "WorkScheduleFlexRules": [],
+    "WorkScheduleShifts": [],
+    "Branches": [
+      {"BranchID":1,"CompanyID":1,"BranchCode":"HQ","BranchName":"Head Office","Address":"Al-Mazzeh Highway, Building 18","Latitude":null,"Longitude":null,"AllowedRadiusMeters":null,"DefaultWorkScheduleID":null,"IsMainBranch":true,"IsActive":true,"CreatedAt":"2024-01-15T00:00:00Z"},
+      {"BranchID":2,"CompanyID":1,"BranchCode":"ALP","BranchName":"Aleppo Branch","Address":"Al-Aziziyah, Al-Nile Street","Latitude":null,"Longitude":null,"AllowedRadiusMeters":null,"DefaultWorkScheduleID":null,"IsMainBranch":false,"IsActive":true,"CreatedAt":"2024-03-04T00:00:00Z"},
+      {"BranchID":3,"CompanyID":1,"BranchCode":"AMM","BranchName":"Amman Office","Address":"Shmeisani, Abdul Hamid Sharaf Street","Latitude":null,"Longitude":null,"AllowedRadiusMeters":null,"DefaultWorkScheduleID":null,"IsMainBranch":false,"IsActive":true,"CreatedAt":"2024-06-20T00:00:00Z"},
+      {"BranchID":4,"CompanyID":1,"BranchCode":"HOM","BranchName":"Homs Branch","Address":"Al-Inshaat, Al-Hamra Street","Latitude":null,"Longitude":null,"AllowedRadiusMeters":null,"DefaultWorkScheduleID":null,"IsMainBranch":false,"IsActive":false,"CreatedAt":"2024-09-11T00:00:00Z"},
+      {"BranchID":5,"CompanyID":1,"BranchCode":"DXB","BranchName":"Dubai Office","Address":"Business Bay, Marasi Drive","Latitude":null,"Longitude":null,"AllowedRadiusMeters":null,"DefaultWorkScheduleID":null,"IsMainBranch":false,"IsActive":true,"CreatedAt":"2025-01-08T00:00:00Z"}
+    ],
+    "EmployeeBranchAssignments": [
+      {"AssignmentID":1,"CompanyID":1,"EmployeeID":1,"BranchID":1,"AssignmentType":null,"AssignmentStatus":null,"EffectiveFrom":null,"EffectiveTo":null,"WorkScheduleOverrideID":null,"Reason":null,"RequestedByUserID":null,"ApprovedByUserID":null,"ApprovedAt":null,"CreatedAt":null},
+      {"AssignmentID":2,"CompanyID":1,"EmployeeID":2,"BranchID":2,"AssignmentType":null,"AssignmentStatus":null,"EffectiveFrom":null,"EffectiveTo":null,"WorkScheduleOverrideID":null,"Reason":null,"RequestedByUserID":null,"ApprovedByUserID":null,"ApprovedAt":null,"CreatedAt":null},
+      {"AssignmentID":3,"CompanyID":1,"EmployeeID":3,"BranchID":1,"AssignmentType":null,"AssignmentStatus":null,"EffectiveFrom":null,"EffectiveTo":null,"WorkScheduleOverrideID":null,"Reason":null,"RequestedByUserID":null,"ApprovedByUserID":null,"ApprovedAt":null,"CreatedAt":null},
+      {"AssignmentID":4,"CompanyID":1,"EmployeeID":4,"BranchID":3,"AssignmentType":null,"AssignmentStatus":null,"EffectiveFrom":null,"EffectiveTo":null,"WorkScheduleOverrideID":null,"Reason":null,"RequestedByUserID":null,"ApprovedByUserID":null,"ApprovedAt":null,"CreatedAt":null},
+      {"AssignmentID":5,"CompanyID":1,"EmployeeID":5,"BranchID":1,"AssignmentType":null,"AssignmentStatus":null,"EffectiveFrom":null,"EffectiveTo":null,"WorkScheduleOverrideID":null,"Reason":null,"RequestedByUserID":null,"ApprovedByUserID":null,"ApprovedAt":null,"CreatedAt":null},
+      {"AssignmentID":6,"CompanyID":1,"EmployeeID":6,"BranchID":1,"AssignmentType":null,"AssignmentStatus":null,"EffectiveFrom":null,"EffectiveTo":null,"WorkScheduleOverrideID":null,"Reason":null,"RequestedByUserID":null,"ApprovedByUserID":null,"ApprovedAt":null,"CreatedAt":null},
+      {"AssignmentID":7,"CompanyID":1,"EmployeeID":7,"BranchID":5,"AssignmentType":null,"AssignmentStatus":null,"EffectiveFrom":null,"EffectiveTo":null,"WorkScheduleOverrideID":null,"Reason":null,"RequestedByUserID":null,"ApprovedByUserID":null,"ApprovedAt":null,"CreatedAt":null},
+      {"AssignmentID":8,"CompanyID":1,"EmployeeID":8,"BranchID":4,"AssignmentType":null,"AssignmentStatus":null,"EffectiveFrom":null,"EffectiveTo":null,"WorkScheduleOverrideID":null,"Reason":null,"RequestedByUserID":null,"ApprovedByUserID":null,"ApprovedAt":null,"CreatedAt":null}
+    ],
+    "EmployeeScheduleAssignments": [],
+    "Attendance": [],
+    "AttendanceEvaluations": [],
+    "WorkTimeShortfalls": [],
+    "WorkTimeShortfallDecisions": [],
+    "LeaveTypes": [],
+    "LeaveRequests": [],
+    "LeaveBalances": [],
+    "LeaveBalanceTransactions": [],
+    "PayrollPeriods": [],
+    "Payroll": [],
+    "PayrollDetails": [],
+    "SalaryComponents": [],
+    "Candidates": [],
+    "JobApplications": [],
+    "JobVacancies": [],
+    "JobInterviews": [],
+    "JobOffers": [],
+    "Projects": [],
+    "EmployeeProjects": [],
+    "EmployeeTraining": [],
+    "TrainingCourses": [],
+    "Notifications": [],
+    "AuditLogs": []
+  }
+}

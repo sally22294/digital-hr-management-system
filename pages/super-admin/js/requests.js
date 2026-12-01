@@ -13,7 +13,6 @@ window.HRSuperAdminRequests = (function () {
   let activeRoot = null;
   let currentOverview = null;
   let selectedRequest = null;
-  let rejectingRequest = null;
   let filters = { search: "", status: "" };
   let requestVersion = 0;
   let viewState = "idle";
@@ -31,6 +30,7 @@ window.HRSuperAdminRequests = (function () {
   }
 
   function formatDate(value) {
+    if (typeof value !== "string" || !value) return translate("superAdminDateUnavailable");
     const date = value.length === 10
       ? new Date(value + "T12:00:00")
       : new Date(value);
@@ -39,10 +39,10 @@ window.HRSuperAdminRequests = (function () {
   }
 
   function createStatusBadge(status) {
-    if (!statusKeys[status]) throw new Error("Unsupported Super Admin request status: " + status);
     const badge = document.createElement("span");
-    badge.className = "super-admin-status-chip super-admin-status-chip--" + status;
-    badge.textContent = translate(statusKeys[status]);
+    const normalizedStatus = String(status || "unknown").toLowerCase().replace(/[^a-z0-9_-]/g, "-");
+    badge.className = "super-admin-status-chip super-admin-status-chip--" + normalizedStatus;
+    badge.textContent = statusKeys[status] ? translate(statusKeys[status]) : String(status || translate("jobSeekerStatusUnavailable"));
     return badge;
   }
 
@@ -110,15 +110,10 @@ window.HRSuperAdminRequests = (function () {
     ));
   }
 
-  function createContactCell(request) {
-    const contact = document.createElement("div");
-    const name = document.createElement("span");
+  function createEmailCell(request) {
     const email = document.createElement("span");
-    contact.className = "super-admin-companies__contact";
-    name.textContent = request.contactPerson || translate("superAdminCompanyNotProvided");
-    email.textContent = request.email || "";
-    contact.append(name, email);
-    return contact;
+    email.textContent = request.email || translate("superAdminCompanyNotProvided");
+    return email;
   }
 
   function openRequestDetails(root, request) {
@@ -154,16 +149,16 @@ window.HRSuperAdminRequests = (function () {
           }
         },
         {
-          key: "industryKey",
-          label: translate("superAdminRequestsColumnIndustry"),
+          key: "companyCode",
+          label: translate("superAdminRequestsColumnCode"),
           sortable: true,
-          sortValue: (request) => translate(request.industryKey),
-          render: (request) => translate(request.industryKey)
+          sortValue: (request) => request.companyCode || "",
+          render: (request) => request.companyCode || translate("superAdminCompanyNotProvided")
         },
         {
-          key: "contactPerson",
-          label: translate("superAdminRequestsColumnContact"),
-          render: (request) => createContactCell(request)
+          key: "email",
+          label: translate("superAdminRequestsColumnEmail"),
+          render: (request) => createEmailCell(request)
         },
         {
           key: "registeredAt",
@@ -203,7 +198,7 @@ window.HRSuperAdminRequests = (function () {
             {
               label: translate("superAdminRequestReject"),
               ariaLabel: translate("superAdminRequestReject") + ": " + request.companyName,
-              onClick: () => openRejectionDialog(root, request)
+              onClick: () => confirmRejection(root, request)
             }
           );
         }
@@ -264,94 +259,26 @@ window.HRSuperAdminRequests = (function () {
     });
   }
 
-  function renderRejectionDialog(root, request, value, showErrorMessage) {
-    const dialog = root.querySelector("[data-request-reject-dialog]");
-    const heading = document.createElement("h2");
-    const description = document.createElement("p");
-    const form = document.createElement("form");
-    const field = window.HRFormFields.create({
-      id: "super-admin-rejection-reason",
-      name: "rejectionReason",
-      type: "textarea",
-      label: translate("superAdminRequestReasonLabel"),
-      required: true,
-      rows: 4,
-      value,
-      helpText: translate("superAdminRequestReasonHelp")
-    });
-    const textarea = field.querySelector("textarea");
-    const error = document.createElement("p");
-    const actions = document.createElement("div");
-    const cancel = document.createElement("button");
-    const confirm = document.createElement("button");
-
-    heading.id = "super-admin-reject-heading";
-    heading.textContent = translate("superAdminRequestRejectDialogTitle");
-    description.id = "super-admin-reject-description";
-    description.textContent = translate("superAdminRequestRejectDialogText")
-      .replace("{company}", request.companyName);
-    error.id = "super-admin-rejection-error";
-    error.className = "super-admin-request-rejection-error";
-    error.setAttribute("role", "alert");
-    error.textContent = translate("superAdminRequestReasonRequired");
-    error.hidden = !showErrorMessage;
-    if (showErrorMessage) {
-      textarea.setAttribute("aria-invalid", "true");
-      textarea.setAttribute("aria-describedby", "super-admin-rejection-reason-help super-admin-rejection-error");
-    }
-    actions.className = "ui-dialog__actions";
-    cancel.type = "button";
-    cancel.className = "ui-button ui-button--secondary";
-    cancel.textContent = translate("cancelLabel");
-    cancel.addEventListener("click", () => dialog.close());
-    confirm.type = "submit";
-    confirm.className = "ui-button ui-button--primary";
-    confirm.textContent = translate("superAdminRequestReject");
-    form.noValidate = true;
-    form.addEventListener("submit", (event) => {
-      event.preventDefault();
-      const reason = textarea.value.trim();
-      if (!reason) {
-        textarea.setAttribute("aria-invalid", "true");
-        textarea.setAttribute("aria-describedby", "super-admin-rejection-reason-help super-admin-rejection-error");
-        error.hidden = false;
-        textarea.focus();
-        return;
+  function confirmRejection(root, request) {
+    window.HRFeedback.confirm({
+      title: translate("superAdminRequestRejectDialogTitle"),
+      message: translate("superAdminRequestRejectDialogText")
+        .replace("{company}", request.companyName),
+      cancelLabel: translate("cancelLabel"),
+      confirmLabel: translate("superAdminRequestReject"),
+      onConfirm() {
+        processDecision(root, request, "rejected");
       }
-      dialog.close();
-      processDecision(root, request, "rejected", reason);
     });
-    textarea.addEventListener("input", () => {
-      if (!textarea.value.trim()) return;
-      textarea.removeAttribute("aria-invalid");
-      textarea.setAttribute("aria-describedby", "super-admin-rejection-reason-help");
-      error.hidden = true;
-    });
-
-    dialog.setAttribute("aria-labelledby", heading.id);
-    dialog.setAttribute("aria-describedby", description.id);
-    form.append(field, error);
-    actions.append(cancel, confirm);
-    form.appendChild(actions);
-    dialog.replaceChildren(heading, description, form);
   }
 
-  function openRejectionDialog(root, request) {
-    rejectingRequest = request;
-    renderRejectionDialog(root, request, "", false);
-    const dialog = root.querySelector("[data-request-reject-dialog]");
-    dialog.showModal();
-    dialog.querySelector("textarea").focus();
-  }
-
-  async function processDecision(root, request, status, reason) {
+  async function processDecision(root, request, status) {
     if (updatesInProgress.has(request.mockId)) return;
     updatesInProgress.add(request.mockId);
     try {
       await window.HRSuperAdminCompaniesService.updateRequestStatus(
         request.mockId,
-        status,
-        reason
+        status
       );
       await refreshOverview(root);
       const successKey = status === "approved"
@@ -418,12 +345,6 @@ window.HRSuperAdminRequests = (function () {
       window.HRSuperAdminCompanies.renderDetails(detailsDialog, selectedRequest);
     }
 
-    const rejectionDialog = activeRoot.querySelector("[data-request-reject-dialog]");
-    if (rejectingRequest && rejectionDialog.open) {
-      const textarea = rejectionDialog.querySelector("textarea");
-      const invalid = textarea.getAttribute("aria-invalid") === "true";
-      renderRejectionDialog(activeRoot, rejectingRequest, textarea.value, invalid);
-    }
   }
 
   async function mount(root) {
@@ -432,7 +353,6 @@ window.HRSuperAdminRequests = (function () {
     filters = { search: "", status: "" };
     currentOverview = null;
     selectedRequest = null;
-    rejectingRequest = null;
     viewState = "loading";
     showLoading(root);
 
@@ -440,10 +360,6 @@ window.HRSuperAdminRequests = (function () {
     detailsDialog.addEventListener("close", () => {
       selectedRequest = null;
     });
-    root.querySelector("[data-request-reject-dialog]").addEventListener("close", () => {
-      rejectingRequest = null;
-    });
-
     if (!languageListenerBound) {
       window.addEventListener("hr:languagechange", handleLanguageChange);
       languageListenerBound = true;

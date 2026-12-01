@@ -7,20 +7,25 @@ window.HREmployerDashboard = (function () {
     { key: "pendingLeaveRequests", labelKey: "employerStatPendingLeaveRequests", icon: "calendar" }
   ];
   const quickAccessDefinitions = [
-    { titleKey: "employerModuleCompanyProfile", icon: "company", routeType: "employer-profile" },
-    { titleKey: "employerModuleCompanySettings", icon: "settings", routeType: "employer-settings" },
-    { titleKey: "employerModuleDepartments", icon: "organization", routeType: "employer-departments" },
-    { titleKey: "employerModulePositions", icon: "organization", routeType: "employer-positions" },
-    { titleKey: "employerModuleBranches", icon: "branch", routeType: "employer-branches" },
-    { titleKey: "employerModuleEmployees", icon: "people", routeType: "employer-employees" },
-    { titleKey: "employerModuleWorkSchedules", icon: "clock", routeType: "employer-work-schedules" },
-    { titleKey: "employerModuleAttendance", icon: "check", routeType: "employer-attendance" },
-    { titleKey: "employerModuleEvaluations", icon: "document", routeType: "employer-evaluations" },
-    { titleKey: "employerModuleLeaveManagement", icon: "calendar", routeType: "employer-leave" },
-    { titleKey: "employerModulePayroll", icon: "payroll", routeType: "employer-payroll" },
-    { titleKey: "employerModuleRecruitment", icon: "briefcase" },
-    { titleKey: "employerModuleProjects", icon: "projects" },
-    { titleKey: "employerModuleTraining", icon: "training" }
+    { titleKey: "employerCompanyProfileNav", icon: "company", routeId: "employer-company-profile" },
+    { titleKey: "employerCompanySettingsNav", icon: "settings", routeId: "employer-company-settings" },
+    { titleKey: "employerDepartmentsNav", icon: "organization", routeId: "employer-departments" },
+    { titleKey: "employerPositionsNav", icon: "organization", routeId: "employer-positions" },
+    { titleKey: "employerBranchesNav", icon: "branch", routeId: "employer-branches" },
+    { titleKey: "employerEmployeesNav", icon: "people", routeId: "employer-employees" },
+    { titleKey: "employerWorkSchedulesNav", icon: "clock", routeId: "employer-work-schedules" },
+    { titleKey: "employerAttendanceNav", icon: "check", routeId: "employer-attendance" },
+    { titleKey: "employerEvaluationsNav", icon: "document", routeId: "employer-evaluations" },
+    { titleKey: "employerShortfallsNav", icon: "clock", routeId: "employer-shortfalls" },
+    { titleKey: "employerLeaveNav", icon: "calendar", routeId: "employer-leave" },
+    { titleKey: "employerPayrollNav", icon: "payroll", routeId: "employer-payroll" },
+    { titleKey: "employerContractsNav", icon: "document", routeId: "employer-contracts" },
+    { titleKey: "employerAccessNav", icon: "settings", routeId: "employer-access" },
+    { titleKey: "employerRecruitmentNav", icon: "briefcase", routeId: "employer-recruitment" },
+    { titleKey: "employerProjectsNav", icon: "projects", routeId: "employer-projects" },
+    { titleKey: "employerTrainingNav", icon: "training", routeId: "employer-training" },
+    { titleKey: "employerNotificationsNav", icon: "document", routeId: "employer-notifications" },
+    { titleKey: "employerAuditNav", icon: "settings", routeId: "employer-audit" }
   ];
   const iconPaths = {
     people: "M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m6-10a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm6-7a4 4 0 0 1 0 8m2 3a4 4 0 0 1 3 4v2",
@@ -41,7 +46,8 @@ window.HREmployerDashboard = (function () {
     employeeAdded: "people",
     leaveSubmitted: "calendar",
     applicationReceived: "document",
-    vacancyPublished: "briefcase"
+    vacancyPublished: "briefcase",
+    auditEntry: "document"
   };
 
   let activeRoot = null;
@@ -245,8 +251,8 @@ window.HREmployerDashboard = (function () {
   function renderQuickAccess(root) {
     const container = root.querySelector("[data-employer-quick-access]");
     const cards = quickAccessDefinitions.map((definition) => {
-      const route = definition.routeType && window.HRRouteConfig.employerRoutes.find(
-        (item) => item.type === definition.routeType
+      const route = definition.routeId && window.HRRouteConfig.employerRoutes.find(
+        (item) => item.id === definition.routeId
       );
       const card = document.createElement(route ? "a" : "article");
       const heading = document.createElement("div");

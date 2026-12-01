@@ -171,6 +171,10 @@
       return candidate ? [candidate.email].concat(candidate.emailAliases) : [];
     },
 
+    getProfileCount() {
+      return readStore().profiles.length;
+    },
+
     updateCurrentCandidate(details) {
       const input = details || {};
       const state = readStore();

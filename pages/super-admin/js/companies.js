@@ -6,7 +6,7 @@ window.HRSuperAdminCompanies = (function () {
   };
   let activeRoot = null;
   let companies = [];
-  let filters = { search: "", status: "", industry: "" };
+  let filters = { search: "", status: "" };
   let selectedCompany = null;
   let requestVersion = 0;
   let viewState = "idle";
@@ -23,16 +23,18 @@ window.HRSuperAdminCompanies = (function () {
   }
 
   function formatDate(value) {
-    const date = new Date(value + "T12:00:00");
+    const date = typeof value === "string" && value.length === 10
+      ? new Date(value + "T12:00:00")
+      : new Date(value);
     if (Number.isNaN(date.getTime())) return translate("superAdminDateUnavailable");
     return new Intl.DateTimeFormat(currentLanguage(), { dateStyle: "medium" }).format(date);
   }
 
   function createStatusBadge(status) {
-    if (!statusKeys[status]) throw new Error("Unsupported Super Admin company status: " + status);
     const badge = document.createElement("span");
-    badge.className = "super-admin-status-chip super-admin-status-chip--" + status;
-    badge.textContent = translate(statusKeys[status]);
+    const normalizedStatus = String(status || "unknown").toLowerCase().replace(/[^a-z0-9_-]/g, "-");
+    badge.className = "super-admin-status-chip super-admin-status-chip--" + normalizedStatus;
+    badge.textContent = statusKeys[status] ? translate(statusKeys[status]) : String(status || translate("jobSeekerStatusUnavailable"));
     return badge;
   }
 
@@ -54,52 +56,37 @@ window.HRSuperAdminCompanies = (function () {
         label: translate(statusKeys[value])
       }))
     });
-    const industryKeys = Array.from(new Set(companies.map((company) => company.industryKey)))
-      .sort((left, right) => translate(left).localeCompare(translate(right), currentLanguage()));
-    const industry = window.HRFilterBar.createStatus({
-      name: "company-industry",
-      label: translate("superAdminCompaniesIndustryLabel"),
-      placeholder: translate("superAdminCompaniesAnyIndustry"),
-      value: filters.industry,
-      options: industryKeys.map((value) => ({ value, label: translate(value) }))
-    });
     const clear = document.createElement("button");
     clear.type = "button";
     clear.className = "ui-button ui-button--secondary super-admin-companies__clear";
     clear.textContent = translate("superAdminCompaniesClearFilters");
     clear.addEventListener("click", () => {
-      filters = { search: "", status: "", industry: "" };
+      filters = { search: "", status: "" };
       createFilterControls(root);
       renderResults(root);
     });
 
-    [search.querySelector("input"), status.querySelector("select"), industry.querySelector("select")]
+    [search.querySelector("input"), status.querySelector("select")]
       .forEach((control) => {
         control.addEventListener(control.tagName === "INPUT" ? "input" : "change", () => {
           filters = {
             search: search.querySelector("input").value,
-            status: status.querySelector("select").value,
-            industry: industry.querySelector("select").value
+            status: status.querySelector("select").value
           };
           renderResults(root);
         });
       });
 
     container.replaceChildren(window.HRFilterBar.createLayout(
-      [search, status, industry, clear],
+      [search, status, clear],
       { label: translate("superAdminCompaniesFiltersLabel") }
     ));
   }
 
-  function createContactCell(company) {
-    const contact = document.createElement("div");
-    contact.className = "super-admin-companies__contact";
-    const name = document.createElement("span");
+  function createEmailCell(company) {
     const email = document.createElement("span");
-    name.textContent = company.contactPerson || translate("superAdminCompanyNotProvided");
-    email.textContent = company.email || "";
-    contact.append(name, email);
-    return contact;
+    email.textContent = company.email || translate("superAdminCompanyNotProvided");
+    return email;
   }
 
   function createTable(root, rows) {
@@ -127,11 +114,11 @@ window.HRSuperAdminCompanies = (function () {
           }
         },
         {
-          key: "industryKey",
-          label: translate("superAdminCompaniesColumnIndustry"),
+          key: "companyCode",
+          label: translate("superAdminCompaniesColumnCode"),
           sortable: true,
-          sortValue: (company) => translate(company.industryKey),
-          render: (company) => translate(company.industryKey)
+          sortValue: (company) => company.companyCode || "",
+          render: (company) => company.companyCode || translate("superAdminCompanyNotProvided")
         },
         {
           key: "registeredAt",
@@ -146,9 +133,9 @@ window.HRSuperAdminCompanies = (function () {
           }
         },
         {
-          key: "contactPerson",
-          label: translate("superAdminCompaniesColumnContact"),
-          render: (company) => createContactCell(company)
+          key: "email",
+          label: translate("superAdminCompaniesColumnEmail"),
+          render: (company) => createEmailCell(company)
         },
         {
           key: "status",
@@ -213,37 +200,14 @@ window.HRSuperAdminCompanies = (function () {
     close.addEventListener("click", () => dialog.close());
 
     setDetailRow(details, "superAdminCompaniesFieldName", company.companyName);
-    setDetailRow(details, "superAdminCompaniesFieldIndustry", translate(company.industryKey));
+    setDetailRow(details, "superAdminCompaniesFieldCode", company.companyCode || translate("superAdminCompanyNotProvided"));
     setDetailRow(details, "superAdminCompaniesFieldRegistrationDate", formatDate(company.registeredAt));
     setDetailRow(details, "superAdminCompaniesFieldStatus", createStatusBadge(company.status));
-    setDetailRow(details, "superAdminCompaniesFieldContact", company.contactPerson || translate("superAdminCompanyNotProvided"));
     setDetailRow(details, "superAdminCompaniesFieldEmail", company.email || translate("superAdminCompanyNotProvided"));
-
-    const website = document.createElement("span");
-    if (company.website) {
-      const websiteUrl = new URL(company.website);
-      const link = document.createElement("a");
-      link.href = websiteUrl.href;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      link.textContent = company.website;
-      website.appendChild(link);
-    }
-    setDetailRow(
-      details,
-      "superAdminCompaniesFieldWebsite",
-      website.childNodes.length ? website : translate("superAdminCompanyNotProvided")
-    );
-    setDetailRow(
-      details,
-      "superAdminCompaniesFieldDescription",
-      company.descriptionKey
-        ? translate(company.descriptionKey)
-        : translate("superAdminCompanyNotProvided")
-    );
-    if (company.rejectionReason) {
-      setDetailRow(details, "superAdminCompaniesFieldRejectionReason", company.rejectionReason);
-    }
+    setDetailRow(details, "superAdminCompaniesFieldPhone", company.phone || translate("superAdminCompanyNotProvided"));
+    setDetailRow(details, "superAdminCompaniesFieldAddress", company.address || translate("superAdminCompanyNotProvided"));
+    setDetailRow(details, "superAdminCompaniesFieldTimeZone", company.timeZoneName || translate("superAdminCompanyNotProvided"));
+    setDetailRow(details, "superAdminCompaniesFieldCurrency", company.defaultCurrency || translate("superAdminCompanyNotProvided"));
     actions.appendChild(close);
     dialog.replaceChildren(heading, details, actions);
   }
@@ -299,7 +263,7 @@ window.HRSuperAdminCompanies = (function () {
   async function mount(root) {
     if (!root) return;
     activeRoot = root;
-    filters = { search: "", status: "", industry: "" };
+    filters = { search: "", status: "" };
     selectedCompany = null;
     viewState = "loading";
     showLoading(root);

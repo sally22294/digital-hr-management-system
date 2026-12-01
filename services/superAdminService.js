@@ -1,106 +1,72 @@
-const superAdminDashboardMockUrl = new URL(
-  "../mock/super-admin/dashboard.json",
-  document.currentScript.src
-).href;
-
 window.HRSuperAdminService = (function () {
-  let dashboardDataPromise;
-
-  function validateDashboardData(data) {
-    if (!data || data.presentationOnly !== true) {
-      throw new Error("Super Admin dashboard mock data must be marked presentation-only.");
-    }
-
-    const statistics = data.statistics;
-    if (!statistics || ["publishedVacancies", "jobSeekers"].some((key) => {
-      return !Number.isSafeInteger(statistics[key]) || statistics[key] < 0;
-    })) {
-      throw new Error("Super Admin dashboard mock statistics are incomplete.");
-    }
-
-    if (!Array.isArray(data.activities)) {
-      throw new Error("Super Admin dashboard mock activities must be an array.");
-    }
-
-    const validActivityTypes = ["company", "approval", "vacancy", "candidate"];
-    data.activities.forEach((activity) => {
-      if (
-        !activity ||
-        !validActivityTypes.includes(activity.type) ||
-        typeof activity.messageKey !== "string" ||
-        typeof activity.occurredAt !== "string" ||
-        Number.isNaN(Date.parse(activity.occurredAt))
-      ) {
-        throw new Error("A Super Admin activity mock record is incomplete.");
-      }
-    });
-
-    return data;
+  async function getCompanyRows() {
+    return window.HRDatabaseDemoService.getRows("Companies");
   }
 
-  function loadDashboardData() {
-    if (!dashboardDataPromise) {
-      dashboardDataPromise = fetch(superAdminDashboardMockUrl)
-        .then((response) => {
-          if (!response.ok) {
-            throw new Error("Unable to load Super Admin dashboard mock data (" + response.status + ").");
-          }
-          return response.json();
-        })
-        .then(validateDashboardData)
-        .catch((error) => {
-          dashboardDataPromise = undefined;
-          throw error;
-        });
-    }
+  async function getDashboardStatistics() {
+    const [companies, vacancies, jobSeekers] = await Promise.all([
+      getCompanyRows(),
+      window.HRDatabaseDemoService.getRows("JobVacancies"),
+      Promise.resolve(window.HRJobSeekerAuthService.getProfileCount())
+    ]);
 
-    return dashboardDataPromise;
+    return {
+      totalCompanies: companies.length,
+      approvedCompanies: companies.filter((company) => String(company.CompanyStatus || "").toLowerCase() === "approved").length,
+      pendingCompanyRequests: companies.filter((company) => String(company.CompanyStatus || "").toLowerCase() === "pending").length,
+      rejectedCompanies: companies.filter((company) => String(company.CompanyStatus || "").toLowerCase() === "rejected").length,
+      publishedVacancies: vacancies.filter((vacancy) => (
+        String(vacancy.VacancyStatus || "").toLowerCase() === "published"
+      )).length,
+      jobSeekers
+    };
+  }
+
+  async function getRecentCompanyRequests() {
+    const companies = await getCompanyRows();
+    return companies
+      .filter((company) => String(company.CompanyStatus || "").toLowerCase() === "pending")
+      .slice()
+      .sort((left, right) => String(right.CreatedAt || "").localeCompare(String(left.CreatedAt || "")))
+      .slice(0, 4)
+      .map((company) => ({
+        companyName: company.CompanyName,
+        submittedAt: company.CreatedAt,
+        email: company.Email,
+        status: String(company.CompanyStatus || "").toLowerCase()
+      }));
+  }
+
+  async function getRecentActivities() {
+    const [platformLogs, companyLogs] = await Promise.all([
+      window.HRDatabaseDemoService.getRows("PlatformAuditLogs"),
+      window.HRDatabaseDemoService.getRows("AuditLogs")
+    ]);
+    return platformLogs.concat(companyLogs)
+      .filter((log) => typeof log.ActionDate === "string" && typeof log.ActionType === "string")
+      .sort((left, right) => String(right.ActionDate || "").localeCompare(String(left.ActionDate || "")))
+      .slice(0, 5)
+      .map((log) => ({
+        type: "approval",
+        messageKey: "superAdminActivityAuditEntry",
+        subject: log.ActionType,
+        occurredAt: log.ActionDate
+      }));
+  }
+
+  async function getDashboardOverview() {
+    const [statistics, companyRequests, activities] = await Promise.all([
+      getDashboardStatistics(),
+      getRecentCompanyRequests(),
+      getRecentActivities()
+    ]);
+    return { statistics, companyRequests, activities };
   }
 
   return {
-    async getDashboardStatistics() {
-      const data = await loadDashboardData();
-      const companies = await window.HRSuperAdminCompaniesService.getAllCompanies();
-      const summary = companies.reduce((counts, company) => {
-        counts[company.status] += 1;
-        return counts;
-      }, { pending: 0, approved: 0, rejected: 0 });
-
-      return {
-        ...data.statistics,
-        totalCompanies: companies.length,
-        approvedCompanies: summary.approved,
-        pendingCompanyRequests: summary.pending,
-        rejectedCompanies: summary.rejected
-      };
-    },
-
-    async getRecentCompanyRequests() {
-      const companies = await window.HRSuperAdminCompaniesService.getAllCompanies();
-      return companies
-        .sort((left, right) => right.registeredAt.localeCompare(left.registeredAt))
-        .slice(0, 4)
-        .map((company) => ({
-          companyName: company.companyName,
-          submittedAt: company.registeredAt,
-          industryKey: company.industryKey,
-          status: company.status
-        }));
-    },
-
-    async getRecentActivities() {
-      const data = await loadDashboardData();
-      return data.activities.map((activity) => ({ ...activity }));
-    },
-
-    async getDashboardOverview() {
-      const [statistics, companyRequests, activities] = await Promise.all([
-        this.getDashboardStatistics(),
-        this.getRecentCompanyRequests(),
-        this.getRecentActivities()
-      ]);
-
-      return { statistics, companyRequests, activities };
-    }
+    getDashboardStatistics,
+    getRecentCompanyRequests,
+    getRecentActivities,
+    getDashboardOverview
   };
 })();
