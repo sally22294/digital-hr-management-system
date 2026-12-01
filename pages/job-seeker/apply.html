@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#172943">
+    <title>Apply for a Job | Digital HR</title>
+    <link rel="stylesheet" href="../../assets/css/reset.css">
+    <link rel="stylesheet" href="../../assets/css/main.css">
+    <link rel="stylesheet" href="../../assets/css/components.css">
+    <link rel="stylesheet" href="../../assets/css/public.css">
+    <link rel="stylesheet" href="../../assets/css/job-seeker.css">
+  </head>
+  <body>
+    <div class="public-site job-seeker-site" data-public-page="job-seeker-apply" data-page-title-key="jobSeekerApplyPageTitle" data-job-seeker-page="apply">
+      <header class="public-header">
+        <div class="public-container public-header__inner">
+          <a class="public-brand" href="../../index.html" aria-label="Digital HR home" data-i18n-aria-label="publicBrandHomeLabel">
+            <span class="public-brand__mark" aria-hidden="true">DH</span>
+            <span class="public-brand__copy"><strong data-i18n="appName">Digital HR</strong><small data-i18n="jobSeekerPortalTagline">Job Seeker Portal</small></span>
+          </a>
+          <button class="public-menu-toggle" type="button" aria-expanded="false" aria-controls="jobSeekerNav" aria-label="Open website menu" data-i18n-aria-label="publicMenuOpen">
+            <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
+          </button>
+          <nav class="public-nav" id="jobSeekerNav" aria-label="Job Seeker navigation" data-i18n-aria-label="jobSeekerNavLabel">
+            <a href="../public/jobs.html" data-public-nav-link data-i18n="jobSeekerNavBrowseJobs">Browse jobs</a>
+            <a href="../../dashboard.html#job-seeker" data-public-nav-link data-i18n="jobSeekerDashboardNav">Dashboard</a>
+            <a href="../../dashboard.html#job-seeker-profile" data-public-nav-link data-i18n="jobSeekerProfileNav">My Profile</a>
+            <a href="../../dashboard.html#job-seeker-applications" data-public-nav-link data-i18n="jobSeekerApplicationsNav">My Applications</a>
+            <a href="../../dashboard.html#job-seeker-cv" data-public-nav-link data-i18n="jobSeekerCvNav">My CV</a>
+            <a href="../../dashboard.html#job-seeker-saved-jobs" data-public-nav-link data-i18n="jobSeekerSavedJobsNav">Saved Jobs</a>
+            <a class="job-seeker-nav__account" href="./login.html" data-public-nav-link data-candidate-sign-in data-i18n="jobSeekerNavAccount">Account / Sign in</a>
+            <span class="job-seeker-nav__name" data-candidate-name hidden></span>
+            <button class="job-seeker-nav__logout" type="button" data-public-nav-link data-candidate-logout data-i18n="jobSeekerNavLogout" hidden>Log out</button>
+          </nav>
+          <div class="public-header__actions job-seeker-header__actions">
+            <div class="language-switcher public-language" aria-label="Language" data-i18n-aria-label="languageLabel">
+              <button class="language-button" type="button" data-language="ar" aria-pressed="false">العربية</button>
+              <button class="language-button language-button--active" type="button" data-language="en" aria-pressed="true">English</button>
+            </div>
+            <a class="public-button public-button--small public-button--navy" href="./login.html" data-public-nav-link data-candidate-sign-in data-i18n="jobSeekerNavAccount">Account / Sign in</a>
+            <span class="job-seeker-header__name" data-candidate-name hidden></span>
+            <button class="public-button public-button--small public-button--outline" type="button" data-candidate-logout data-i18n="jobSeekerNavLogout" hidden>Log out</button>
+          </div>
+        </div>
+      </header>
+
+      <main class="job-seeker-main">
+        <section class="public-hero public-page-hero job-seeker-hero" aria-labelledby="jobSeekerApplyTitle">
+          <div class="public-container public-page-hero__content">
+            <span class="public-eyebrow"><span class="public-eyebrow__dot" aria-hidden="true"></span><span data-i18n="jobSeekerApplyEyebrow">Application preview</span></span>
+            <h1 id="jobSeekerApplyTitle" data-i18n="jobSeekerApplyTitle">Apply for a sample vacancy.</h1>
+            <p class="public-hero__description" data-i18n="jobSeekerApplyIntro">This frontend-only demonstration keeps a mock application record in this browser; it does not send an application to an employer.</p>
+          </div>
+        </section>
+
+        <section class="public-section public-page-section--soft">
+          <div class="public-container job-seeker-content job-seeker-content--wide">
+            <div id="jobSeekerGlobalStatus" class="job-seeker-global-status" aria-live="polite"></div>
+            <div id="jobSeekerApplyState" class="job-seeker-page-state" aria-live="polite">
+              <div class="ui-loading" role="status"><span class="ui-loading__indicator" aria-hidden="true"></span><span data-i18n="jobSeekerLoadingApplication">Preparing your application…</span></div>
+            </div>
+            <section id="jobSeekerApplyCard" class="job-seeker-application-layout" hidden aria-labelledby="jobSeekerSelectedJobHeading">
+              <article class="job-seeker-panel job-seeker-selected-job">
+                <span class="public-eyebrow"><span class="public-eyebrow__dot" aria-hidden="true"></span><span data-i18n="jobSeekerSelectedJob">Selected vacancy</span></span>
+                <h2 id="jobSeekerSelectedJobHeading" data-i18n="jobSeekerJobDetailsHeading">Job details</h2>
+                <h3 id="jobSeekerApplyJobTitle"></h3>
+                <p id="jobSeekerApplyCompany" class="job-seeker-selected-job__company"></p>
+                <dl class="job-seeker-application__metadata">
+                  <div class="job-seeker-application__metadata-item"><dt data-i18n="jobSeekerDepartment">Department</dt><dd id="jobSeekerApplyDepartment"></dd></div>
+                  <div class="job-seeker-application__metadata-item"><dt data-i18n="jobSeekerLocation">Location</dt><dd id="jobSeekerApplyLocation"></dd></div>
+                  <div class="job-seeker-application__metadata-item"><dt data-i18n="jobSeekerEmploymentType">Employment type</dt><dd id="jobSeekerApplyEmploymentType"></dd></div>
+                </dl>
+                <a id="jobSeekerApplyJobLink" class="public-text-link" href="../public/jobs.html" data-i18n="jobSeekerViewJob">View job details</a>
+              </article>
+
+              <article class="job-seeker-panel job-seeker-candidate-summary">
+                <span class="public-eyebrow"><span class="public-eyebrow__dot" aria-hidden="true"></span><span data-i18n="jobSeekerYourDetails">Your details</span></span>
+                <h2 data-i18n="jobSeekerCandidateProfile">Candidate profile</h2>
+                <dl class="job-seeker-profile-summary">
+                  <div><dt data-i18n="jobSeekerFullNameLabel">Full name</dt><dd id="jobSeekerApplyCandidateName"></dd></div>
+                  <div><dt data-i18n="jobSeekerEmailLabel">Email address</dt><dd id="jobSeekerApplyCandidateEmail"></dd></div>
+                </dl>
+                <p class="job-seeker-form-note" data-i18n="jobSeekerCandidateAccountNote">One mock candidate account can apply to sample vacancies from different companies.</p>
+              </article>
+
+              <section class="job-seeker-panel job-seeker-application-form-panel" aria-labelledby="jobSeekerApplicationFormTitle">
+                <div class="job-seeker-card-heading">
+                  <h2 id="jobSeekerApplicationFormTitle" data-i18n="jobSeekerApplicationFormTitle">Application information</h2>
+                  <p data-i18n="jobSeekerApplicationFormIntro">Choose a CV and optionally add a short cover letter.</p>
+                </div>
+                <div id="jobSeekerApplyStatus" class="job-seeker-form-status" aria-live="polite"></div>
+                <form id="jobSeekerApplicationForm" class="job-seeker-form" novalidate>
+                  <div class="form-field">
+                    <label class="form-field__label" for="jobSeekerCvFile"><span data-i18n="jobSeekerCvLabel">CV / résumé</span> <span class="form-field__required" aria-hidden="true">*</span></label>
+                    <input class="form-field__control job-seeker-file-input" id="jobSeekerCvFile" name="cvFile" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required aria-describedby="jobSeekerCvHelp cvFileError">
+                    <small id="jobSeekerCvHelp" class="form-field__help" data-i18n="jobSeekerCvHelp">PDF, DOC, or DOCX, up to {maxSize}.</small>
+                    <small class="form-field__error" id="cvFileError" role="alert" hidden></small>
+                  </div>
+                  <div id="jobSeekerCvPreview" class="job-seeker-file-preview" hidden>
+                    <div><strong id="jobSeekerCvName"></strong><span id="jobSeekerCvSize"></span></div>
+                    <button id="jobSeekerRemoveCv" class="public-text-link" type="button" data-i18n="jobSeekerRemoveCv">Remove file</button>
+                  </div>
+                  <div class="form-field">
+                    <label class="form-field__label" for="jobSeekerCoverLetter" data-i18n="jobSeekerCoverLetterLabel">Cover letter (optional)</label>
+                    <textarea class="form-field__control" id="jobSeekerCoverLetter" name="coverLetter" rows="5" maxlength="3000" placeholder="Add a short note if you wish" data-i18n-placeholder="jobSeekerCoverLetterPlaceholder"></textarea>
+                  </div>
+                  <p class="job-seeker-demo-note" data-i18n="jobSeekerCvDemoNote">The selected file stays in page memory only. It is not uploaded; only its filename and metadata are saved in this local demo.</p>
+                  <button class="public-button public-button--gold job-seeker-submit" type="submit" data-i18n="jobSeekerSubmitApplication">Submit demo application</button>
+                </form>
+              </section>
+            </section>
+          </div>
+        </section>
+      </main>
+
+      <footer class="public-footer">
+        <div class="public-container">
+          <div class="public-footer__main">
+            <div class="public-footer__brand">
+              <a class="public-brand public-brand--footer" href="../../index.html">
+                <span class="public-brand__mark" aria-hidden="true">DH</span>
+                <span class="public-brand__copy"><strong data-i18n="appName">Digital HR</strong><small data-i18n="jobSeekerPortalTagline">Job Seeker Portal</small></span>
+              </a>
+              <p data-i18n="jobSeekerFooterDemoNote">Frontend demonstration only. No real sign-in or application delivery.</p>
+            </div>
+            <nav class="public-footer__nav" aria-label="Footer navigation" data-i18n-aria-label="publicFooterNavLabel">
+              <div><strong data-i18n="publicFooterExplore">Explore</strong><a href="../public/jobs.html" data-i18n="jobSeekerNavBrowseJobs">Browse jobs</a><a href="./my-applications.html" data-i18n="jobSeekerNavMyApplications">My Applications</a></div>
+              <div><strong data-i18n="publicFooterLegal">Legal</strong><a href="../public/privacy.html" data-i18n="publicPrivacy">Privacy Policy</a><a href="../public/terms.html" data-i18n="publicTerms">Terms</a></div>
+            </nav>
+          </div>
+          <div class="public-footer__bottom">
+            <span>© <span data-current-year></span> <span data-i18n="appName">Digital HR</span>. <span data-i18n="publicRights">All rights reserved.</span></span>
+            <a href="../../index.html" data-i18n="jobSeekerReturnPublicSite">Return to public website</a>
+          </div>
+        </div>
+      </footer>
+    </div>
+    <script src="../../i18n/en/messages.js"></script>
+    <script src="../../i18n/ar/messages.js"></script>
+    <script src="../../config/appConfig.js"></script>
+    <script src="../../utils/formatters.js"></script>
+    <script src="../../components/feedback/feedback.js"></script>
+    <script src="../../services/publicSiteService.js"></script>
+    <script src="../../services/jobSeekerAuthService.js"></script>
+    <script src="../../services/jobApplicationService.js"></script>
+    <script src="../../assets/js/app.js"></script>
+    <script src="./js/shared.js"></script>
+    <script src="./js/apply.js"></script>
+  </body>
+</html>

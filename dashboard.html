@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#172943">
+    <title>Digital HR Management System</title>
+    <link rel="stylesheet" href="./assets/css/reset.css">
+    <link rel="stylesheet" href="./assets/css/main.css">
+    <link rel="stylesheet" href="./assets/css/components.css">
+    <link rel="stylesheet" href="./assets/css/job-seeker.css">
+  </head>
+  <body>
+    <div class="app-shell" id="appShell">
+      <aside class="sidebar" id="sidebar" aria-label="Primary navigation" data-i18n-aria-label="primaryNavLabel">
+        <div class="sidebar__brand">
+          <div class="brand-mark" aria-hidden="true">HR</div>
+          <div class="brand-copy">
+            <strong data-i18n="appName">Digital HR</strong>
+            <span data-i18n="brandSubtitle">Management System</span>
+          </div>
+        </div>
+
+        <nav class="sidebar__nav" id="portalNavigation" aria-label="Portal navigation" data-i18n-aria-label="portalNavLabel">
+          <span class="sidebar__label" data-i18n="portalsLabel">Portals</span>
+        </nav>
+
+        <div class="sidebar__footer">
+          <div class="sidebar-status">
+            <span class="sidebar-status__dot" aria-hidden="true"></span>
+            <span data-i18n="systemReady">System foundation ready</span>
+          </div>
+        </div>
+      </aside>
+
+      <button class="sidebar-backdrop" id="sidebarBackdrop" type="button" aria-label="Close navigation" data-i18n-aria-label="closeNavLabel"></button>
+
+      <div class="app-main">
+        <header class="topbar">
+          <div class="topbar__left">
+            <button class="icon-button menu-button" id="menuButton" type="button" aria-label="Open navigation" data-i18n-aria-label="openNavLabel" aria-controls="sidebar" aria-expanded="false">
+              <span aria-hidden="true">☰</span>
+            </button>
+            <div>
+              <span class="topbar__eyebrow" data-i18n="workspaceLabel">Workspace</span>
+              <strong class="topbar__title" data-i18n="dashboardTitle">Dashboard</strong>
+            </div>
+          </div>
+
+          <div class="topbar__actions">
+            <div class="language-switcher" aria-label="Language" data-i18n-aria-label="languageLabel">
+              <button class="language-button" type="button" data-language="ar" aria-pressed="false">العربية</button>
+              <button class="language-button language-button--active" type="button" data-language="en" aria-pressed="true">English</button>
+            </div>
+
+            <button class="user-menu" type="button" aria-label="User menu" data-i18n-aria-label="userMenuLabel">
+              <span class="user-avatar" aria-hidden="true">A</span>
+              <span class="user-menu__copy">
+                <strong data-i18n="demoUser">Demo User</strong>
+                <small data-i18n="demoRole">Administrator</small>
+              </span>
+              <span class="user-menu__chevron" aria-hidden="true">⌄</span>
+            </button>
+          </div>
+        </header>
+
+        <main class="content" id="mainContent" tabindex="-1"></main>
+
+        <template id="dashboardTemplate">
+          <div class="super-admin-dashboard" data-super-admin-dashboard>
+            <section class="welcome-panel super-admin-welcome" aria-labelledby="superAdminWelcomeHeading">
+              <div>
+                <span class="welcome-panel__eyebrow" data-i18n="superAdminOverviewEyebrow">Platform overview</span>
+                <h1 id="superAdminWelcomeHeading" data-i18n="superAdminWelcomeHeading">Welcome, Super Admin</h1>
+                <p data-i18n="superAdminDashboardText">A central view of the platform's company activity, vacancies, and candidate community.</p>
+              </div>
+              <div class="super-admin-date">
+                <span data-i18n="superAdminCurrentDateLabel">Today</span>
+                <time data-super-admin-current-date></time>
+              </div>
+            </section>
+            <div class="super-admin-dashboard-status" data-super-admin-status hidden></div>
+
+            <section class="super-admin-section" aria-labelledby="superAdminStatsHeading">
+              <div class="super-admin-section-heading">
+                <div>
+                  <h2 id="superAdminStatsHeading" data-i18n="superAdminStatsHeading">Platform statistics</h2>
+                  <p data-i18n="superAdminDemoDataNote">Illustrative demo data only. These figures are not connected to a live platform or database.</p>
+                </div>
+              </div>
+              <div class="super-admin-stat-grid" data-super-admin-statistics aria-live="polite">
+                <div class="super-admin-loading" data-super-admin-loading></div>
+              </div>
+            </section>
+
+            <div class="super-admin-overview-grid">
+              <section class="super-admin-panel" aria-labelledby="superAdminRequestsHeading">
+                <div class="super-admin-panel__heading">
+                  <div>
+                    <h2 id="superAdminRequestsHeading" data-i18n="superAdminRequestsHeading">Company registration overview</h2>
+                    <p data-i18n="superAdminRequestsText">Recent presentation-only examples of company requests and their statuses.</p>
+                  </div>
+                  <button class="ui-button ui-button--secondary" type="button" data-super-admin-view-requests data-i18n="superAdminViewAllRequests">View all requests</button>
+                </div>
+                <ul class="super-admin-request-list" data-super-admin-requests aria-live="polite"></ul>
+                <p class="super-admin-placeholder-note" data-i18n="superAdminRequestsDemoOnly">Request names and statuses are illustrative. No review or status-changing actions are available.</p>
+              </section>
+
+              <section class="super-admin-panel" aria-labelledby="superAdminActivityHeading">
+                <div class="super-admin-panel__heading">
+                  <div>
+                    <h2 id="superAdminActivityHeading" data-i18n="superAdminActivityHeading">Recent platform activity</h2>
+                    <p data-i18n="superAdminActivityText">Fictional activity examples for dashboard presentation.</p>
+                  </div>
+                </div>
+                <ul class="super-admin-activity-list" data-super-admin-activities aria-live="polite"></ul>
+              </section>
+            </div>
+
+            <section class="super-admin-section" aria-labelledby="superAdminQuickAccessHeading">
+              <div class="super-admin-section-heading">
+                <div>
+                  <h2 id="superAdminQuickAccessHeading" data-i18n="superAdminQuickAccessHeading">Quick access</h2>
+                  <p data-i18n="superAdminQuickAccessText">Explore the central platform areas. Unbuilt modules are clearly marked.</p>
+                </div>
+              </div>
+              <div class="super-admin-quick-grid" data-super-admin-quick-access></div>
+            </section>
+          </div>
+        </template>
+
+        <template id="companiesTemplate">
+          <section class="super-admin-companies" data-super-admin-companies>
+            <p class="super-admin-companies__demo-note" data-i18n="superAdminCompaniesDemoNote"></p>
+            <div class="super-admin-companies__status" data-companies-status aria-live="polite"></div>
+            <div class="super-admin-companies__filters" data-companies-filters></div>
+            <div class="super-admin-companies__results">
+              <p class="super-admin-companies__count" data-companies-count aria-live="polite"></p>
+              <div data-companies-table></div>
+            </div>
+            <dialog class="ui-dialog super-admin-company-dialog" data-company-details></dialog>
+          </section>
+        </template>
+
+        <template id="requestsTemplate">
+          <section class="super-admin-requests-page" data-super-admin-requests-page>
+            <p class="super-admin-companies__demo-note" data-i18n="superAdminRequestsDemoNote"></p>
+            <div class="super-admin-companies__status" data-requests-status aria-live="polite"></div>
+            <section class="super-admin-request-summary-grid" data-request-summary data-i18n-aria-label="superAdminRequestsSummaryLabel" aria-label="Company request summary"></section>
+            <div class="super-admin-request-filters" data-request-filters></div>
+            <div class="super-admin-companies__results">
+              <p class="super-admin-companies__count" data-request-count aria-live="polite"></p>
+              <div data-request-table></div>
+            </div>
+            <dialog class="ui-dialog super-admin-company-dialog" data-request-details></dialog>
+            <dialog class="ui-dialog super-admin-reject-dialog" data-request-reject-dialog></dialog>
+          </section>
+        </template>
+
+        <template id="employerDashboardTemplate">
+          <div class="employer-dashboard" data-employer-dashboard>
+            <section class="welcome-panel employer-welcome" aria-labelledby="employerWelcomeHeading">
+              <div class="employer-welcome__copy">
+                <span class="welcome-panel__eyebrow" data-i18n="employerWorkspaceEyebrow">Company workspace</span>
+                <h1 id="employerWelcomeHeading" data-i18n="employerWelcomeHeading">Welcome to your workspace</h1>
+                <p data-i18n="employerDashboardDescription">A company-focused overview of people, hiring, and recent HR activity.</p>
+                <div class="employer-company-name">
+                  <span data-i18n="employerDemoCompanyLabel">Demo company</span>
+                  <strong data-employer-company-name></strong>
+                </div>
+              </div>
+              <div class="super-admin-date employer-date">
+                <span data-i18n="employerCurrentDateLabel">Today</span>
+                <time data-employer-current-date></time>
+              </div>
+            </section>
+
+            <div class="employer-dashboard-status" data-employer-dashboard-status aria-live="polite" hidden></div>
+            <p class="employer-demo-note" data-i18n="employerDemoNote">Fictional employer dashboard data for one demo company only. No live or other-company data is shown.</p>
+
+            <section class="super-admin-section" aria-labelledby="employerStatsHeading">
+              <div class="super-admin-section-heading">
+                <div>
+                  <h2 id="employerStatsHeading" data-i18n="employerStatsHeading">Company overview</h2>
+                  <p data-i18n="employerStatsDescription">Illustrative workforce and recruitment figures for this demo workspace.</p>
+                </div>
+              </div>
+              <div class="super-admin-stat-grid employer-stat-grid" data-employer-statistics aria-live="polite"></div>
+            </section>
+
+            <section class="super-admin-section" aria-labelledby="employerWorkforceHeading">
+              <div class="super-admin-section-heading">
+                <div>
+                  <h2 id="employerWorkforceHeading" data-i18n="employerWorkforceHeading">Workforce overview</h2>
+                  <p data-i18n="employerWorkforceDescription">A simple distribution of this demo company's employees.</p>
+                </div>
+              </div>
+              <div class="employer-workforce-grid">
+                <section class="super-admin-panel employer-panel" aria-labelledby="employerDepartmentsHeading">
+                  <div class="super-admin-panel__heading">
+                    <div>
+                      <h2 id="employerDepartmentsHeading" data-i18n="employerDepartmentsHeading">Employees by department</h2>
+                    </div>
+                  </div>
+                  <div class="employer-department-list" data-employer-departments></div>
+                </section>
+                <section class="super-admin-panel employer-panel" aria-labelledby="employerStatusesHeading">
+                  <div class="super-admin-panel__heading">
+                    <div>
+                      <h2 id="employerStatusesHeading" data-i18n="employerEmployeeStatusesHeading">Employee status</h2>
+                    </div>
+                  </div>
+                  <ul class="employer-status-list" data-employer-statuses></ul>
+                </section>
+              </div>
+            </section>
+
+            <section class="super-admin-panel employer-panel" aria-labelledby="employerRecruitmentHeading">
+              <div class="super-admin-panel__heading employer-recruitment-heading">
+                <div>
+                  <h2 id="employerRecruitmentHeading" data-i18n="employerRecruitmentHeading">Recruitment overview</h2>
+                  <p data-i18n="employerRecruitmentDescription">Recent fictional vacancies and their application counts.</p>
+                </div>
+                <button class="ui-button ui-button--secondary" type="button" disabled aria-disabled="true" data-i18n="employerRecruitmentFutureLabel">Recruitment Management · Coming Soon</button>
+              </div>
+              <div class="employer-vacancy-list" data-employer-vacancies aria-live="polite"></div>
+            </section>
+
+            <section class="super-admin-panel employer-panel" aria-labelledby="employerActivitiesHeading">
+              <div class="super-admin-panel__heading">
+                <div>
+                  <h2 id="employerActivitiesHeading" data-i18n="employerActivitiesHeading">Recent HR activities</h2>
+                  <p data-i18n="employerActivitiesDescription">Fictional updates from this demo workspace.</p>
+                </div>
+              </div>
+              <ul class="super-admin-activity-list" data-employer-activities aria-live="polite"></ul>
+            </section>
+
+            <section class="super-admin-section" aria-labelledby="employerQuickAccessHeading">
+              <div class="super-admin-section-heading">
+                <div>
+                  <h2 id="employerQuickAccessHeading" data-i18n="employerQuickAccessHeading">Quick access</h2>
+                  <p data-i18n="employerQuickAccessDescription">Company Profile, Company Settings, and Departments are available. Other future modules are shown as coming soon.</p>
+                </div>
+              </div>
+              <div class="super-admin-quick-grid employer-quick-grid" data-employer-quick-access></div>
+            </section>
+          </div>
+        </template>
+
+        <template id="employerCompanyProfileTemplate">
+          <section class="employer-company-page" data-employer-company-profile>
+            <p class="employer-demo-note" data-i18n="employerCompanyProfileDemoNote">Fictional company profile values for interface demonstration only.</p>
+            <div class="employer-company-page__status" data-company-profile-status aria-live="polite"></div>
+            <form class="employer-company-form" data-company-profile-form novalidate>
+              <section class="super-admin-panel employer-company-section" aria-labelledby="employerProfileBasicHeading">
+                <div class="super-admin-panel__heading">
+                  <div>
+                    <h2 id="employerProfileBasicHeading" data-i18n="employerProfileBasicHeading">Basic company information</h2>
+                  </div>
+                </div>
+                <div class="employer-form-grid" data-profile-basic-fields></div>
+              </section>
+
+              <section class="super-admin-panel employer-company-section" aria-labelledby="employerProfileContactHeading">
+                <div class="super-admin-panel__heading">
+                  <div>
+                    <h2 id="employerProfileContactHeading" data-i18n="employerProfileContactHeading">Contact information</h2>
+                  </div>
+                </div>
+                <div class="employer-form-grid" data-profile-contact-fields></div>
+              </section>
+
+              <section class="super-admin-panel employer-company-section" aria-labelledby="employerProfileLocationHeading">
+                <div class="super-admin-panel__heading">
+                  <div>
+                    <h2 id="employerProfileLocationHeading" data-i18n="employerProfileLocationHeading">Company location</h2>
+                  </div>
+                </div>
+                <div class="employer-form-grid" data-profile-location-fields></div>
+              </section>
+
+              <section class="super-admin-panel employer-company-section" aria-labelledby="employerProfileBrandingHeading">
+                <div class="super-admin-panel__heading">
+                  <div>
+                    <h2 id="employerProfileBrandingHeading" data-i18n="employerProfileBrandingHeading">Company branding</h2>
+                    <p data-i18n="employerProfileBrandingDescription">Choose a logo and preview it before saving.</p>
+                  </div>
+                </div>
+                <div class="employer-logo-editor">
+                  <div class="employer-logo-preview" data-company-logo-preview aria-live="polite"></div>
+                  <div class="employer-logo-controls">
+                    <label class="form-field__label" for="employerCompanyLogo" data-i18n="employerProfileLogoLabel">Company logo</label>
+                    <input class="form-field__control employer-logo-input" id="employerCompanyLogo" name="companyLogo" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="employerLogoHelp employerLogoError" disabled>
+                    <small class="form-field__help" id="employerLogoHelp" data-i18n="employerProfileLogoHelp">PNG, JPG, or WebP; up to 5 MB. The preview is kept for this browser session only.</small>
+                    <small class="form-field__error" id="employerLogoError" data-company-logo-error role="alert" hidden></small>
+                    <button class="ui-button ui-button--text employer-logo-remove" type="button" data-company-logo-remove disabled data-i18n="employerProfileRemoveLogo">Remove current logo</button>
+                  </div>
+                </div>
+              </section>
+
+              <div class="employer-company-form__actions">
+                <button class="ui-button ui-button--secondary" type="button" data-profile-edit data-i18n="employerFormEdit">Edit profile</button>
+                <button class="ui-button ui-button--secondary" type="button" data-profile-cancel hidden data-i18n="employerFormCancel">Cancel</button>
+                <button class="ui-button ui-button--primary" type="submit" data-profile-save hidden data-i18n="employerFormSave">Save changes</button>
+              </div>
+            </form>
+          </section>
+        </template>
+
+        <template id="employerCompanySettingsTemplate">
+          <section class="employer-company-page" data-employer-company-settings>
+            <p class="employer-demo-note" data-i18n="employerCompanySettingsDemoNote">These are demonstration company defaults, separate from your current dashboard language.</p>
+            <div class="employer-company-page__status" data-company-settings-status aria-live="polite"></div>
+            <form class="employer-company-form" data-company-settings-form novalidate>
+              <section class="super-admin-panel employer-company-section" aria-labelledby="employerSettingsGeneralHeading">
+                <div class="super-admin-panel__heading">
+                  <div>
+                    <h2 id="employerSettingsGeneralHeading" data-i18n="employerSettingsGeneralHeading">General settings</h2>
+                    <p data-i18n="employerSettingsGeneralDescription">Defaults for the company workspace and its records.</p>
+                  </div>
+                </div>
+                <div class="employer-form-grid" data-settings-general-fields></div>
+              </section>
+
+              <section class="super-admin-panel employer-company-section" aria-labelledby="employerSettingsNotificationsHeading">
+                <div class="super-admin-panel__heading">
+                  <div>
+                    <h2 id="employerSettingsNotificationsHeading" data-i18n="employerSettingsNotificationsHeading">Company notification preferences</h2>
+                    <p data-i18n="employerSettingsNotificationsDescription">Demonstration preferences only; no notifications are sent.</p>
+                  </div>
+                </div>
+                <div class="employer-notification-list" data-settings-notifications></div>
+              </section>
+
+              <div class="employer-company-form__actions">
+                <button class="ui-button ui-button--secondary" type="button" data-settings-edit data-i18n="employerFormEdit">Edit settings</button>
+                <button class="ui-button ui-button--secondary" type="button" data-settings-cancel hidden data-i18n="employerFormCancel">Cancel</button>
+                <button class="ui-button ui-button--primary" type="submit" data-settings-save hidden data-i18n="employerFormSave">Save changes</button>
+              </div>
+            </form>
+          </section>
+        </template>
+
+        <template id="employerDepartmentsTemplate">
+          <section class="employer-departments-page" data-employer-departments-page>
+            <div class="employer-departments-toolbar">
+              <p class="employer-demo-note" data-i18n="employerDepartmentsDemoNote">Fictional department records for the current demo company. Employee counts are presentation data only.</p>
+              <button class="ui-button ui-button--primary" type="button" data-departments-add data-i18n="employerDepartmentsAdd">Add department</button>
+            </div>
+            <div class="employer-departments-status" data-departments-status aria-live="polite"></div>
+            <section class="super-admin-stat-grid employer-department-summary-grid" data-departments-summary data-i18n-aria-label="employerDepartmentsSummaryLabel" aria-label="Department summary"></section>
+            <div class="employer-departments-filters" data-departments-filters></div>
+            <div class="employer-departments-results">
+              <p class="super-admin-companies__count" data-departments-count aria-live="polite"></p>
+              <div class="employer-departments-table" data-departments-table></div>
+            </div>
+            <dialog class="ui-dialog super-admin-company-dialog employer-department-dialog" data-department-details></dialog>
+            <dialog class="ui-dialog employer-department-dialog employer-department-form-dialog" data-department-form></dialog>
+          </section>
+        </template>
+
+        <template id="employerPositionsTemplate">
+          <section class="employer-positions-page" data-employer-positions-page>
+            <div class="employer-positions-toolbar">
+              <p class="employer-demo-note" data-i18n="employerPositionsDemoNote">Fictional positions for the current demo company. No employee or recruitment associations are included, so deletion is enabled in this demo.</p>
+              <button class="ui-button ui-button--primary" type="button" data-positions-add data-i18n="employerPositionsAdd">Add position</button>
+            </div>
+            <div class="employer-positions-status" data-positions-status aria-live="polite"></div>
+            <div class="employer-positions-department-notices" data-positions-department-notices aria-live="polite"></div>
+            <section class="super-admin-stat-grid employer-position-summary-grid" data-positions-summary data-i18n-aria-label="employerPositionsSummaryLabel" aria-label="Position summary"></section>
+            <div class="employer-positions-filters" data-positions-filters></div>
+            <div class="employer-positions-results">
+              <p class="super-admin-companies__count" data-positions-count aria-live="polite"></p>
+              <div class="employer-positions-table" data-positions-table></div>
+            </div>
+            <dialog class="ui-dialog super-admin-company-dialog employer-position-dialog" data-position-details></dialog>
+            <dialog class="ui-dialog employer-position-dialog employer-position-form-dialog" data-position-form></dialog>
+          </section>
+        </template>
+
+        <template id="employerBranchesTemplate">
+          <section class="employer-branches-page" data-employer-branches-page>
+            <div class="employer-branches-toolbar">
+              <p class="employer-demo-note" data-i18n="employerBranchesDemoNote">Fictional branch records for the current demo company. No employee or department assignments are included.</p>
+              <button class="ui-button ui-button--primary" type="button" data-branches-add data-i18n="employerBranchesAdd">Add branch</button>
+            </div>
+            <div class="employer-branches-status" data-branches-status aria-live="polite"></div>
+            <section class="super-admin-stat-grid employer-branch-summary-grid" data-branches-summary data-i18n-aria-label="employerBranchesSummaryLabel" aria-label="Branch summary"></section>
+            <div class="employer-branches-filters" data-branches-filters></div>
+            <div class="employer-branches-results">
+              <p class="super-admin-companies__count" data-branches-count aria-live="polite"></p>
+              <div class="employer-branches-table" data-branches-table></div>
+            </div>
+            <dialog class="ui-dialog super-admin-company-dialog employer-branch-dialog" data-branch-details></dialog>
+            <dialog class="ui-dialog employer-branch-dialog employer-branch-form-dialog" data-branch-form></dialog>
+          </section>
+        </template>
+
+        <template id="employerEmployeesTemplate">
+          <section class="employer-employees-page" data-employer-employees-page>
+            <div class="employer-employees-toolbar">
+              <p class="employer-demo-note" data-i18n="employerEmployeesDemoNote">Fictional employee directory data. Job title, department and branch are display text only and do not represent confirmed database relationships.</p>
+              <button class="ui-button ui-button--primary" type="button" data-employees-add data-i18n="employerEmployeesAdd">Add employee</button>
+            </div>
+            <div class="employer-employees-status" data-employees-status aria-live="polite"></div>
+            <section class="super-admin-stat-grid employer-employee-summary-grid" data-employees-summary data-i18n-aria-label="employerEmployeesSummaryLabel" aria-label="Employee summary"></section>
+            <div class="employer-employees-filters" data-employees-filters></div>
+            <div class="employer-employees-results">
+              <p class="super-admin-companies__count" data-employees-count aria-live="polite"></p>
+              <div class="employer-employees-table" data-employees-table></div>
+            </div>
+            <dialog class="ui-dialog super-admin-company-dialog employer-employee-dialog" data-employee-details></dialog>
+            <dialog class="ui-dialog employer-employee-dialog employer-employee-form-dialog" data-employee-form></dialog>
+          </section>
+        </template>
+
+        <template id="employerWorkSchedulesTemplate">
+          <section class="employer-work-schedules-page" data-employer-work-schedules-page>
+            <div class="employer-work-schedules-toolbar">
+              <p class="employer-demo-note" data-i18n="employerWorkSchedulesDemoNote">Fictional work schedules and separate demo-only employee assignments. These records do not represent confirmed database relationships.</p>
+              <button class="ui-button ui-button--primary" type="button" data-work-schedules-add data-i18n="employerWorkSchedulesAdd">Add schedule</button>
+            </div>
+            <div class="employer-work-schedules-status" data-work-schedules-status aria-live="polite"></div>
+            <section class="super-admin-stat-grid employer-work-schedule-summary-grid" data-work-schedules-summary data-i18n-aria-label="employerWorkSchedulesSummaryLabel" aria-label="Work schedule summary"></section>
+            <div class="employer-work-schedules-filters" data-work-schedules-filters></div>
+            <div class="employer-work-schedules-results">
+              <p class="super-admin-companies__count" data-work-schedules-count aria-live="polite"></p>
+              <div class="employer-work-schedules-table" data-work-schedules-table></div>
+            </div>
+            <section class="super-admin-panel employer-work-schedule-assignments" aria-labelledby="employerWorkScheduleAssignmentsHeading">
+              <div class="super-admin-panel__heading">
+                <div>
+                  <h2 id="employerWorkScheduleAssignmentsHeading" data-i18n="employerWorkSchedulesAssignmentsTitle">Demo employee assignments</h2>
+                  <p data-i18n="employerWorkSchedulesAssignmentsNote">Assignments are stored separately from employee and schedule records and are demonstration-only.</p>
+                </div>
+              </div>
+              <div class="employer-work-schedules-assignment-warning" data-work-schedules-assignment-warning aria-live="polite"></div>
+              <div class="employer-work-schedule-assignments-table" data-work-schedule-assignments-table></div>
+            </section>
+            <dialog class="ui-dialog super-admin-company-dialog employer-work-schedule-dialog" data-work-schedule-details></dialog>
+            <dialog class="ui-dialog employer-work-schedule-dialog employer-work-schedule-form-dialog" data-work-schedule-form></dialog>
+          </section>
+        </template>
+
+        <template id="employerAttendanceTemplate">
+          <section class="employer-record-page" data-employer-attendance-page>
+            <div class="employer-record-toolbar">
+              <p class="employer-demo-note" data-i18n="employerAttendanceDemoNote">Fictional browser-local attendance records. No payroll rules or deductions are calculated.</p>
+              <button class="ui-button ui-button--primary" type="button" data-attendance-add data-i18n="employerAttendanceAdd">Add attendance record</button>
+            </div>
+            <div class="employer-record-status" data-attendance-status aria-live="polite"></div>
+            <div class="employer-record-warnings" data-attendance-warnings aria-live="polite"></div>
+            <section class="super-admin-stat-grid employer-record-summary-grid" data-attendance-summary data-i18n-aria-label="employerAttendanceSummaryLabel" aria-label="Attendance summary"></section>
+            <div data-attendance-filters></div>
+            <div class="employer-record-results">
+              <p class="super-admin-companies__count" data-attendance-count aria-live="polite"></p>
+              <div class="employer-record-table" data-attendance-table></div>
+            </div>
+            <dialog class="ui-dialog super-admin-company-dialog employer-record-dialog" data-attendance-details></dialog>
+            <dialog class="ui-dialog employer-record-dialog employer-record-form-dialog" data-attendance-form></dialog>
+          </section>
+        </template>
+
+        <template id="employerEvaluationsTemplate">
+          <section class="employer-record-page" data-employer-evaluations-page>
+            <div class="employer-record-toolbar">
+              <p class="employer-demo-note" data-i18n="employerEvaluationsDemoNote">Fictional browser-local employee evaluations. Criteria do not imply a confirmed appraisal policy.</p>
+              <button class="ui-button ui-button--primary" type="button" data-evaluations-add data-i18n="employerEvaluationsAdd">Add evaluation</button>
+            </div>
+            <div class="employer-record-status" data-evaluations-status aria-live="polite"></div>
+            <div class="employer-record-warnings" data-evaluations-warnings aria-live="polite"></div>
+            <section class="super-admin-stat-grid employer-record-summary-grid" data-evaluations-summary data-i18n-aria-label="employerEvaluationsSummaryLabel" aria-label="Evaluation summary"></section>
+            <div data-evaluations-filters></div>
+            <div class="employer-record-results">
+              <p class="super-admin-companies__count" data-evaluations-count aria-live="polite"></p>
+              <div class="employer-record-table" data-evaluations-table></div>
+            </div>
+            <dialog class="ui-dialog super-admin-company-dialog employer-record-dialog" data-evaluations-details></dialog>
+            <dialog class="ui-dialog employer-record-dialog employer-record-form-dialog" data-evaluations-form></dialog>
+          </section>
+        </template>
+
+        <template id="employerLeaveTemplate">
+          <section class="employer-record-page" data-employer-leave-page>
+            <div class="employer-record-toolbar">
+              <p class="employer-demo-note" data-i18n="employerLeaveDemoNote">Fictional browser-local leave requests. Duration uses inclusive calendar days and no balance, holiday, weekend, or attendance rules.</p>
+              <button class="ui-button ui-button--primary" type="button" data-leave-add data-i18n="employerLeaveAdd">Create leave request</button>
+            </div>
+            <div class="employer-record-status" data-leave-status aria-live="polite"></div>
+            <div class="employer-record-warnings" data-leave-warnings aria-live="polite"></div>
+            <section class="super-admin-stat-grid employer-record-summary-grid" data-leave-summary data-i18n-aria-label="employerLeaveSummaryLabel" aria-label="Leave request summary"></section>
+            <div data-leave-filters></div>
+            <div class="employer-record-results">
+              <p class="super-admin-companies__count" data-leave-count aria-live="polite"></p>
+              <div class="employer-record-table" data-leave-table></div>
+            </div>
+            <dialog class="ui-dialog super-admin-company-dialog employer-record-dialog" data-leave-details></dialog>
+            <dialog class="ui-dialog employer-record-dialog employer-record-form-dialog" data-leave-form></dialog>
+            <dialog class="ui-dialog employer-record-dialog employer-record-form-dialog" data-leave-review></dialog>
+          </section>
+        </template>
+
+        <template id="employerPayrollTemplate">
+          <section class="employer-record-page" data-employer-payroll-page>
+            <div class="employer-record-toolbar">
+              <p class="employer-demo-note" data-i18n="employerPayrollDemoNote">Read-only payroll overview and demo record editor. Fictional Demo Credits (DCR); no payments, tax, or legal deductions are performed.</p>
+              <button class="ui-button ui-button--primary" type="button" data-payroll-add data-i18n="employerPayrollAdd">Add payroll record</button>
+            </div>
+            <div class="employer-record-status" data-payroll-status aria-live="polite"></div>
+            <div class="employer-record-warnings" data-payroll-warnings aria-live="polite"></div>
+            <section class="super-admin-stat-grid employer-record-summary-grid" data-payroll-summary data-i18n-aria-label="employerPayrollSummaryLabel" aria-label="Payroll summary"></section>
+            <div data-payroll-filters></div>
+            <div class="employer-record-results">
+              <p class="super-admin-companies__count" data-payroll-count aria-live="polite"></p>
+              <div class="employer-record-table" data-payroll-table></div>
+            </div>
+            <dialog class="ui-dialog super-admin-company-dialog employer-record-dialog" data-payroll-details></dialog>
+            <dialog class="ui-dialog employer-record-dialog employer-record-form-dialog" data-payroll-form></dialog>
+          </section>
+        </template>
+        <template id="jobSeekerDashboardTemplate">
+          <section class="job-seeker-portal-page" data-job-seeker-dashboard>
+            <div data-job-seeker-state hidden></div>
+            <div data-job-seeker-content hidden>
+              <div class="job-seeker-portal-account">
+                <span><span data-i18n="jobSeekerSignedInAs">Signed in as</span> <strong data-job-seeker-candidate-name></strong></span>
+                <button class="ui-button ui-button--secondary" type="button" data-job-seeker-logout data-i18n="jobSeekerNavLogout">Log out</button>
+              </div>
+              <section class="job-seeker-portal-welcome">
+                <span data-i18n="jobSeekerPortalTagline">Job Seeker Portal</span>
+                <h2><span data-i18n="jobSeekerDashboardWelcome">Welcome</span>, <span data-job-seeker-candidate-name></span></h2>
+                <p data-i18n="jobSeekerDashboardIntro">Your candidate activity and recent applications.</p>
+              </section>
+              <section class="job-seeker-portal-stat-grid" data-job-seeker-statistics aria-label="Application statistics" data-i18n-aria-label="jobSeekerApplicationStatisticsLabel"></section>
+              <div class="job-seeker-portal-grid">
+                <section class="job-seeker-portal-panel">
+                  <div class="job-seeker-portal-panel__heading">
+                    <h2 data-i18n="jobSeekerRecentApplications">Recently submitted</h2>
+                    <a class="public-text-link" href="#job-seeker-applications" data-i18n="jobSeekerViewAllApplications">View all applications</a>
+                  </div>
+                  <div class="job-seeker-recent-list" data-job-seeker-recent></div>
+                </section>
+                <section class="job-seeker-portal-panel">
+                  <h2 data-i18n="jobSeekerQuickLinks">Quick links</h2>
+                  <nav class="job-seeker-quick-links" aria-label="Job Seeker quick links" data-i18n-aria-label="jobSeekerNavLabel">
+                    <a href="#job-seeker-profile" data-i18n="jobSeekerProfileNav">My Profile</a>
+                    <a href="#job-seeker-applications" data-i18n="jobSeekerApplicationsNav">My Applications</a>
+                    <a href="./pages/public/jobs.html" data-i18n="jobSeekerNavBrowseJobs">Job Search</a>
+                    <a href="#job-seeker-saved-jobs" data-i18n="jobSeekerSavedJobsNav">Saved Jobs</a>
+                    <a href="#job-seeker-cv" data-i18n="jobSeekerCvNav">My CV</a>
+                  </nav>
+                </section>
+              </div>
+              <p class="job-seeker-demo-note" data-i18n="jobSeekerPortalDemoNote">Candidate records and application information are local demo data only.</p>
+            </div>
+          </section>
+        </template>
+        <template id="jobSeekerProfileTemplate">
+          <section class="job-seeker-portal-page" data-job-seeker-profile>
+            <div data-job-seeker-state hidden></div>
+            <div data-job-seeker-content hidden>
+              <div class="job-seeker-portal-account">
+                <span><span data-i18n="jobSeekerSignedInAs">Signed in as</span> <strong data-job-seeker-candidate-name></strong></span>
+                <button class="ui-button ui-button--secondary" type="button" data-job-seeker-logout data-i18n="jobSeekerNavLogout">Log out</button>
+              </div>
+              <section class="job-seeker-portal-panel job-seeker-profile-panel">
+                <h2 data-i18n="jobSeekerProfileTitle">My Profile</h2>
+                <p data-i18n="jobSeekerProfileIntro">Edit the profile information associated with this demo candidate account.</p>
+                <div data-job-seeker-message aria-live="polite"></div>
+                <form class="job-seeker-form" data-job-seeker-profile-form novalidate>
+                  <div class="job-seeker-form-grid">
+                    <div class="form-field job-seeker-form-grid__full">
+                      <label class="form-field__label" for="candidateFullName" data-i18n="jobSeekerFullNameLabel">Full name</label>
+                      <input class="form-field__control" id="candidateFullName" name="fullName" type="text" maxlength="120" required>
+                    </div>
+                    <div class="form-field">
+                      <label class="form-field__label" for="candidateEmail" data-i18n="jobSeekerEmailLabel">Email address</label>
+                      <input class="form-field__control" id="candidateEmail" name="email" type="email" maxlength="254" required>
+                    </div>
+                    <div class="form-field">
+                      <label class="form-field__label" for="candidatePhone" data-i18n="jobSeekerPhoneLabel">Phone number</label>
+                      <input class="form-field__control" id="candidatePhone" name="phone" type="tel" maxlength="40">
+                    </div>
+                    <div class="form-field">
+                      <label class="form-field__label" for="candidateLocation" data-i18n="jobSeekerLocation">Location</label>
+                      <input class="form-field__control" id="candidateLocation" name="location" type="text" maxlength="120">
+                    </div>
+                    <div class="form-field">
+                      <label class="form-field__label" for="candidateHeadline" data-i18n="jobSeekerHeadline">Professional headline</label>
+                      <input class="form-field__control" id="candidateHeadline" name="headline" type="text" maxlength="160">
+                    </div>
+                    <div class="form-field job-seeker-form-grid__full">
+                      <label class="form-field__label" for="candidateSummary" data-i18n="jobSeekerProfessionalSummary">Professional summary</label>
+                      <textarea class="form-field__control" id="candidateSummary" name="summary" rows="5" maxlength="1200"></textarea>
+                    </div>
+                  </div>
+                  <button class="ui-button ui-button--primary" type="submit" data-i18n="jobSeekerSaveProfile">Save profile</button>
+                </form>
+              </section>
+              <p class="job-seeker-demo-note" data-i18n="jobSeekerProfileDemoNote">This profile is saved in this browser and is not sent to employers.</p>
+            </div>
+          </section>
+        </template>
+        <template id="jobSeekerApplicationsTemplate">
+          <section class="job-seeker-portal-page" data-job-seeker-page="applications">
+            <div class="job-seeker-portal-account">
+              <span><span data-i18n="jobSeekerSignedInAs">Signed in as</span> <strong data-job-seeker-candidate-name></strong></span>
+              <button class="ui-button ui-button--secondary" type="button" data-job-seeker-logout data-i18n="jobSeekerNavLogout">Log out</button>
+            </div>
+            <div id="jobSeekerApplicationsContent" aria-live="polite"></div>
+            <p class="job-seeker-demo-note" data-i18n="jobSeekerApplicationsDemoNote">Statuses and application records are local mock data only.</p>
+          </section>
+        </template>
+        <template id="jobSeekerCvTemplate">
+          <section class="job-seeker-portal-page" data-job-seeker-cv>
+            <div data-job-seeker-state hidden></div>
+            <div data-job-seeker-content hidden>
+              <div class="job-seeker-portal-account">
+                <span><span data-i18n="jobSeekerSignedInAs">Signed in as</span> <strong data-job-seeker-candidate-name></strong></span>
+                <button class="ui-button ui-button--secondary" type="button" data-job-seeker-logout data-i18n="jobSeekerNavLogout">Log out</button>
+              </div>
+              <section class="job-seeker-portal-panel">
+                <h2 data-i18n="jobSeekerCvPageTitle">My CV</h2>
+                <p data-i18n="jobSeekerCvPageIntro">Choose a PDF, DOC, or DOCX file up to 5 MB. Only safe file metadata is saved in this browser; the file itself is not uploaded or persisted.</p>
+                <div data-job-seeker-message aria-live="polite"></div>
+                <form class="job-seeker-form" data-job-seeker-cv-form novalidate>
+                  <div class="form-field">
+                    <label class="form-field__label" for="candidateCvFile" data-i18n="jobSeekerCvLabel">CV / résumé</label>
+                    <input class="form-field__control job-seeker-file-input" id="candidateCvFile" name="cvFile" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" aria-describedby="candidateCvError">
+                    <small class="form-field__error" id="candidateCvError" data-job-seeker-cv-error role="alert" hidden></small>
+                  </div>
+                  <div class="job-seeker-file-preview" data-job-seeker-cv-preview hidden>
+                    <div><strong data-job-seeker-cv-name></strong><span data-job-seeker-cv-details></span></div>
+                  </div>
+                  <div class="job-seeker-portal-actions">
+                    <button class="ui-button ui-button--primary" type="submit" data-i18n="jobSeekerSaveCvMetadata">Save selected CV</button>
+                    <button class="ui-button ui-button--secondary" type="button" data-job-seeker-cv-remove data-i18n="jobSeekerRemoveCv">Remove CV</button>
+                  </div>
+                </form>
+                <p class="job-seeker-demo-note" data-i18n="jobSeekerCvDemoNote">The selected file stays in page memory only. Only its filename and metadata are saved locally.</p>
+              </section>
+            </div>
+          </section>
+        </template>
+        <template id="jobSeekerSavedJobsTemplate">
+          <section class="job-seeker-portal-page" data-job-seeker-saved-jobs>
+            <div data-job-seeker-state hidden></div>
+            <div data-job-seeker-content hidden>
+              <div class="job-seeker-portal-account">
+                <span><span data-i18n="jobSeekerSignedInAs">Signed in as</span> <strong data-job-seeker-candidate-name></strong></span>
+                <button class="ui-button ui-button--secondary" type="button" data-job-seeker-logout data-i18n="jobSeekerNavLogout">Log out</button>
+              </div>
+              <section class="job-seeker-portal-panel">
+                <h2 data-i18n="jobSeekerSavedJobsPageTitle">Saved Jobs</h2>
+                <p data-i18n="jobSeekerSavedJobsPageIntro">Vacancy IDs are saved locally and resolved from the public job listings.</p>
+                <div class="job-seeker-saved-list" data-job-seeker-saved-list aria-live="polite"></div>
+              </section>
+            </div>
+          </section>
+        </template>
+      </div>
+    </div>
+    <script src="./i18n/en/messages.js"></script>
+    <script src="./i18n/ar/messages.js"></script>
+    <script src="./config/appConfig.js"></script>
+    <script src="./config/routes.js"></script>
+    <script src="./utils/formatters.js"></script>
+    <script src="./components/layout/breadcrumbs.js"></script>
+    <script src="./components/layout/pageHeader.js"></script>
+    <script src="./components/layout/appShell.js"></script>
+    <script src="./components/feedback/feedback.js"></script>
+    <script src="./components/data-table/dataTable.js"></script>
+    <script src="./components/forms/formFields.js"></script>
+    <script src="./components/filters/filterBar.js"></script>
+    <script src="./services/superAdminService.js"></script>
+    <script src="./services/superAdminCompaniesService.js"></script>
+    <script src="./services/employerDashboardService.js"></script>
+    <script src="./services/employerCompanyService.js"></script>
+    <script src="./services/employerDepartmentsService.js"></script>
+    <script src="./services/employerPositionsService.js"></script>
+    <script src="./services/employerBranchesService.js"></script>
+    <script src="./services/employerEmployeesService.js"></script>
+    <script src="./services/employerWorkSchedulesService.js"></script>
+    <script src="./services/employerAttendanceService.js"></script>
+    <script src="./services/employerEvaluationsService.js"></script>
+    <script src="./services/employerLeaveService.js"></script>
+    <script src="./services/employerPayrollService.js"></script>
+    <script src="./services/publicSiteService.js"></script>
+    <script src="./services/jobSeekerAuthService.js"></script>
+    <script src="./services/jobApplicationService.js"></script>
+    <script src="./services/jobSeekerSavedJobsService.js"></script>
+    <script src="./pages/super-admin/js/dashboard.js"></script>
+    <script src="./pages/super-admin/js/companies.js"></script>
+    <script src="./pages/super-admin/js/requests.js"></script>
+    <script src="./pages/employer/js/dashboard.js"></script>
+    <script src="./pages/employer/js/companyProfile.js"></script>
+    <script src="./pages/employer/js/companySettings.js"></script>
+    <script src="./pages/employer/js/departments.js"></script>
+    <script src="./pages/employer/js/positions.js"></script>
+    <script src="./pages/employer/js/branches.js"></script>
+    <script src="./pages/employer/js/employees.js"></script>
+    <script src="./pages/employer/js/workSchedules.js"></script>
+    <script src="./pages/employer/js/attendance.js"></script>
+    <script src="./pages/employer/js/evaluations.js"></script>
+    <script src="./pages/employer/js/leave.js"></script>
+    <script src="./pages/employer/js/payroll.js"></script>
+    <script src="./pages/job-seeker/js/shared.js"></script>
+    <script src="./pages/job-seeker/js/portal.js"></script>
+    <script src="./pages/job-seeker/js/dashboard.js"></script>
+    <script src="./pages/job-seeker/js/profile.js"></script>
+    <script src="./pages/job-seeker/js/my-applications.js"></script>
+    <script src="./pages/job-seeker/js/cv.js"></script>
+    <script src="./pages/job-seeker/js/savedJobs.js"></script>
+    <script src="./assets/js/router.js"></script>
+    <script src="./assets/js/app.js"></script>
+  </body>
+</html>

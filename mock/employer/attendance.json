@@ -1,0 +1,50 @@
+{
+  "presentationOnly": true,
+  "records": [
+    {
+      "mockId": "demo-attendance-001",
+      "employeeMockId": "demo-employee-001",
+      "attendanceDate": "2026-11-26",
+      "checkIn": "09:00",
+      "checkOut": "17:00",
+      "status": "present",
+      "notes": ""
+    },
+    {
+      "mockId": "demo-attendance-002",
+      "employeeMockId": "demo-employee-002",
+      "attendanceDate": "2026-11-26",
+      "checkIn": "09:20",
+      "checkOut": "17:00",
+      "status": "late",
+      "notes": "Demo note: arrival time recorded."
+    },
+    {
+      "mockId": "demo-attendance-003",
+      "employeeMockId": "demo-employee-003",
+      "attendanceDate": "2026-11-26",
+      "checkIn": "",
+      "checkOut": "",
+      "status": "absent",
+      "notes": ""
+    },
+    {
+      "mockId": "demo-attendance-004",
+      "employeeMockId": "demo-employee-004",
+      "attendanceDate": "2026-11-27",
+      "checkIn": "09:00",
+      "checkOut": "13:00",
+      "status": "half_day",
+      "notes": ""
+    },
+    {
+      "mockId": "demo-attendance-005",
+      "employeeMockId": "demo-employee-006",
+      "attendanceDate": "2026-11-27",
+      "checkIn": "",
+      "checkOut": "",
+      "status": "on_leave",
+      "notes": "Demo entry only; no leave workflow is implied."
+    }
+  ]
+}

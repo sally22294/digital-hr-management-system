@@ -1,0 +1,13 @@
+{
+  "presentationOnly": true,
+  "settings": {
+    "defaultLanguage": "en",
+    "timeZone": "America/Los_Angeles",
+    "dateFormat": "MM/DD/YYYY",
+    "notifications": {
+      "newApplications": true,
+      "leaveRequests": true,
+      "systemUpdates": true
+    }
+  }
+}

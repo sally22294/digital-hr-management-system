@@ -1,0 +1,50 @@
+{
+  "presentationOnly": true,
+  "departments": [
+    {
+      "mockId": "demo-dept-001",
+      "name": "Operations",
+      "code": "OPS",
+      "description": "Coordinates the company's daily business operations.",
+      "status": "active",
+      "employeeCount": 24,
+      "createdAt": "2024-01-15"
+    },
+    {
+      "mockId": "demo-dept-002",
+      "name": "Technology",
+      "code": "TECH",
+      "description": "Supports internal technology and digital products.",
+      "status": "active",
+      "employeeCount": 20,
+      "createdAt": "2024-02-01"
+    },
+    {
+      "mockId": "demo-dept-003",
+      "name": "People & Culture",
+      "code": "PEOPLE",
+      "description": "Supports employee experience and people operations.",
+      "status": "active",
+      "employeeCount": 16,
+      "createdAt": "2024-03-12"
+    },
+    {
+      "mockId": "demo-dept-004",
+      "name": "Finance",
+      "code": "FIN",
+      "description": "Oversees financial planning and company accounting.",
+      "status": "active",
+      "employeeCount": 12,
+      "createdAt": "2024-04-04"
+    },
+    {
+      "mockId": "demo-dept-005",
+      "name": "Customer Support",
+      "code": "SUPPORT",
+      "description": "Helps customers resolve product and service questions.",
+      "status": "inactive",
+      "employeeCount": 12,
+      "createdAt": "2024-05-20"
+    }
+  ]
+}

@@ -1,0 +1,759 @@
+.job-seeker-site [hidden] {
+  display: none !important;
+}
+
+.job-seeker-site .job-seeker-header__name {
+  max-width: 150px;
+  overflow: hidden;
+  color: var(--public-ink);
+  font-size: 13px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.job-seeker-site .job-seeker-nav__account,
+.job-seeker-site .job-seeker-nav__name,
+.job-seeker-site .job-seeker-nav__logout {
+  display: none;
+}
+
+.job-seeker-main {
+  min-height: calc(100vh - 180px);
+}
+
+.job-seeker-hero {
+  padding-block: clamp(42px, 7vw, 78px);
+}
+
+.job-seeker-content {
+  max-width: 740px;
+}
+
+.job-seeker-content--wide {
+  max-width: 1040px;
+}
+
+.job-seeker-global-status {
+  margin-bottom: 16px;
+}
+
+.job-seeker-job-context {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px 14px;
+  padding: 15px 19px;
+  margin-bottom: 18px;
+  border: 1px solid var(--public-border);
+  border-radius: 14px;
+  background: white;
+  box-shadow: 0 6px 20px rgba(23, 41, 67, 0.045);
+}
+
+.job-seeker-job-context .public-eyebrow {
+  flex: 0 0 100%;
+}
+
+.job-seeker-job-context strong {
+  color: var(--public-ink);
+}
+
+.job-seeker-job-context > span:last-child {
+  color: var(--public-muted);
+  font-size: 14px;
+}
+
+.job-seeker-auth-card,
+.job-seeker-panel {
+  min-width: 0;
+  padding: clamp(22px, 4vw, 34px);
+  border: 1px solid var(--public-border);
+  border-radius: 18px;
+  background: white;
+  box-shadow: 0 12px 32px rgba(23, 41, 67, 0.06);
+}
+
+.job-seeker-auth-card {
+  max-width: 590px;
+  margin-inline: auto;
+}
+
+.job-seeker-card-heading {
+  margin-bottom: 22px;
+}
+
+.job-seeker-card-heading h2,
+.job-seeker-panel h2 {
+  margin: 0;
+  color: var(--public-ink);
+  font-size: 24px;
+  line-height: 1.4;
+}
+
+.job-seeker-card-heading p {
+  margin: 7px 0 0;
+  color: var(--public-muted);
+  font-size: 15px;
+  line-height: 1.65;
+}
+
+.job-seeker-form {
+  display: grid;
+  gap: 16px;
+}
+
+.job-seeker-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.job-seeker-form-grid__full {
+  grid-column: 1 / -1;
+}
+
+.job-seeker-site .form-field__label {
+  font-size: 14px;
+}
+
+.job-seeker-site .form-field__control {
+  min-height: 46px;
+  font-family: inherit;
+  font-size: 16px;
+}
+
+.job-seeker-site input[type="email"],
+.job-seeker-site input[type="password"],
+.job-seeker-site input[type="tel"],
+.job-seeker-site input[type="file"] {
+  direction: ltr;
+  text-align: left;
+}
+
+.job-seeker-site .form-field textarea.form-field__control {
+  min-height: 132px;
+}
+
+.job-seeker-site .form-field__help,
+.job-seeker-site .form-field__error {
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.job-seeker-password-control {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: stretch;
+  gap: 8px;
+}
+
+.job-seeker-password-toggle {
+  min-width: 76px;
+  padding-inline: 12px;
+  border: 1px solid var(--public-border);
+  border-radius: 9px;
+  background: #f8f9fb;
+  color: var(--public-ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.job-seeker-password-toggle:hover {
+  border-color: var(--public-gold);
+}
+
+.job-seeker-checkbox {
+  display: inline-flex;
+  min-height: 24px;
+  align-items: flex-start;
+  gap: 10px;
+  color: var(--public-ink);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.job-seeker-checkbox input {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  margin: 2px 0 0;
+  accent-color: var(--public-gold);
+}
+
+.job-seeker-checkbox a,
+.job-seeker-auth-switch a {
+  color: #80652f;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.job-seeker-terms-field {
+  display: grid;
+  gap: 5px;
+}
+
+.job-seeker-form-note,
+.job-seeker-demo-note {
+  margin: 0;
+  color: var(--public-muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.job-seeker-demo-note {
+  padding: 13px 15px;
+  margin-top: 20px;
+  border-inline-start: 3px solid var(--public-gold);
+  border-radius: 8px;
+  background: #fbf8f0;
+}
+
+.job-seeker-site .job-seeker-submit {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 2px;
+  font-size: 15px;
+}
+
+.job-seeker-auth-switch {
+  margin: 20px 0 0;
+  color: var(--public-muted);
+  font-size: 15px;
+  text-align: center;
+}
+
+.job-seeker-form-status:empty,
+.job-seeker-global-status:empty {
+  display: none;
+}
+
+.job-seeker-form-status {
+  margin-bottom: 15px;
+}
+
+.job-seeker-page-state {
+  margin-bottom: 18px;
+}
+
+.job-seeker-page-state:empty {
+  display: none;
+}
+
+.job-seeker-page-state .ui-empty-state .public-button {
+  margin-top: 15px;
+}
+
+.job-seeker-state__secondary-link {
+  display: inline-block;
+  margin-top: 15px;
+  color: #80652f;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.job-seeker-application-layout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 18px;
+}
+
+.job-seeker-selected-job,
+.job-seeker-candidate-summary {
+  align-self: stretch;
+}
+
+.job-seeker-selected-job > .public-eyebrow,
+.job-seeker-candidate-summary > .public-eyebrow {
+  margin-bottom: 9px;
+}
+
+.job-seeker-selected-job h3 {
+  margin: 13px 0 6px;
+  color: var(--public-ink);
+  font-size: 20px;
+  line-height: 1.4;
+}
+
+.job-seeker-selected-job__company {
+  margin: 0 0 18px;
+  color: var(--public-muted);
+  font-size: 15px;
+}
+
+.job-seeker-application__metadata,
+.job-seeker-profile-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 18px;
+  margin: 18px 0;
+}
+
+.job-seeker-application__metadata-item,
+.job-seeker-profile-summary > div {
+  min-width: 0;
+}
+
+.job-seeker-application__metadata dt,
+.job-seeker-profile-summary dt {
+  margin-bottom: 3px;
+  color: var(--public-muted);
+  font-size: 13px;
+}
+
+.job-seeker-application__metadata dd,
+.job-seeker-profile-summary dd {
+  margin: 0;
+  color: var(--public-ink);
+  font-size: 15px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.job-seeker-candidate-summary .job-seeker-form-note {
+  margin-top: 18px;
+}
+
+.job-seeker-application-form-panel {
+  grid-column: 1 / -1;
+}
+
+.job-seeker-file-input {
+  min-height: 49px !important;
+  padding: 7px !important;
+}
+
+.job-seeker-file-input::file-selector-button {
+  min-height: 32px;
+  padding: 6px 11px;
+  margin-inline-end: 10px;
+  border: 1px solid var(--public-border);
+  border-radius: 7px;
+  background: #f8f9fb;
+  color: var(--public-ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.job-seeker-file-preview {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 13px 15px;
+  border: 1px solid var(--public-border);
+  border-radius: 10px;
+  background: #f8f9fb;
+}
+
+.job-seeker-file-preview > div {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+.job-seeker-file-preview strong {
+  color: var(--public-ink);
+  overflow-wrap: anywhere;
+}
+
+.job-seeker-file-preview span {
+  color: var(--public-muted);
+  font-size: 13px;
+}
+
+.job-seeker-file-preview button {
+  flex: 0 0 auto;
+  padding: 4px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+}
+
+.job-seeker-applications-list {
+  display: grid;
+  gap: 16px;
+}
+
+.job-seeker-application-card {
+  padding: clamp(20px, 3vw, 28px);
+  border: 1px solid var(--public-border);
+  border-radius: 16px;
+  background: white;
+  box-shadow: 0 8px 24px rgba(23, 41, 67, 0.05);
+  transition: transform 170ms ease, box-shadow 170ms ease;
+}
+
+.job-seeker-application-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 13px 28px rgba(23, 41, 67, 0.08);
+}
+
+.job-seeker-application-card__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.job-seeker-application-card__header h2 {
+  margin: 0;
+  color: var(--public-ink);
+  font-size: 20px;
+  line-height: 1.45;
+}
+
+.job-seeker-application-card__company {
+  margin: 5px 0 0;
+  color: var(--public-muted);
+  font-size: 15px;
+}
+
+.job-seeker-status-pill {
+  flex: 0 0 auto;
+  padding: 5px 10px;
+  border: 1px solid rgba(197, 161, 91, 0.45);
+  border-radius: 999px;
+  background: #fbf8f0;
+  color: #725a2d;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.job-seeker-application-card .job-seeker-application__metadata {
+  padding-top: 17px;
+  margin-top: 17px;
+  border-top: 1px solid #edf0f4;
+}
+
+.job-seeker-application-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.job-seeker-applications-note {
+  margin-top: 20px;
+}
+
+.job-seeker-site a:focus-visible,
+.job-seeker-site button:focus-visible,
+.job-seeker-site input:focus-visible,
+.job-seeker-site textarea:focus-visible {
+  outline: 3px solid rgba(197, 161, 91, 0.48);
+  outline-offset: 2px;
+}
+
+@media (max-width: 960px) {
+  .job-seeker-site .job-seeker-nav__account,
+  .job-seeker-site .job-seeker-nav__name,
+  .job-seeker-site .job-seeker-nav__logout {
+    display: block;
+  }
+
+  .job-seeker-site .job-seeker-nav__logout {
+    width: 100%;
+    padding: 12px 5px;
+    border: 0;
+    border-bottom: 1px solid #edf0f4;
+    background: transparent;
+    color: #526174;
+    cursor: pointer;
+    font: inherit;
+    text-align: start;
+  }
+}
+
+@media (max-width: 640px) {
+  .job-seeker-content,
+  .job-seeker-content--wide {
+    width: min(100% - 32px, 560px);
+  }
+
+  .job-seeker-header__actions > [data-candidate-sign-in],
+  .job-seeker-header__actions > [data-candidate-name],
+  .job-seeker-header__actions > [data-candidate-logout] {
+    display: none !important;
+  }
+
+  .job-seeker-form-grid,
+  .job-seeker-application-layout,
+  .job-seeker-application__metadata,
+  .job-seeker-profile-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .job-seeker-form-grid__full,
+  .job-seeker-application-form-panel {
+    grid-column: auto;
+  }
+
+  .job-seeker-auth-card,
+  .job-seeker-panel {
+    padding: 21px 17px;
+  }
+
+  .job-seeker-application-card__header {
+    flex-direction: column;
+  }
+
+  .job-seeker-file-preview {
+    align-items: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .job-seeker-application-card {
+    transition: none;
+  }
+
+  .job-seeker-application-card:hover {
+    transform: none;
+  }
+}
+
+.job-seeker-portal-page {
+  --public-ink: #172943;
+  --public-muted: #6d7b8d;
+  --public-border: #dce3ec;
+  --public-gold: #ebaf38;
+  display: grid;
+  min-width: 0;
+  gap: 18px;
+}
+
+.job-seeker-portal-page [hidden] {
+  display: none !important;
+}
+
+.job-seeker-portal-account,
+.job-seeker-portal-panel__heading,
+.job-seeker-portal-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.job-seeker-portal-account {
+  color: var(--public-muted);
+  font-size: 14px;
+}
+
+.job-seeker-portal-account strong {
+  color: var(--public-ink);
+}
+
+.job-seeker-portal-welcome,
+.job-seeker-portal-panel {
+  min-width: 0;
+  padding: clamp(20px, 3vw, 28px);
+  border: 1px solid var(--public-border);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(23, 41, 67, 0.05);
+}
+
+.job-seeker-portal-welcome > span {
+  color: #80652f;
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.job-seeker-portal-welcome h2 {
+  margin: 8px 0 5px;
+  color: var(--public-ink);
+  font-size: clamp(22px, 3vw, 30px);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.job-seeker-portal-welcome p,
+.job-seeker-portal-panel > p {
+  margin: 0;
+  color: var(--public-muted);
+  line-height: 1.65;
+}
+
+.job-seeker-portal-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 175px), 1fr));
+  gap: 14px;
+}
+
+.job-seeker-portal-stat {
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--public-border);
+  border-radius: 14px;
+  background: #fff;
+}
+
+.job-seeker-portal-stat h2 {
+  margin: 0;
+  color: var(--public-muted);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.job-seeker-portal-stat p {
+  margin: 8px 0 0;
+  color: var(--public-ink);
+  font-size: 28px;
+  font-weight: 800;
+}
+
+.job-seeker-portal-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 18px;
+}
+
+.job-seeker-portal-panel h2 {
+  margin: 0 0 14px;
+  color: var(--public-ink);
+  font-size: 21px;
+  line-height: 1.4;
+}
+
+.job-seeker-portal-panel__heading h2 {
+  margin-bottom: 0;
+}
+
+.job-seeker-recent-list,
+.job-seeker-saved-list {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.job-seeker-recent-card,
+.job-seeker-saved-card {
+  display: grid;
+  min-width: 0;
+  gap: 9px;
+  padding: 16px;
+  border: 1px solid var(--public-border);
+  border-radius: 12px;
+  background: #fff;
+}
+
+.job-seeker-recent-card h3,
+.job-seeker-saved-card h2 {
+  margin: 0;
+  color: var(--public-ink);
+  font-size: 17px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.job-seeker-recent-card p,
+.job-seeker-saved-card p {
+  margin: 0;
+  color: var(--public-muted);
+  overflow-wrap: anywhere;
+}
+
+.job-seeker-recent-card > a {
+  justify-self: start;
+}
+
+.job-seeker-saved-card__metadata {
+  font-size: 14px;
+}
+
+.job-seeker-quick-links {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.job-seeker-quick-links a {
+  min-width: 0;
+  padding: 13px;
+  border: 1px solid var(--public-border);
+  border-radius: 10px;
+  color: var(--public-ink);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.job-seeker-quick-links a:hover {
+  border-color: var(--public-gold);
+  background: #fbf8f0;
+}
+
+.job-seeker-profile-panel > p {
+  margin: -7px 0 18px;
+}
+
+.job-seeker-portal-page .job-seeker-form {
+  margin-top: 16px;
+}
+
+.job-seeker-portal-page .job-seeker-form-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.job-seeker-portal-actions {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+}
+
+.job-seeker-portal-page [data-job-seeker-message]:not(:empty) {
+  margin-top: 14px;
+}
+
+.public-save-job-button {
+  min-height: 38px;
+  padding: 8px 12px;
+  border: 1px solid var(--public-border);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--public-ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.public-save-job-button:hover,
+.public-save-job-button[aria-pressed="true"] {
+  border-color: var(--public-gold);
+  background: #fbf8f0;
+}
+
+.public-save-job-button:disabled {
+  cursor: wait;
+}
+
+.public-save-job-feedback {
+  margin-block: 12px;
+  color: var(--public-ink);
+  font-weight: 650;
+}
+
+@media (max-width: 640px) {
+  .job-seeker-portal-grid,
+  .job-seeker-portal-page .job-seeker-form-grid,
+  .job-seeker-quick-links {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .job-seeker-portal-account,
+  .job-seeker-portal-panel__heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "presentationOnly": true,
+  "records": [
+    {
+      "mockId": "demo-evaluation-001",
+      "employeeMockId": "demo-employee-001",
+      "evaluationDate": "2026-10-15",
+      "evaluationPeriod": "Q3 2026",
+      "overallRating": 4,
+      "criteria": {
+        "quality": 4,
+        "productivity": 4,
+        "teamwork": 5,
+        "reliability": 4
+      },
+      "strengths": "Clear communication and dependable coordination.",
+      "areasForImprovement": "Continue developing reporting skills.",
+      "managerComments": "",
+      "status": "completed"
+    },
+    {
+      "mockId": "demo-evaluation-002",
+      "employeeMockId": "demo-employee-002",
+      "evaluationDate": "2026-10-18",
+      "evaluationPeriod": "Q3 2026",
+      "overallRating": 3,
+      "criteria": {
+        "quality": 3,
+        "productivity": 3,
+        "teamwork": 4,
+        "reliability": 3
+      },
+      "strengths": "Supports day-to-day operations consistently.",
+      "areasForImprovement": "",
+      "managerComments": "",
+      "status": "completed"
+    },
+    {
+      "mockId": "demo-evaluation-003",
+      "employeeMockId": "demo-employee-003",
+      "evaluationDate": "2026-11-22",
+      "evaluationPeriod": "",
+      "overallRating": null,
+      "criteria": {
+        "quality": null,
+        "productivity": null,
+        "teamwork": null,
+        "reliability": null
+      },
+      "strengths": "",
+      "areasForImprovement": "",
+      "managerComments": "",
+      "status": "draft"
+    }
+  ]
+}

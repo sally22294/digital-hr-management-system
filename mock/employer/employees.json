@@ -1,0 +1,109 @@
+{
+  "presentationOnly": true,
+  "employees": [
+    {
+      "mockId": "demo-employee-001",
+      "employeeCode": "EMP-1001",
+      "fullName": "Maya Haddad",
+      "email": "maya.haddad@example.test",
+      "phone": "+963 11 555 0141",
+      "jobTitle": "People Operations Coordinator",
+      "department": "People & Culture",
+      "branch": "Head Office",
+      "employmentType": "full_time",
+      "hireDate": "2022-03-14",
+      "employmentStatus": "active"
+    },
+    {
+      "mockId": "demo-employee-002",
+      "employeeCode": "EMP-1002",
+      "fullName": "Omar Nasser",
+      "email": "omar.nasser@example.test",
+      "phone": "+963 21 555 0271",
+      "jobTitle": "Operations Supervisor",
+      "department": "Operations",
+      "branch": "Aleppo Branch",
+      "employmentType": "full_time",
+      "hireDate": "2021-08-02",
+      "employmentStatus": "active"
+    },
+    {
+      "mockId": "demo-employee-003",
+      "employeeCode": "EMP-1003",
+      "fullName": "Lina Barakat",
+      "email": "lina.barakat@example.test",
+      "phone": "",
+      "jobTitle": "IT Support Specialist",
+      "department": "Technology",
+      "branch": "Head Office",
+      "employmentType": "full_time",
+      "hireDate": "2023-01-09",
+      "employmentStatus": "active"
+    },
+    {
+      "mockId": "demo-employee-004",
+      "employeeCode": "EMP-1004",
+      "fullName": "Yousef Saleh",
+      "email": "yousef.saleh@example.test",
+      "phone": "+962 6 555 0311",
+      "jobTitle": "Finance Assistant",
+      "department": "Finance",
+      "branch": "Amman Office",
+      "employmentType": "part_time",
+      "hireDate": "2024-02-19",
+      "employmentStatus": "active"
+    },
+    {
+      "mockId": "demo-employee-005",
+      "employeeCode": "EMP-1005",
+      "fullName": "Rana Khalil",
+      "email": "rana.khalil@example.test",
+      "phone": "",
+      "jobTitle": "HR Generalist",
+      "department": "People & Culture",
+      "branch": "Head Office",
+      "employmentType": "contract",
+      "hireDate": "2023-06-05",
+      "employmentStatus": "inactive"
+    },
+    {
+      "mockId": "demo-employee-006",
+      "employeeCode": "EMP-1006",
+      "fullName": "Samir Darwish",
+      "email": "samir.darwish@example.test",
+      "phone": "+963 11 555 0142",
+      "jobTitle": "Payroll Analyst",
+      "department": "Finance",
+      "branch": "Damascus Office",
+      "employmentType": "full_time",
+      "hireDate": "2020-11-23",
+      "employmentStatus": "active"
+    },
+    {
+      "mockId": "demo-employee-007",
+      "employeeCode": "EMP-1007",
+      "fullName": "Dima Mustafa",
+      "email": "dima.mustafa@example.test",
+      "phone": "+971 4 555 0461",
+      "jobTitle": "Customer Support Associate",
+      "department": "Customer Support",
+      "branch": "Dubai Office",
+      "employmentType": "temporary",
+      "hireDate": "2025-04-07",
+      "employmentStatus": "active"
+    },
+    {
+      "mockId": "demo-employee-008",
+      "employeeCode": "EMP-1008",
+      "fullName": "Karim Mansour",
+      "email": "karim.mansour@example.test",
+      "phone": "",
+      "jobTitle": "Office Coordinator",
+      "department": "Operations",
+      "branch": "Homs Branch",
+      "employmentType": "contract",
+      "hireDate": "2022-09-12",
+      "employmentStatus": "inactive"
+    }
+  ]
+}

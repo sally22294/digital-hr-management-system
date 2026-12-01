@@ -1,0 +1,65 @@
+{
+  "presentationOnly": true,
+  "branches": [
+    {
+      "mockId": "demo-branch-001",
+      "name": "Head Office",
+      "code": "HQ",
+      "country": "Syria",
+      "city": "Damascus",
+      "address": "Al-Mazzeh Highway, Building 18",
+      "contactPhone": "+963 11 555 0140",
+      "contactEmail": "damascus.office@example.test",
+      "status": "active",
+      "createdAt": "2024-01-15"
+    },
+    {
+      "mockId": "demo-branch-002",
+      "name": "Aleppo Branch",
+      "code": "ALP",
+      "country": "Syria",
+      "city": "Aleppo",
+      "address": "Al-Aziziyah, Al-Nile Street",
+      "contactPhone": "+963 21 555 0270",
+      "contactEmail": "aleppo.office@example.test",
+      "status": "active",
+      "createdAt": "2024-03-04"
+    },
+    {
+      "mockId": "demo-branch-003",
+      "name": "Amman Office",
+      "code": "AMM",
+      "country": "Jordan",
+      "city": "Amman",
+      "address": "Shmeisani, Abdul Hamid Sharaf Street",
+      "contactPhone": "+962 6 555 0310",
+      "contactEmail": "amman.office@example.test",
+      "status": "active",
+      "createdAt": "2024-06-20"
+    },
+    {
+      "mockId": "demo-branch-004",
+      "name": "Homs Branch",
+      "code": "HOM",
+      "country": "Syria",
+      "city": "Homs",
+      "address": "Al-Inshaat, Al-Hamra Street",
+      "contactPhone": "",
+      "contactEmail": "",
+      "status": "inactive",
+      "createdAt": "2024-09-11"
+    },
+    {
+      "mockId": "demo-branch-005",
+      "name": "Dubai Office",
+      "code": "DXB",
+      "country": "United Arab Emirates",
+      "city": "Dubai",
+      "address": "Business Bay, Marasi Drive",
+      "contactPhone": "+971 4 555 0460",
+      "contactEmail": "dubai.office@example.test",
+      "status": "active",
+      "createdAt": "2025-01-08"
+    }
+  ]
+}

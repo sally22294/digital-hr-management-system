@@ -1,0 +1,56 @@
+# Environment files and local secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.local
+*.secret
+credentials.json
+credentials.*.json
+secrets.json
+secrets.*.json
+api-keys.json
+private-config.json
+private-config.*.json
+service-account*.json
+
+# Private keys and certificates
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+*.der
+
+# Dependencies (if added later)
+node_modules/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Personal VS Code workspace configuration
+.vscode/settings.json
+.vscode/launch.json
+.vscode/tasks.json
+*.code-workspace
+
+# Logs, caches, and generated test output
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.cache/
+coverage/
+.nyc_output/
+playwright-report/
+test-results/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+*.tmp
+*.temp
+*.swp

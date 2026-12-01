@@ -1,0 +1,59 @@
+{
+  "presentationOnly": true,
+  "company": {
+    "name": "Evergreen People Studio"
+  },
+  "statistics": {
+    "totalEmployees": 84,
+    "activeEmployees": 76,
+    "openVacancies": 4,
+    "pendingApplications": 18,
+    "pendingLeaveRequests": 6
+  },
+  "workforce": {
+    "departments": [
+      { "labelKey": "employerDepartmentOperations", "count": 24 },
+      { "labelKey": "employerDepartmentTechnology", "count": 20 },
+      { "labelKey": "employerDepartmentPeople", "count": 16 },
+      { "labelKey": "employerDepartmentFinance", "count": 12 },
+      { "labelKey": "employerDepartmentSupport", "count": 12 }
+    ],
+    "statuses": [
+      { "type": "active", "labelKey": "employerEmployeeStatusActive", "count": 76 },
+      { "type": "onLeave", "labelKey": "employerEmployeeStatusOnLeave", "count": 5 },
+      { "type": "inactive", "labelKey": "employerEmployeeStatusInactive", "count": 3 }
+    ]
+  },
+  "vacancies": [
+    { "title": "People Operations Coordinator", "applicationCount": 8, "status": "open" },
+    { "title": "Payroll Analyst", "applicationCount": 5, "status": "open" },
+    { "title": "IT Support Specialist", "applicationCount": 3, "status": "open" },
+    { "title": "Operations Supervisor", "applicationCount": 2, "status": "open" }
+  ],
+  "activities": [
+    {
+      "type": "employeeAdded",
+      "messageKey": "employerActivityEmployeeAdded",
+      "subject": "Layla Haddad",
+      "occurredAt": "2026-11-28T14:15:00Z"
+    },
+    {
+      "type": "leaveSubmitted",
+      "messageKey": "employerActivityLeaveSubmitted",
+      "subject": "Omar Yasin",
+      "occurredAt": "2026-11-28T11:10:00Z"
+    },
+    {
+      "type": "applicationReceived",
+      "messageKey": "employerActivityApplicationReceived",
+      "subject": "People Operations Coordinator",
+      "occurredAt": "2026-11-27T15:40:00Z"
+    },
+    {
+      "type": "vacancyPublished",
+      "messageKey": "employerActivityVacancyPublished",
+      "subject": "Payroll Analyst",
+      "occurredAt": "2026-11-27T09:30:00Z"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "presentationOnly": true,
+  "statistics": {
+    "publishedVacancies": 342,
+    "jobSeekers": 2486
+  },
+  "activities": [
+    {
+      "type": "company",
+      "messageKey": "superAdminActivityCompanyRequest",
+      "subject": "Northstar Analytics",
+      "occurredAt": "2026-11-28T09:10:00Z"
+    },
+    {
+      "type": "approval",
+      "messageKey": "superAdminActivityCompanyApproved",
+      "subject": "Harbor & Pine Logistics",
+      "occurredAt": "2026-11-27T15:40:00Z"
+    },
+    {
+      "type": "vacancy",
+      "messageKey": "superAdminActivityVacancyPublished",
+      "subject": "People Operations Associate",
+      "occurredAt": "2026-11-27T11:25:00Z"
+    },
+    {
+      "type": "candidate",
+      "messageKey": "superAdminActivityCandidateCreated",
+      "occurredAt": "2026-11-26T14:05:00Z"
+    },
+    {
+      "type": "vacancy",
+      "messageKey": "superAdminActivityVacancyClosed",
+      "subject": "Office Coordinator",
+      "occurredAt": "2026-11-25T10:30:00Z"
+    }
+  ]
+}

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en" dir="ltr" class="public-active">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#172943">
+    <title>Job Listings | Digital HR</title>
+    <link rel="stylesheet" href="../../assets/css/reset.css">
+    <link rel="stylesheet" href="../../assets/css/main.css">
+    <link rel="stylesheet" href="../../assets/css/components.css">
+    <link rel="stylesheet" href="../../assets/css/public.css">
+    <link rel="stylesheet" href="../../assets/css/job-seeker.css">
+  </head>
+  <body>
+    <div class="public-site" data-public-page="jobs" data-page-title-key="publicJobsPageTitle">
+      <header class="public-header">
+        <div class="public-container public-header__inner">
+          <a class="public-brand" href="../../index.html" aria-label="Digital HR home" data-i18n-aria-label="publicBrandHomeLabel">
+            <span class="public-brand__mark" aria-hidden="true">DH</span>
+            <span class="public-brand__copy"><strong data-i18n="appName">Digital HR</strong><small data-i18n="publicBrandTagline">People and work, in sync</small></span>
+          </a>
+          <button class="public-menu-toggle" type="button" aria-expanded="false" aria-controls="publicNav" aria-label="Open website menu" data-i18n-aria-label="publicMenuOpen">
+            <span aria-hidden="true"></span><span aria-hidden="true"></span><span aria-hidden="true"></span>
+          </button>
+          <nav class="public-nav" id="publicNav" aria-label="Public website navigation" data-i18n-aria-label="publicNavLabel">
+            <a href="../../index.html" data-public-nav-link data-i18n="publicHome">Home</a>
+            <a href="./about.html" data-public-nav-link data-i18n="publicAbout">About Us</a>
+            <a href="./services.html" data-public-nav-link data-i18n="publicServices">Services</a>
+            <a href="./culture.html" data-public-nav-link data-i18n="publicCulture">Company Culture</a>
+            <a href="./careers.html" data-public-nav-link data-i18n="publicCareers">Careers</a>
+            <a href="./jobs.html" data-public-nav-link aria-current="page" data-i18n="publicJobs">Jobs</a>
+            <a href="./contact.html" data-public-nav-link data-i18n="publicContact">Contact</a>
+          </nav>
+          <div class="public-header__actions">
+            <div class="language-switcher public-language" aria-label="Language" data-i18n-aria-label="languageLabel">
+              <button class="language-button" type="button" data-language="ar" aria-pressed="false">العربية</button>
+              <button class="language-button language-button--active" type="button" data-language="en" aria-pressed="true">English</button>
+            </div>
+            <a class="public-button public-button--small public-button--navy" href="../../dashboard.html#employer" data-public-nav-link data-i18n="publicForEmployers">For employers</a>
+          </div>
+        </div>
+      </header>
+
+      <main class="public-main" data-vacancy-page="listings">
+        <section class="public-hero public-page-hero" aria-labelledby="jobsHeroTitle">
+          <div class="public-container public-page-hero__content">
+            <span class="public-eyebrow"><span class="public-eyebrow__dot" aria-hidden="true"></span><span data-i18n="publicJobsHeroEyebrow">Find a role that fits</span></span>
+            <h1 id="jobsHeroTitle" data-i18n="publicJobsHeroTitle">Explore sample job opportunities.</h1>
+            <p class="public-hero__description" data-i18n="publicJobsHeroText">Search and filter the frontend demo vacancies by keyword, department, employment type, or location.</p>
+          </div>
+        </section>
+
+        <section class="public-section public-page-section">
+          <div class="public-container">
+            <aside class="public-scope-note public-jobs-demo-note" role="note">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+              <p data-i18n="publicJobsDemoNote">These are illustrative frontend vacancies from multiple demo companies, not live openings. Company approval is not represented in this sample; a future public service should show only vacancies from approved companies.</p>
+            </aside>
+
+            <form class="filter-bar public-jobs-filters" id="publicJobsFilterForm" aria-labelledby="jobsFiltersTitle">
+              <h2 class="public-jobs-filters__title" id="jobsFiltersTitle" data-i18n="publicJobsFiltersTitle">Refine the listings</h2>
+              <label class="filter-control">
+                <span data-i18n="publicJobsSearchLabel">Search by title or keyword</span>
+                <input type="search" name="search" autocomplete="off" placeholder="Try a title, department, or keyword" data-i18n-placeholder="publicJobsSearchPlaceholder">
+              </label>
+              <label class="filter-control">
+                <span data-i18n="publicJobsDepartmentLabel">Department or category</span>
+                <select name="department" aria-label="Department or category" data-i18n-aria-label="publicJobsDepartmentLabel">
+                  <option value="" data-i18n="publicJobsAllDepartments">All departments</option>
+                </select>
+              </label>
+              <label class="filter-control">
+                <span data-i18n="publicJobsTypeLabel">Employment type</span>
+                <select name="employmentType" aria-label="Employment type" data-i18n-aria-label="publicJobsTypeLabel">
+                  <option value="" data-i18n="publicJobsAllTypes">All employment types</option>
+                </select>
+              </label>
+              <label class="filter-control">
+                <span data-i18n="publicJobsLocationLabel">Location</span>
+                <select name="location" aria-label="Location" data-i18n-aria-label="publicJobsLocationLabel">
+                  <option value="" data-i18n="publicJobsAllLocations">All locations</option>
+                </select>
+              </label>
+              <button class="public-button public-button--outline public-jobs-clear" type="reset" id="publicJobsClearFilters" data-i18n="publicJobsClearFilters">Clear filters</button>
+            </form>
+
+            <div class="public-jobs-results-heading">
+              <h2 data-i18n="publicJobsResultsTitle">Available sample vacancies</h2>
+              <p id="publicJobsResultCount" aria-live="polite"></p>
+            </div>
+            <div class="public-job-grid public-job-grid--listing" id="publicJobsList" aria-live="polite">
+              <p class="public-jobs__loading" data-i18n="publicVacancyLoading">Loading vacancy information…</p>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="public-footer">
+        <div class="public-container">
+          <div class="public-footer__main">
+            <div class="public-footer__brand">
+              <a class="public-brand public-brand--footer" href="../../index.html">
+                <span class="public-brand__mark" aria-hidden="true">DH</span>
+                <span class="public-brand__copy"><strong data-i18n="appName">Digital HR</strong><small data-i18n="publicBrandTagline">People and work, in sync</small></span>
+              </a>
+              <p data-i18n="publicFooterIntro">A calmer workspace for the people behind every team.</p>
+            </div>
+            <nav class="public-footer__nav" aria-label="Footer navigation" data-i18n-aria-label="publicFooterNavLabel">
+              <div><strong data-i18n="publicFooterExplore">Explore</strong><a href="./services.html" data-i18n="publicServices">Services</a><a href="./careers.html" data-i18n="publicCareers">Careers</a><a href="./jobs.html" data-i18n="publicJobs">Jobs</a><a href="./culture.html" data-i18n="publicCulture">Company Culture</a></div>
+              <div><strong data-i18n="publicFooterCompany">Company</strong><a href="./about.html" data-i18n="publicAbout">About Us</a><a href="./contact.html" data-i18n="publicContact">Contact</a><a href="./faq.html" data-i18n="publicFaq">FAQ</a></div>
+              <div><strong data-i18n="publicFooterLegal">Legal</strong><a href="./privacy.html" data-i18n="publicPrivacy">Privacy Policy</a><a href="./terms.html" data-i18n="publicTerms">Terms</a></div>
+            </nav>
+          </div>
+          <div class="public-footer__bottom">
+            <span>© <span data-current-year></span> <span data-i18n="appName">Digital HR</span>. <span data-i18n="publicRights">All rights reserved.</span></span>
+            <span data-i18n="publicFooterNote">Public website demo · Sample content</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+    <script src="../../i18n/en/messages.js"></script>
+    <script src="../../i18n/ar/messages.js"></script>
+    <script src="../../config/appConfig.js"></script>
+    <script src="../../utils/formatters.js"></script>
+    <script src="../../components/feedback/feedback.js"></script>
+    <script src="../../services/publicSiteService.js"></script>
+    <script src="../../services/jobSeekerAuthService.js"></script>
+    <script src="../../services/jobSeekerSavedJobsService.js"></script>
+    <script src="../../assets/js/app.js"></script>
+    <script src="./js/vacancyPages.js"></script>
+  </body>
+</html>

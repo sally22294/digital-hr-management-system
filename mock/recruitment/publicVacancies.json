@@ -1,0 +1,78 @@
+{
+  "_frontendOnlyNote": "PublicVacancyDisplayData is frontend-only presentation data. companyId, companyNameKey, summaries and role-detail keys are demo values, not database fields. The sample set demonstrates multiple companies but does not model or enforce approval status; a future public service should expose only vacancies from approved companies.",
+  "Departments": [
+    { "DepartmentID": 11, "DepartmentName": "People & Culture" },
+    { "DepartmentID": 12, "DepartmentName": "Finance" },
+    { "DepartmentID": 13, "DepartmentName": "Recruitment" }
+  ],
+  "JobPositions": [
+    { "JobPositionID": 21, "PositionName": "People Operations Coordinator", "DepartmentID": 11 },
+    { "JobPositionID": 22, "PositionName": "Payroll Specialist", "DepartmentID": 12 },
+    { "JobPositionID": 23, "PositionName": "Talent Acquisition Associate", "DepartmentID": 13 }
+  ],
+  "Branches": [
+    { "BranchID": 31, "BranchName": "Damascus" },
+    { "BranchID": 32, "BranchName": "Aleppo" }
+  ],
+  "JobVacancies": [
+    { "JobVacancyID": 41, "JobPositionID": 21, "BranchID": 31 },
+    { "JobVacancyID": 42, "JobPositionID": 22, "BranchID": 32 },
+    { "JobVacancyID": 43, "JobPositionID": 23, "BranchID": 31 }
+  ],
+  "PublicVacancyDisplayData": [
+    {
+      "jobVacancyId": 41,
+      "companyId": "demo-company-01",
+      "companyNameKey": "publicDemoCompanyOne",
+      "employmentType": "Full-time",
+      "summaryKey": "publicVacancySummary41",
+      "descriptionKey": "publicVacancyDescription41",
+      "responsibilityKeys": [
+        "publicVacancyResponsibility41One",
+        "publicVacancyResponsibility41Two",
+        "publicVacancyResponsibility41Three"
+      ],
+      "requirementKeys": [
+        "publicVacancyRequirement41One",
+        "publicVacancyRequirement41Two",
+        "publicVacancyRequirement41Three"
+      ]
+    },
+    {
+      "jobVacancyId": 42,
+      "companyId": "demo-company-02",
+      "companyNameKey": "publicDemoCompanyTwo",
+      "employmentType": "Full-time",
+      "summaryKey": "publicVacancySummary42",
+      "descriptionKey": "publicVacancyDescription42",
+      "responsibilityKeys": [
+        "publicVacancyResponsibility42One",
+        "publicVacancyResponsibility42Two",
+        "publicVacancyResponsibility42Three"
+      ],
+      "requirementKeys": [
+        "publicVacancyRequirement42One",
+        "publicVacancyRequirement42Two",
+        "publicVacancyRequirement42Three"
+      ]
+    },
+    {
+      "jobVacancyId": 43,
+      "companyId": "demo-company-03",
+      "companyNameKey": "publicDemoCompanyThree",
+      "employmentType": "Contract",
+      "summaryKey": "publicVacancySummary43",
+      "descriptionKey": "publicVacancyDescription43",
+      "responsibilityKeys": [
+        "publicVacancyResponsibility43One",
+        "publicVacancyResponsibility43Two",
+        "publicVacancyResponsibility43Three"
+      ],
+      "requirementKeys": [
+        "publicVacancyRequirement43One",
+        "publicVacancyRequirement43Two",
+        "publicVacancyRequirement43Three"
+      ]
+    }
+  ]
+}

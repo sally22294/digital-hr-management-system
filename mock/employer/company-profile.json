@@ -1,0 +1,18 @@
+{
+  "presentationOnly": true,
+  "company": {
+    "companyName": "Evergreen People Studio",
+    "industry": "Human Resources Services",
+    "companySize": "11-50",
+    "yearEstablished": "2014",
+    "description": "A fictional people and workplace consultancy included for this interface demonstration.",
+    "officialEmail": "hello@evergreenpeople.example",
+    "phoneNumber": "+1 415 555 0148",
+    "alternativePhoneNumber": "",
+    "websiteUrl": "https://evergreenpeople.example",
+    "country": "United States",
+    "city": "San Francisco",
+    "address": "840 Market Street",
+    "postalCode": "94103"
+  }
+}

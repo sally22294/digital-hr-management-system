@@ -1,0 +1,59 @@
+{
+  "presentationOnly": true,
+  "positions": [
+    {
+      "mockId": "demo-position-001",
+      "title": "People Operations Coordinator",
+      "code": "PEO-COORD",
+      "departmentMockId": "demo-dept-003",
+      "description": "Supports people operations and employee experience.",
+      "status": "active",
+      "createdAt": "2025-01-08"
+    },
+    {
+      "mockId": "demo-position-002",
+      "title": "HR Generalist",
+      "code": "PEO-HRGEN",
+      "departmentMockId": "demo-dept-003",
+      "description": "Coordinates core human resources services.",
+      "status": "active",
+      "createdAt": "2025-02-14"
+    },
+    {
+      "mockId": "demo-position-003",
+      "title": "Operations Supervisor",
+      "code": "OPS-SUP",
+      "departmentMockId": "demo-dept-001",
+      "description": "Coordinates operational priorities across the team.",
+      "status": "active",
+      "createdAt": "2025-03-03"
+    },
+    {
+      "mockId": "demo-position-004",
+      "title": "IT Support Specialist",
+      "code": "TECH-SUPPORT",
+      "departmentMockId": "demo-dept-002",
+      "description": "Provides internal technical support.",
+      "status": "active",
+      "createdAt": "2025-04-21"
+    },
+    {
+      "mockId": "demo-position-005",
+      "title": "Payroll Analyst",
+      "code": "FIN-ANALYST",
+      "departmentMockId": "demo-dept-004",
+      "description": "Supports payroll reporting and financial records.",
+      "status": "active",
+      "createdAt": "2025-06-02"
+    },
+    {
+      "mockId": "demo-position-006",
+      "title": "People Experience Associate",
+      "code": "PEO-EXP",
+      "departmentMockId": "demo-dept-003",
+      "description": "Helps coordinate employee experience initiatives.",
+      "status": "inactive",
+      "createdAt": "2025-07-18"
+    }
+  ]
+}

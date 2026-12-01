@@ -1,0 +1,53 @@
+{
+  "presentationOnly": true,
+  "schedules": [
+    {
+      "mockId": "demo-schedule-001",
+      "scheduleName": "Standard Office Hours",
+      "scheduleCode": "SCH-001",
+      "scheduleType": "fixed",
+      "workingDays": ["mon", "tue", "wed", "thu", "fri"],
+      "startTime": "09:00",
+      "endTime": "17:00",
+      "breakDurationMinutes": 60,
+      "description": "Standard weekday office schedule.",
+      "status": "active"
+    },
+    {
+      "mockId": "demo-schedule-002",
+      "scheduleName": "Flexible Core Hours",
+      "scheduleCode": "SCH-002",
+      "scheduleType": "flexible",
+      "workingDays": ["sun", "mon", "tue", "wed", "thu"],
+      "startTime": "08:00",
+      "endTime": "16:00",
+      "breakDurationMinutes": 45,
+      "description": "Flexible demonstration schedule with weekday core hours.",
+      "status": "active"
+    },
+    {
+      "mockId": "demo-schedule-003",
+      "scheduleName": "Evening Support Shift",
+      "scheduleCode": "SCH-003",
+      "scheduleType": "shift_based",
+      "workingDays": ["sun", "mon", "tue", "wed", "thu", "fri"],
+      "startTime": "14:00",
+      "endTime": "22:00",
+      "breakDurationMinutes": 45,
+      "description": "Evening shift for demonstration purposes.",
+      "status": "active"
+    },
+    {
+      "mockId": "demo-schedule-004",
+      "scheduleName": "Weekend Coverage",
+      "scheduleCode": "SCH-004",
+      "scheduleType": "shift_based",
+      "workingDays": ["fri", "sat"],
+      "startTime": "10:00",
+      "endTime": "18:00",
+      "breakDurationMinutes": 30,
+      "description": "Weekend coverage schedule.",
+      "status": "inactive"
+    }
+  ]
+}

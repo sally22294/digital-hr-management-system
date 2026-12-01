@@ -1,0 +1,58 @@
+{
+  "presentationOnly": true,
+  "currencyCode": "DCR",
+  "records": [
+    {
+      "mockId": "demo-payroll-001",
+      "employeeMockId": "demo-employee-001",
+      "period": "2026-10",
+      "basicSalary": 4200,
+      "allowances": 350,
+      "deductions": 125,
+      "grossSalary": 4550,
+      "netSalary": 4425,
+      "paymentStatus": "paid",
+      "paymentDate": "2026-10-28",
+      "notes": "Fictional demo values."
+    },
+    {
+      "mockId": "demo-payroll-002",
+      "employeeMockId": "demo-employee-002",
+      "period": "2026-10",
+      "basicSalary": 3900,
+      "allowances": 250,
+      "deductions": 100,
+      "grossSalary": 4150,
+      "netSalary": 4050,
+      "paymentStatus": "processing",
+      "paymentDate": "",
+      "notes": "Fictional demo values."
+    },
+    {
+      "mockId": "demo-payroll-003",
+      "employeeMockId": "demo-employee-003",
+      "period": "2026-10",
+      "basicSalary": 3600,
+      "allowances": 200,
+      "deductions": 75,
+      "grossSalary": 3800,
+      "netSalary": 3725,
+      "paymentStatus": "draft",
+      "paymentDate": "",
+      "notes": "Fictional demo values."
+    },
+    {
+      "mockId": "demo-payroll-004",
+      "employeeMockId": "demo-employee-001",
+      "period": "2026-11",
+      "basicSalary": 4200,
+      "allowances": 350,
+      "deductions": 125,
+      "grossSalary": 4550,
+      "netSalary": 4425,
+      "paymentStatus": "draft",
+      "paymentDate": "",
+      "notes": "Fictional demo values."
+    }
+  ]
+}

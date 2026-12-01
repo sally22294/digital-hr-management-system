@@ -1,0 +1,63 @@
+{
+  "presentationOnly": true,
+  "companies": [
+    {
+      "mockId": "demo-company-01",
+      "companyName": "Northstar Analytics",
+      "industryKey": "superAdminIndustryTechnology",
+      "registeredAt": "2026-11-27",
+      "status": "pending",
+      "contactPerson": "Maya Bennett",
+      "email": "maya@northstar-demo.example",
+      "website": "https://northstar-demo.example",
+      "descriptionKey": "superAdminCompanyDescriptionNorthstar"
+    },
+    {
+      "mockId": "demo-company-02",
+      "companyName": "Harbor & Pine Logistics",
+      "industryKey": "superAdminIndustryLogistics",
+      "registeredAt": "2026-11-25",
+      "status": "approved",
+      "contactPerson": "Omar Ellis",
+      "email": "omar@harborpine-demo.example",
+      "descriptionKey": "superAdminCompanyDescriptionHarbor"
+    },
+    {
+      "mockId": "demo-company-03",
+      "companyName": "Mosaic Health Network",
+      "industryKey": "superAdminIndustryHealthcare",
+      "registeredAt": "2026-11-22",
+      "status": "rejected",
+      "email": "hello@mosaichealth-demo.example",
+      "descriptionKey": "superAdminCompanyDescriptionMosaic"
+    },
+    {
+      "mockId": "demo-company-04",
+      "companyName": "Juniper Works Studio",
+      "industryKey": "superAdminIndustryServices",
+      "registeredAt": "2026-11-20",
+      "status": "pending"
+    },
+    {
+      "mockId": "demo-company-05",
+      "companyName": "Cedar Bay Learning",
+      "industryKey": "superAdminIndustryEducation",
+      "registeredAt": "2026-11-18",
+      "status": "approved",
+      "contactPerson": "Leila Morgan",
+      "email": "leila@cedarbay-demo.example",
+      "descriptionKey": "superAdminCompanyDescriptionCedar"
+    },
+    {
+      "mockId": "demo-company-06",
+      "companyName": "Meridian Finance Group",
+      "industryKey": "superAdminIndustryFinance",
+      "registeredAt": "2026-11-15",
+      "status": "approved",
+      "contactPerson": "Samir Reed",
+      "email": "samir@meridian-demo.example",
+      "website": "https://meridian-demo.example",
+      "descriptionKey": "superAdminCompanyDescriptionMeridian"
+    }
+  ]
+}

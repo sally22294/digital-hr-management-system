@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Digital HR — Public Website</title>
+</head>
+<body>
+<div class="public-site" data-public-site>
+  <header class="public-header">
+    <div class="public-container public-header__inner">
+      <a class="public-brand" href="./index.html" aria-label="Digital HR home" data-i18n-aria-label="publicBrandHomeLabel">
+        <span class="public-brand__mark" aria-hidden="true">DH</span>
+        <span class="public-brand__copy">
+          <strong data-i18n="appName">Digital HR</strong>
+          <small data-i18n="publicBrandTagline">People and work, in sync</small>
+        </span>
+      </a>
+
+      <button class="public-menu-toggle" type="button" aria-expanded="false" aria-controls="publicNav" aria-label="Open website menu" data-i18n-aria-label="publicMenuOpen">
+        <span aria-hidden="true"></span>
+        <span aria-hidden="true"></span>
+        <span aria-hidden="true"></span>
+      </button>
+
+      <nav class="public-nav" id="publicNav" aria-label="Public website navigation" data-i18n-aria-label="publicNavLabel">
+        <a href="./index.html" data-public-nav-link data-i18n="publicHome">Home</a>
+        <a href="./pages/public/about.html" data-public-nav-link data-i18n="publicAbout">About Us</a>
+        <a href="./pages/public/services.html" data-public-nav-link data-i18n="publicServices">Services</a>
+        <a href="./pages/public/culture.html" data-public-nav-link data-i18n="publicCulture">Company Culture</a>
+        <a href="./pages/public/careers.html" data-public-nav-link data-i18n="publicCareers">Careers</a>
+        <a href="./pages/public/jobs.html" data-public-nav-link data-i18n="publicJobs">Jobs</a>
+        <a href="./pages/public/contact.html" data-public-nav-link data-i18n="publicContact">Contact</a>
+      </nav>
+
+      <div class="public-header__actions">
+        <div class="language-switcher public-language" aria-label="Language" data-i18n-aria-label="languageLabel">
+          <button class="language-button" type="button" data-language="ar" aria-pressed="false">العربية</button>
+          <button class="language-button language-button--active" type="button" data-language="en" aria-pressed="true">English</button>
+        </div>
+        <a class="public-button public-button--small public-button--navy" href="./dashboard.html#employer" data-public-nav-link data-i18n="publicForEmployers">For employers</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="public-main">
+    <section class="public-hero" id="public-home" aria-labelledby="publicHeroTitle">
+      <div class="public-container public-hero__grid">
+        <div class="public-hero__copy reveal">
+          <span class="public-eyebrow">
+            <span class="public-eyebrow__dot" aria-hidden="true"></span>
+            <span data-i18n="publicHeroEyebrow">A more human way to work</span>
+          </span>
+          <h1 id="publicHeroTitle" data-i18n="publicHeroTitle">Good work starts with the right people.</h1>
+          <p class="public-hero__description" data-i18n="publicHeroText">Bring everyday HR and meaningful hiring into one calm, connected workspace — built for teams and the people ready to join them.</p>
+          <div class="public-hero__actions">
+            <a class="public-button public-button--gold" href="./pages/public/jobs.html">
+              <span data-i18n="publicExploreJobs">Explore jobs</span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+            <a class="public-button public-button--outline" href="./dashboard.html#employer" data-i18n="publicEmployerCta">For employers</a>
+          </div>
+          <div class="public-hero__trust-note">
+            <span class="public-hero__trust-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg>
+            </span>
+            <span data-i18n="publicHeroNote">One clear place for people, work and opportunity.</span>
+          </div>
+        </div>
+
+        <div class="public-hero__visual reveal" role="img" aria-label="Illustration of connected hiring steps" data-i18n-aria-label="publicHeroVisualLabel">
+          <div class="public-visual-orbit public-visual-orbit--one"></div>
+          <div class="public-visual-orbit public-visual-orbit--two"></div>
+          <div class="public-visual-spark public-visual-spark--one" aria-hidden="true">✦</div>
+          <div class="public-visual-spark public-visual-spark--two" aria-hidden="true">✧</div>
+          <div class="public-visual-card public-visual-card--main">
+            <div class="public-visual-card__header">
+              <span class="public-visual-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h10M7 13h6M7 17h3"/></svg>
+              </span>
+              <span>
+                <strong data-i18n="publicVisualTitle">A thoughtful hiring journey</strong>
+                <small data-i18n="publicVisualSubtitle">From first hello to a stronger team</small>
+              </span>
+              <span class="public-visual-menu" aria-hidden="true">•••</span>
+            </div>
+            <div class="public-visual-progress">
+              <span data-i18n="publicStageProfile">Profile</span>
+              <span data-i18n="publicStageConversation">Conversation</span>
+              <span data-i18n="publicStageOffer">Offer</span>
+            </div>
+            <div class="public-visual-person">
+              <span class="public-visual-avatar" aria-hidden="true">LM</span>
+              <span class="public-visual-person__copy">
+                <strong data-i18n="publicVisualCandidate">A promising new connection</strong>
+                <small data-i18n="publicVisualCandidateRole">People &amp; culture</small>
+              </span>
+              <span class="public-visual-check" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg>
+              </span>
+            </div>
+            <div class="public-visual-timeline">
+              <span class="public-visual-timeline__line"></span>
+              <span class="public-visual-timeline__point public-visual-timeline__point--done"></span>
+              <span class="public-visual-timeline__point public-visual-timeline__point--done"></span>
+              <span class="public-visual-timeline__point"></span>
+            </div>
+            <div class="public-visual-card__footer">
+              <span data-i18n="publicVisualTeamLabel">A team taking shape</span>
+              <span class="public-visual-tag" data-i18n="publicVisualActive">In progress</span>
+            </div>
+          </div>
+          <div class="public-visual-note public-visual-note--top">
+            <span class="public-visual-note__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM20 8v6M23 11h-6"/></svg>
+            </span>
+            <span>
+              <strong data-i18n="publicVisualPeople">People first</strong>
+              <small data-i18n="publicVisualPeopleNote">Every step, clearer</small>
+            </span>
+          </div>
+          <div class="public-visual-note public-visual-note--bottom">
+            <span class="public-visual-note__icon public-visual-note__icon--gold" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="8"/></svg>
+            </span>
+            <span>
+              <strong data-i18n="publicVisualOneSpace">One connected space</strong>
+              <small data-i18n="publicVisualOneSpaceNote">People, process, possibility</small>
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="public-stats public-section" aria-labelledby="publicStatsTitle">
+      <div class="public-container">
+        <div class="public-section-heading public-section-heading--center reveal">
+          <span class="public-eyebrow"><span class="public-eyebrow__dot" aria-hidden="true"></span><span data-i18n="publicStatsEyebrow">A clear foundation</span></span>
+          <h2 id="publicStatsTitle" data-i18n="publicStatsTitle">Designed around the way people work.</h2>
+          <p data-i18n="publicStatsText">A small snapshot of the system structure — shared here as illustrative demo figures.</p>
+        </div>
+        <div class="public-stats__grid">
+          <article class="public-metric reveal">
+            <span class="public-metric__value" data-counter="4">4</span>
+            <span class="public-metric__label" data-i18n="publicMetricPortals">Connected areas</span>
+          </article>
+          <article class="public-metric reveal">
+            <span class="public-metric__value" data-counter="2">2</span>
+            <span class="public-metric__label" data-i18n="publicMetricLanguages">Interface languages</span>
+          </article>
+          <article class="public-metric reveal">
+            <span class="public-metric__value" data-counter="39">39</span>
+            <span class="public-metric__label" data-i18n="publicMetricEntities">Documented data entities</span>
+          </article>
+          <article class="public-metric reveal">
+            <span class="public-metric__value" data-counter="1">1</span>
+            <span class="public-metric__label" data-i18n="publicMetricWorkspace">Connected HR workspace</span>
+          </article>
+        </div>
+        <p class="public-stats__note" data-i18n="publicDemoNote">Illustrative demo figures only — these are not live company or platform statistics.</p>
+      </div>
+    </section>
+
+    <section class="public-section public-features" id="public-features" aria-labelledby="publicFeaturesTitle">
+      <div class="public-container">
+        <div class="public-section-heading public-section-heading--split reveal">
+          <div>
+            <span class="public-eyebrow"><span class="public-eyebrow__dot" aria-hidden="true"></span><span data-i18n="publicFeaturesEyebrow">One connected platform</span></span>
+            <h2 id="publicFeaturesTitle" data-i18n="publicFeaturesTitle">The people work, all in one place.</h2>
+          </div>
+          <p data-i18n="publicFeaturesText">Bring the essential parts of human resources and hiring together in a workspace that feels clear, consistent and ready to grow.</p>
+        </div>
+        <div class="public-feature-grid">
+          <article class="public-feature-card reveal">
+            <span class="public-feature-card__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16M3 12h18"/></svg></span>
+            <h3 data-i18n="publicFeatureOrganizationTitle">People &amp; organization</h3>
+            <p data-i18n="publicFeatureOrganizationText">Keep departments, roles, employee details and contracts organized.</p>
+          </article>
+          <article class="public-feature-card reveal">
+            <span class="public-feature-card__icon public-feature-card__icon--gold" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h2M14 14h2M8 18h2"/></svg></span>
+            <h3 data-i18n="publicFeatureAttendanceTitle">Schedules &amp; attendance</h3>
+            <p data-i18n="publicFeatureAttendanceText">Connect work schedules, branch assignments and attendance records.</p>
+          </article>
+          <article class="public-feature-card reveal">
+            <span class="public-feature-card__icon public-feature-card__icon--blue" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg></span>
+            <h3 data-i18n="publicFeatureLeavePayrollTitle">Leave &amp; payroll</h3>
+            <p data-i18n="publicFeatureLeavePayrollText">Give teams a clear view of leave requests, balances and payroll periods.</p>
+          </article>
+          <article class="public-feature-card reveal">
+            <span class="public-feature-card__icon public-feature-card__icon--blue" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM20 8v6M23 11h-6"/></svg></span>
+            <h3 data-i18n="publicFeatureRecruitmentTitle">Recruitment pipeline</h3>
+            <p data-i18n="publicFeatureRecruitmentText">Follow vacancies, applications, interviews and offers through one process.</p>
+          </article>
+          <article class="public-feature-card reveal">
+            <span class="public-feature-card__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 7h20M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM8 12h8M8 16h5"/></svg></span>
+            <h3 data-i18n="publicFeatureGrowthTitle">Projects &amp; learning</h3>
+            <p data-i18n="publicFeatureGrowthText">Keep project participation and employee training connected to the team.</p>
+          </article>
+          <article class="public-feature-card reveal">
+            <span class="public-feature-card__icon public-feature-card__icon--gold" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+            <h3 data-i18n="publicFeatureAccessTitle">Access &amp; accountability</h3>
+            <p data-i18n="publicFeatureAccessText">Support role-based permissions, notifications and an audit history.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="public-section public-how" id="public-how" aria-labelledby="publicHowTitle">
+      <div class="public-container">
+        <div class="public-section-heading public-section-heading--center reveal">
+          <span class="public-eyebrow"><span class="public-eyebrow__dot" aria-hidden="true"></span><span data-i18n="publicHowEyebrow">A simpler journey</span></span>
+          <h2 id="publicHowTitle" data-i18n="publicHowTitle">A good next step for everyone.</h2>
+          <p data-i18n="publicHowText">A clear starting point for teams building their workplace and people looking for their next role.</p>
+        </div>
+        <div class="public-journey-grid">
+          <article class="public-journey-card public-journey-card--employer reveal">
+            <div class="public-journey-card__heading">
+              <span class="public-journey-card__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4M9 9v.01M9 12v.01M9 15v.01M9 18v.01M15 14v.01M15 17v.01M15 20v.01"/></svg></span>
+              <span>
+                <span class="public-journey-card__eyebrow" data-i18n="publicEmployerJourneyEyebrow">For employers</span>
+                <h3 data-i18n="publicEmployerJourneyTitle">Build a stronger team.</h3>
+              </span>
+            </div>
+            <p data-i18n="publicEmployerJourneyText">Bring your people processes and hiring journey into view.</p>
+            <ol class="public-step-list">
+              <li><span>01</span><span data-i18n="publicEmployerStepOne">Set up your organization and roles.</span></li>
+              <li><span>02</span><span data-i18n="publicEmployerStepTwo">Share an opening with the right candidates.</span></li>
+              <li><span>03</span><span data-i18n="publicEmployerStepThree">Review applications and move forward together.</span></li>
+            </ol>
+          </article>
+          <article class="public-journey-card public-journey-card--candidate reveal">
+            <div class="public-journey-card__heading">
+              <span class="public-journey-card__icon public-journey-card__icon--gold" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2M19 8h3M20.5 6.5v3"/></svg></span>
+              <span>
+                <span class="public-journey-card__eyebrow" data-i18n="publicCandidateJourneyEyebrow">For job seekers</span>
+                <h3 data-i18n="publicCandidateJourneyTitle">Find a place to grow.</h3>
+              </span>
+            </div>
+            <p data-i18n="publicCandidateJourneyText">Discover opportunities and follow your application journey.</p>
+            <ol class="public-step-list">
+              <li><span>01</span><span data-i18n="publicCandidateStepOne">Explore roles that fit your ambitions.</span></li>
+              <li><span>02</span><span data-i18n="publicCandidateStepTwo">Prepare your profile for an opportunity.</span></li>
+              <li><span>03</span><span data-i18n="publicCandidateStepThree">Keep track as conversations progress.</span></li>
+            </ol>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="public-section public-jobs" id="public-jobs" aria-labelledby="publicJobsTitle">
+      <div class="public-container">
+        <div class="public-section-heading public-section-heading--split reveal">
+          <div>
+            <span class="public-eyebrow"><span class="public-eyebrow__dot" aria-hidden="true"></span><span data-i18n="publicJobsEyebrow">A few ways to get started</span></span>
+            <h2 id="publicJobsTitle" data-i18n="publicJobsSectionTitle">Openings worth a closer look.</h2>
+          </div>
+          <p data-i18n="publicJobsText">A small set of illustrative sample vacancies from the frontend demo.</p>
+        </div>
+        <div class="public-job-grid" id="publicJobList" aria-live="polite">
+          <p class="public-jobs__loading" data-i18n="publicJobsLoading">Loading sample openings…</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="public-section public-why" id="public-why" aria-labelledby="publicWhyTitle">
+      <div class="public-container public-why__grid">
+        <div class="public-why__copy reveal">
+          <span class="public-eyebrow public-eyebrow--light"><span class="public-eyebrow__dot" aria-hidden="true"></span><span data-i18n="publicWhyEyebrow">Thoughtfully connected</span></span>
+          <h2 id="publicWhyTitle" data-i18n="publicWhyTitle">Less scattered work. More room for people.</h2>
+          <p data-i18n="publicWhyText">A shared view of everyday HR and recruitment can help teams spend less time switching between steps and more time making thoughtful decisions.</p>
+          <a class="public-text-link public-text-link--light" href="./pages/public/services.html">
+            <span data-i18n="publicWhyLink">Explore the platform</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+        </div>
+        <div class="public-why__points">
+          <article class="public-why-point reveal">
+            <span class="public-why-point__number">01</span>
+            <div><h3 data-i18n="publicWhyOneTitle">One view of the work</h3><p data-i18n="publicWhyOneText">Keep people, schedules and processes easier to follow.</p></div>
+          </article>
+          <article class="public-why-point reveal">
+            <span class="public-why-point__number">02</span>
+            <div><h3 data-i18n="publicWhyTwoTitle">Clearer shared steps</h3><p data-i18n="publicWhyTwoText">Give teams and candidates a more understandable journey.</p></div>
+          </article>
+          <article class="public-why-point reveal">
+            <span class="public-why-point__number">03</span>
+            <div><h3 data-i18n="publicWhyThreeTitle">Made for two languages</h3><p data-i18n="publicWhyThreeText">Move between Arabic and English with layouts made for each direction.</p></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="public-final-cta" id="public-cta" aria-labelledby="publicFinalTitle">
+      <div class="public-container">
+        <div class="public-final-cta__panel reveal">
+          <div>
+            <span class="public-eyebrow"><span class="public-eyebrow__dot" aria-hidden="true"></span><span data-i18n="publicFinalEyebrow">Make your next move</span></span>
+            <h2 id="publicFinalTitle" data-i18n="publicFinalTitle">Your next opportunity starts with a conversation.</h2>
+            <p data-i18n="publicFinalText">Explore sample openings or see how a more connected HR workspace can support your team.</p>
+          </div>
+          <div class="public-final-cta__actions">
+            <a class="public-button public-button--gold" href="./pages/public/jobs.html" data-i18n="publicExploreJobs">Explore jobs</a>
+            <a class="public-button public-button--outline" href="./dashboard.html#employer" data-i18n="publicForEmployers">For employers</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="public-footer" id="public-footer">
+    <div class="public-container">
+      <div class="public-footer__main">
+        <div class="public-footer__brand">
+          <a class="public-brand public-brand--footer" href="./index.html">
+            <span class="public-brand__mark" aria-hidden="true">DH</span>
+            <span class="public-brand__copy">
+              <strong data-i18n="appName">Digital HR</strong>
+              <small data-i18n="publicBrandTagline">People and work, in sync</small>
+            </span>
+          </a>
+          <p data-i18n="publicFooterIntro">A calmer workspace for the people behind every team.</p>
+        </div>
+        <nav class="public-footer__nav" aria-label="Footer navigation" data-i18n-aria-label="publicFooterNavLabel">
+          <div>
+            <strong data-i18n="publicFooterExplore">Explore</strong>
+            <a href="./pages/public/services.html" data-i18n="publicServices">Services</a>
+            <a href="./pages/public/careers.html" data-i18n="publicCareers">Careers</a>
+            <a href="./pages/public/jobs.html" data-i18n="publicJobs">Jobs</a>
+            <a href="./pages/public/culture.html" data-i18n="publicCulture">Company Culture</a>
+          </div>
+          <div>
+            <strong data-i18n="publicFooterCompany">Company</strong>
+            <a href="./pages/public/about.html" data-i18n="publicAbout">About Us</a>
+            <a href="./pages/public/contact.html" data-i18n="publicContact">Contact</a>
+            <a href="./pages/public/faq.html" data-i18n="publicFaq">FAQ</a>
+          </div>
+          <div>
+            <strong data-i18n="publicFooterLegal">Legal</strong>
+            <a href="./pages/public/privacy.html" data-i18n="publicPrivacy">Privacy Policy</a>
+            <a href="./pages/public/terms.html" data-i18n="publicTerms">Terms</a>
+          </div>
+        </nav>
+      </div>
+      <div class="public-footer__bottom">
+        <span>© <span data-current-year></span> <span data-i18n="appName">Digital HR</span>. <span data-i18n="publicRights">All rights reserved.</span></span>
+        <span data-i18n="publicFooterNote">Public website demo · Sample content</span>
+      </div>
+    </div>
+  </footer>
+</div>
+</body>
+</html>

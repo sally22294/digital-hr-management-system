@@ -1,0 +1,41 @@
+{
+  "presentationOnly": true,
+  "requests": [
+    {
+      "mockId": "demo-leave-001",
+      "employeeMockId": "demo-employee-001",
+      "leaveType": "annual",
+      "startDate": "2026-12-07",
+      "endDate": "2026-12-09",
+      "numberOfDays": 3,
+      "reason": "Personal time off.",
+      "requestDate": "2026-11-20",
+      "status": "pending",
+      "reviewerComments": ""
+    },
+    {
+      "mockId": "demo-leave-002",
+      "employeeMockId": "demo-employee-002",
+      "leaveType": "sick",
+      "startDate": "2026-11-10",
+      "endDate": "2026-11-11",
+      "numberOfDays": 2,
+      "reason": "Recovery time.",
+      "requestDate": "2026-11-09",
+      "status": "approved",
+      "reviewerComments": "Demo approval."
+    },
+    {
+      "mockId": "demo-leave-003",
+      "employeeMockId": "demo-employee-003",
+      "leaveType": "other",
+      "startDate": "2026-12-14",
+      "endDate": "2026-12-14",
+      "numberOfDays": 1,
+      "reason": "Personal appointment.",
+      "requestDate": "2026-11-25",
+      "status": "rejected",
+      "reviewerComments": "Please coordinate an alternate date."
+    }
+  ]
+}
