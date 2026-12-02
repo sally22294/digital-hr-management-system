@@ -244,7 +244,8 @@
         {"name": "PermissionCode", "type": "nvarchar"},
         {"name": "PermissionName", "type": "nvarchar"},
         {"name": "ModuleName", "type": "nvarchar"},
-        {"name": "Description", "type": "nvarchar"}
+        {"name": "Description", "type": "nvarchar"},
+        {"name": "CreatedAt", "type": "datetime2"}
       ],
       "references": {}
     },
@@ -276,14 +277,12 @@
         {"name": "CompanyID", "type": "int"},
         {"name": "RoleID", "type": "int"},
         {"name": "PermissionID", "type": "int"},
-        {"name": "AssignedByUserID", "type": "int"},
         {"name": "AssignedAt", "type": "datetime2"}
       ],
       "references": {
         "CompanyID": {"table": "Companies", "key": "CompanyID"},
         "RoleID": {"table": "Roles", "key": "RoleID", "sameCompany": true},
-        "PermissionID": {"table": "Permissions", "key": "PermissionID"},
-        "AssignedByUserID": {"table": "Users", "key": "UserID", "sameCompany": true}
+        "PermissionID": {"table": "Permissions", "key": "PermissionID"}
       }
     },
     "WorkSchedules": {
@@ -743,16 +742,15 @@
       "columns": [
         {"name": "ApplicationID", "type": "int", "primaryKey": true},
         {"name": "CompanyID", "type": "int"},
-        {"name": "JobVacancyID", "type": "int"},
         {"name": "CandidateID", "type": "int"},
+        {"name": "JobVacancyID", "type": "int"},
         {"name": "ApplicationStatus", "type": "nvarchar"},
         {"name": "ApplicationSource", "type": "nvarchar"},
-        {"name": "CVPath", "type": "nvarchar"},
+        {"name": "CVFilePath", "type": "nvarchar"},
         {"name": "CoverLetter", "type": "nvarchar"},
         {"name": "HiredEmployeeID", "type": "int"},
-        {"name": "AppliedAt", "type": "datetime2"},
         {"name": "Notes", "type": "nvarchar"},
-        {"name": "CreatedAt", "type": "datetime2"}
+        {"name": "AppliedAt", "type": "datetime2"}
       ],
       "references": {
         "CompanyID": {"table": "Companies", "key": "CompanyID"},
@@ -797,12 +795,13 @@
         {"name": "InterviewID", "type": "int", "primaryKey": true},
         {"name": "CompanyID", "type": "int"},
         {"name": "ApplicationID", "type": "int"},
-        {"name": "InterviewDate", "type": "datetime2"},
+        {"name": "InterviewDateTime", "type": "datetime2"},
         {"name": "InterviewType", "type": "nvarchar"},
         {"name": "LocationOrMeetingLink", "type": "nvarchar"},
         {"name": "InterviewerUserID", "type": "int"},
-        {"name": "InterviewResult", "type": "nvarchar"},
         {"name": "InterviewStatus", "type": "nvarchar"},
+        {"name": "Evaluation", "type": "nvarchar"},
+        {"name": "InterviewResult", "type": "nvarchar"},
         {"name": "CreatedAt", "type": "datetime2"}
       ],
       "references": {
@@ -821,7 +820,7 @@
         {"name": "ApplicationID", "type": "int"},
         {"name": "OfferDate", "type": "date"},
         {"name": "ExpiryDate", "type": "date"},
-        {"name": "ProposedBasicSalary", "type": "decimal"},
+        {"name": "ProposedSalary", "type": "decimal"},
         {"name": "SalaryCurrency", "type": "char"},
         {"name": "OfferStatus", "type": "nvarchar"},
         {"name": "ResponseDate", "type": "date"},
@@ -946,7 +945,7 @@
         {"name": "UserID", "type": "int"},
         {"name": "ActionType", "type": "nvarchar"},
         {"name": "TableName", "type": "nvarchar"},
-        {"name": "RecordID", "type": "int"},
+        {"name": "RecordID", "type": "nvarchar"},
         {"name": "OldValues", "type": "nvarchar"},
         {"name": "NewValues", "type": "nvarchar"},
         {"name": "IPAddress", "type": "nvarchar"},

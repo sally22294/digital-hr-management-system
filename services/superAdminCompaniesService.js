@@ -8,7 +8,20 @@ window.HRSuperAdminCompaniesService = (function () {
     return error;
   }
 
-  function toCompanyView(company) {
+  function toCompanyView(company, subscriptions, plans) {
+    const companySubscriptions = (subscriptions || [])
+      .filter((subscription) => subscription.CompanyID === company.CompanyID)
+      .map((subscription) => {
+        const plan = (plans || []).find((item) => item.PlanID === subscription.PlanID);
+        return {
+          subscriptionId: subscription.SubscriptionID,
+          planName: plan ? plan.PlanName : "",
+          status: subscription.SubscriptionStatus,
+          startDate: subscription.StartDate,
+          endDate: subscription.EndDate
+        };
+      });
+
     return {
       mockId: String(company.CompanyID),
       companyCode: company.CompanyCode,
@@ -19,13 +32,18 @@ window.HRSuperAdminCompaniesService = (function () {
       timeZoneName: company.TimeZoneName,
       defaultCurrency: company.DefaultCurrency,
       registeredAt: company.CreatedAt,
-      status: String(company.CompanyStatus || "").toLowerCase()
+      status: String(company.CompanyStatus || "").toLowerCase(),
+      subscriptions: companySubscriptions
     };
   }
 
   async function getCurrentCompanies() {
-    const companies = await window.HRDatabaseDemoService.getRows("Companies");
-    return companies.map(toCompanyView);
+    const [companies, subscriptions, plans] = await Promise.all([
+      window.HRDatabaseDemoService.getRows("Companies"),
+      window.HRDatabaseDemoService.getRows("CompanySubscriptions"),
+      window.HRDatabaseDemoService.getRows("SubscriptionPlans")
+    ]);
+    return companies.map((company) => toCompanyView(company, subscriptions, plans));
   }
 
   function createRequestSummary(companies) {
@@ -53,6 +71,27 @@ window.HRSuperAdminCompaniesService = (function () {
   return {
     async getAllCompanies() {
       return getCurrentCompanies();
+    },
+
+    async createCompany(values) {
+      const company = await window.HRDatabaseDemoService.createRecord("Companies", values || {});
+      return toCompanyView(company, [], []);
+    },
+
+    async updateCompany(companyId, values) {
+      const source = values || {};
+      if (Object.prototype.hasOwnProperty.call(source, "CompanyStatus")) {
+        throw createServiceError(
+          "Company status must be reviewed through Registration Requests.",
+          "status-managed-by-requests"
+        );
+      }
+      const company = await window.HRDatabaseDemoService.updateRecord(
+        "Companies",
+        Number(companyId),
+        source
+      );
+      return toCompanyView(company, [], []);
     },
 
     async getCompanyById(companyId) {

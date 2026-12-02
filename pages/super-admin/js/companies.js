@@ -5,9 +5,10 @@ window.HRSuperAdminCompanies = (function () {
     rejected: "superAdminStatusRejected"
   };
   let activeRoot = null;
-  let companies = [];
+  let companySchema = null;
   let filters = { search: "", status: "" };
   let selectedCompany = null;
+  let editorState = null;
   let requestVersion = 0;
   let viewState = "idle";
   let languageListenerBound = false;
@@ -89,6 +90,16 @@ window.HRSuperAdminCompanies = (function () {
     return email;
   }
 
+  function createSubscriptionCell(company) {
+    const subscriptions = company.subscriptions || [];
+    if (!subscriptions.length) return translate("superAdminCompaniesNoSubscriptions");
+    return subscriptions.map((subscription) => {
+      const plan = subscription.planName || translate("superAdminCompanyNotProvided");
+      const status = subscription.status || translate("superAdminCompanyNotProvided");
+      return plan + " (" + status + ")";
+    }).join(", ");
+  }
+
   function createTable(root, rows) {
     const table = window.HRDataTable.create({
       label: translate("superAdminCompaniesTableLabel"),
@@ -143,14 +154,26 @@ window.HRSuperAdminCompanies = (function () {
           sortable: true,
           sortValue: (company) => company.status,
           render: (company) => createStatusBadge(company.status)
+        },
+        {
+          key: "subscriptions",
+          label: translate("superAdminCompaniesColumnSubscriptions"),
+          render: (company) => createSubscriptionCell(company)
         }
       ],
       rows,
-      actions: (company) => [{
-        label: translate("superAdminCompaniesViewDetails"),
-        ariaLabel: translate("superAdminCompaniesViewDetails") + ": " + company.companyName,
-        onClick: () => openCompanyDetails(root, company)
-      }]
+      actions: (company) => [
+        {
+          label: translate("superAdminCompaniesViewDetails"),
+          ariaLabel: translate("superAdminCompaniesViewDetails") + ": " + company.companyName,
+          onClick: () => openCompanyDetails(root, company)
+        },
+        {
+          label: translate("superAdminCompaniesEdit"),
+          ariaLabel: translate("superAdminCompaniesEdit") + ": " + company.companyName,
+          onClick: () => openCompanyEditor(root, company)
+        }
+      ]
     });
     root.querySelector("[data-companies-table]").replaceChildren(table);
   }
@@ -208,8 +231,31 @@ window.HRSuperAdminCompanies = (function () {
     setDetailRow(details, "superAdminCompaniesFieldAddress", company.address || translate("superAdminCompanyNotProvided"));
     setDetailRow(details, "superAdminCompaniesFieldTimeZone", company.timeZoneName || translate("superAdminCompanyNotProvided"));
     setDetailRow(details, "superAdminCompaniesFieldCurrency", company.defaultCurrency || translate("superAdminCompanyNotProvided"));
+    setDetailRow(details, "superAdminCompaniesFieldSubscriptions", createSubscriptionDetails(company));
     actions.appendChild(close);
     dialog.replaceChildren(heading, details, actions);
+  }
+
+  function createSubscriptionDetails(company) {
+    const subscriptions = company.subscriptions || [];
+    if (!subscriptions.length) {
+      return document.createTextNode(translate("superAdminCompaniesNoSubscriptions"));
+    }
+
+    const list = document.createElement("ul");
+    list.className = "super-admin-company-dialog__subscriptions";
+    subscriptions.forEach((subscription) => {
+      const item = document.createElement("li");
+      const plan = subscription.planName || translate("superAdminCompanyNotProvided");
+      const status = subscription.status || translate("superAdminCompanyNotProvided");
+      const dates = [
+        subscription.startDate ? formatDate(subscription.startDate) : "",
+        subscription.endDate ? formatDate(subscription.endDate) : ""
+      ].filter(Boolean).join(" – ");
+      item.textContent = [plan, status, dates].filter(Boolean).join(" · ");
+      list.appendChild(item);
+    });
+    return list;
   }
 
   function openCompanyDetails(root, company) {
@@ -219,9 +265,166 @@ window.HRSuperAdminCompanies = (function () {
     dialog.showModal();
   }
 
+  function companyFieldLabel(fieldName) {
+    const labels = {
+      CompanyCode: "superAdminCompaniesFieldCode",
+      CompanyName: "superAdminCompaniesFieldName",
+      Email: "superAdminCompaniesFieldEmail",
+      Phone: "superAdminCompaniesFieldPhone",
+      Address: "superAdminCompaniesFieldAddress",
+      TimeZoneName: "superAdminCompaniesFieldTimeZone",
+      DefaultCurrency: "superAdminCompaniesFieldCurrency",
+      CompanyStatus: "superAdminCompaniesFieldStatus",
+      CreatedAt: "superAdminCompaniesFieldRegistrationDate"
+    };
+    return translate(labels[fieldName] || fieldName);
+  }
+
+  function companyFieldValue(company, fieldName) {
+    if (!company) return "";
+    const values = {
+      CompanyCode: company.companyCode,
+      CompanyName: company.companyName,
+      Email: company.email,
+      Phone: company.phone,
+      Address: company.address,
+      TimeZoneName: company.timeZoneName,
+      DefaultCurrency: company.defaultCurrency,
+      CompanyStatus: company.status,
+      CreatedAt: company.registeredAt
+    };
+    return values[fieldName] == null ? "" : values[fieldName];
+  }
+
+  function createCompanyControl(field, value) {
+    const typeMap = {
+      date: "date",
+      time: "time",
+      datetime2: "datetime-local"
+    };
+    let controlValue = value == null ? "" : value;
+    if (field.type === "datetime2" && typeof controlValue === "string" && controlValue.length > 16) {
+      controlValue = controlValue.slice(0, 16);
+    }
+    const common = {
+      id: "super-admin-company-" + field.name,
+      name: field.name,
+      label: companyFieldLabel(field.name),
+      value: controlValue
+    };
+
+    if (field.name === "CompanyStatus") {
+      return window.HRFormFields.create({
+        ...common,
+        type: "select",
+        placeholder: translate("superAdminCompaniesChooseStatus"),
+        options: Object.keys(statusKeys).map((status) => ({
+          value: status,
+          label: translate(statusKeys[status])
+        }))
+      });
+    }
+
+    const inputType = field.name === "Email"
+      ? "email"
+      : (typeMap[field.type] || "text");
+    return window.HRFormFields.create({ ...common, type: inputType });
+  }
+
+  function renderCompanyEditor(root, company, values) {
+    const dialog = root.querySelector("[data-company-editor]");
+    const form = document.createElement("form");
+    const heading = document.createElement("h2");
+    const fields = document.createElement("div");
+    const helper = document.createElement("p");
+    const error = document.createElement("p");
+    const actions = document.createElement("div");
+    const cancel = document.createElement("button");
+    const submit = document.createElement("button");
+    const editing = Boolean(company);
+
+    form.className = "database-module__form";
+    heading.id = "super-admin-company-editor-heading";
+    heading.textContent = translate(editing ? "superAdminCompaniesEditTitle" : "superAdminCompaniesAddTitle");
+    dialog.setAttribute("aria-labelledby", heading.id);
+    fields.className = "database-module__form-fields";
+    helper.className = "super-admin-company-editor__helper";
+    helper.textContent = editing ? translate("superAdminCompanyStatusManagedInRequests") : "";
+    error.className = "super-admin-company-editor__error";
+    error.setAttribute("role", "alert");
+    error.hidden = true;
+    actions.className = "ui-dialog__actions";
+    cancel.type = "button";
+    cancel.className = "ui-button ui-button--secondary";
+    cancel.textContent = translate("cancelLabel");
+    submit.type = "submit";
+    submit.className = "ui-button ui-button--primary";
+    submit.textContent = translate("superAdminCompaniesSave");
+
+    companySchema.columns
+      .filter((field) => !field.primaryKey && !(editing && field.name === "CompanyStatus"))
+      .forEach((field) => {
+        const value = values && Object.prototype.hasOwnProperty.call(values, field.name)
+          ? values[field.name]
+          : companyFieldValue(company, field.name);
+        fields.appendChild(createCompanyControl(field, value));
+      });
+
+    actions.append(cancel, submit);
+    form.append(heading, helper, error, fields, actions);
+    dialog.replaceChildren(form);
+
+    cancel.addEventListener("click", () => dialog.close());
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      error.hidden = true;
+      error.textContent = "";
+      submit.disabled = true;
+      const formValues = {};
+      new FormData(form).forEach((value, key) => {
+        formValues[key] = value;
+      });
+
+      try {
+        if (editing) {
+          await window.HRSuperAdminCompaniesService.updateCompany(company.mockId, formValues);
+        } else {
+          await window.HRSuperAdminCompaniesService.createCompany(formValues);
+        }
+        dialog.close();
+        editorState = null;
+        selectedCompany = null;
+        clearStatus(root);
+        await renderResults(root);
+        window.HRFeedback.showToast(
+          translate(editing ? "superAdminCompaniesUpdateSuccess" : "superAdminCompaniesCreateSuccess"),
+          { type: "success" }
+        );
+      } catch (saveError) {
+        console.error("Could not save Super Admin company data.", saveError);
+        error.textContent = saveError.code === "invalid-field-value"
+          ? translate("superAdminCompanyValidationError")
+          : translate("superAdminCompanySaveError");
+        error.hidden = false;
+        submit.disabled = false;
+      }
+    });
+  }
+
+  function openCompanyEditor(root, company) {
+    const dialog = root.querySelector("[data-company-editor]");
+    editorState = { company };
+    renderCompanyEditor(root, company, null);
+    if (!dialog.open && typeof dialog.showModal === "function") dialog.showModal();
+    else if (!dialog.open) dialog.setAttribute("open", "");
+    const firstControl = dialog.querySelector("input, select, textarea");
+    if (firstControl) firstControl.focus();
+  }
+
   function showLoading(root) {
     const status = root.querySelector("[data-companies-status]");
     status.replaceChildren(window.HRFeedback.createLoadingState(translate("superAdminCompaniesLoading")));
+    root.querySelector("[data-companies-add]").disabled = true;
     root.querySelector("[data-companies-count]").textContent = "";
     root.querySelector("[data-companies-table]").replaceChildren();
   }
@@ -233,6 +436,7 @@ window.HRSuperAdminCompanies = (function () {
       title: translate("superAdminCompaniesErrorTitle"),
       message: translate("superAdminCompaniesErrorText")
     }));
+    root.querySelector("[data-companies-add]").disabled = true;
     root.querySelector("[data-companies-count]").textContent = "";
     root.querySelector("[data-companies-table]").replaceChildren();
   }
@@ -258,6 +462,14 @@ window.HRSuperAdminCompanies = (function () {
       const dialog = activeRoot.querySelector("[data-company-details]");
       if (dialog.open) renderCompanyDetails(dialog, selectedCompany);
     }
+    const editorDialog = activeRoot.querySelector("[data-company-editor]");
+    if (editorState && editorDialog.open) {
+      const formValues = {};
+      new FormData(editorDialog.querySelector("form")).forEach((value, key) => {
+        formValues[key] = value;
+      });
+      renderCompanyEditor(activeRoot, editorState.company, formValues);
+    }
   }
 
   async function mount(root) {
@@ -265,6 +477,7 @@ window.HRSuperAdminCompanies = (function () {
     activeRoot = root;
     filters = { search: "", status: "" };
     selectedCompany = null;
+    editorState = null;
     viewState = "loading";
     showLoading(root);
 
@@ -274,12 +487,23 @@ window.HRSuperAdminCompanies = (function () {
     }
 
     try {
-      companies = await window.HRSuperAdminCompaniesService.getAllCompanies();
+      companySchema = (await window.HRDatabaseDemoService.getSchema()).tables.Companies;
+      await window.HRSuperAdminCompaniesService.getAllCompanies();
       if (root !== activeRoot) return;
       viewState = "ready";
+      root.querySelector("[data-companies-add]").disabled = false;
       clearStatus(root);
       createFilterControls(root);
       await renderResults(root);
+      root.querySelector("[data-company-details]").addEventListener("close", () => {
+        selectedCompany = null;
+      });
+      root.querySelector("[data-company-editor]").addEventListener("close", () => {
+        editorState = null;
+      });
+      root.querySelector("[data-companies-add]").addEventListener("click", () => {
+        openCompanyEditor(root, null);
+      });
     } catch (error) {
       console.error("Could not load Super Admin company presentation data.", error);
       if (root !== activeRoot) return;

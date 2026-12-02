@@ -5,7 +5,11 @@ window.HRSuperAdminDashboard = (function () {
     { key: "pendingCompanyRequests", labelKey: "superAdminStatPendingRequests", icon: "clock" },
     { key: "rejectedCompanies", labelKey: "superAdminStatRejectedCompanies", icon: "close" },
     { key: "publishedVacancies", labelKey: "superAdminStatPublishedVacancies", icon: "briefcase" },
-    { key: "jobSeekers", labelKey: "superAdminStatJobSeekers", icon: "people" }
+    { key: "jobSeekers", labelKey: "superAdminStatJobSeekers", icon: "people" },
+    { key: "subscriptionPlans", labelKey: "superAdminStatSubscriptionPlans", icon: "settings" },
+    { key: "companySubscriptions", labelKey: "superAdminStatCompanySubscriptions", icon: "briefcase" },
+    { key: "subscriptionInvoices", labelKey: "superAdminStatSubscriptionInvoices", icon: "briefcase" },
+    { key: "platformUsers", labelKey: "superAdminStatPlatformUsers", icon: "people" }
   ];
 
   const quickAccessDefinitions = [

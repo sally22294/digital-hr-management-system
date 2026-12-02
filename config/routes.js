@@ -1,5 +1,8 @@
 window.HRRouteConfig = Object.freeze({
   defaultPortal: "super-admin",
+  employerDataPolicy: {
+    deletableEntities: ["UserRoles", "RolePermissions"]
+  },
   publicWebsiteLink: {
     id: "public-website",
     href: "./index.html",
@@ -14,7 +17,7 @@ window.HRRouteConfig = Object.freeze({
     pageTitleKey: "superAdminRequestsPageTitle",
     descriptionKey: "superAdminRequestsPageDescription",
     marker: "•",
-    type: "database-module",
+    type: "requests",
     entities: ["Companies"],
     registrationRequests: true
   },
@@ -131,7 +134,8 @@ window.HRRouteConfig = Object.freeze({
       descriptionKey: "employerBranchesDescription",
       marker: "•",
       type: "database-module",
-      entities: ["Branches", "EmployeeBranchAssignments"]
+      entities: ["Branches", "EmployeeBranchAssignments"],
+      backendProcedureEntities: ["EmployeeBranchAssignments"]
     },
     {
       id: "employer-employees",
@@ -153,7 +157,9 @@ window.HRRouteConfig = Object.freeze({
       descriptionKey: "employerWorkSchedulesDescription",
       marker: "•",
       type: "database-module",
-      entities: ["WorkSchedules", "WorkScheduleDays", "WorkScheduleFlexRules", "WorkScheduleShifts", "EmployeeScheduleAssignments"]
+      entities: ["WorkSchedules", "WorkScheduleDays", "WorkScheduleFlexRules", "WorkScheduleShifts", "EmployeeScheduleAssignments"],
+      backendProcedureEntities: ["EmployeeScheduleAssignments"],
+      deferredEntities: ["WorkScheduleFlexRules", "WorkScheduleShifts"]
     },
     {
       id: "employer-attendance",
@@ -164,7 +170,8 @@ window.HRRouteConfig = Object.freeze({
       descriptionKey: "employerAttendanceDescription",
       marker: "•",
       type: "database-module",
-      entities: ["Attendance"]
+      entities: ["Attendance"],
+      backendProcedureEntities: ["Attendance"]
     },
     {
       id: "employer-evaluations",
@@ -175,7 +182,8 @@ window.HRRouteConfig = Object.freeze({
       descriptionKey: "employerEvaluationsDescription",
       marker: "•",
       type: "database-module",
-      entities: ["AttendanceEvaluations"]
+      entities: ["AttendanceEvaluations"],
+      backendProcedureEntities: ["AttendanceEvaluations"]
     },
     {
       id: "employer-shortfalls",
@@ -186,7 +194,8 @@ window.HRRouteConfig = Object.freeze({
       descriptionKey: "employerShortfallsDescription",
       marker: "•",
       type: "database-module",
-      entities: ["WorkTimeShortfalls", "WorkTimeShortfallDecisions"]
+      entities: ["WorkTimeShortfalls", "WorkTimeShortfallDecisions"],
+      backendProcedureEntities: ["WorkTimeShortfalls", "WorkTimeShortfallDecisions"]
     },
     {
       id: "employer-leave",
@@ -197,7 +206,8 @@ window.HRRouteConfig = Object.freeze({
       descriptionKey: "employerLeaveDescription",
       marker: "•",
       type: "database-module",
-      entities: ["LeaveTypes", "LeaveRequests", "LeaveBalances", "LeaveBalanceTransactions"]
+      entities: ["LeaveTypes", "LeaveRequests", "LeaveBalances", "LeaveBalanceTransactions"],
+      backendProcedureEntities: ["LeaveRequests", "LeaveBalances", "LeaveBalanceTransactions"]
     },
     {
       id: "employer-payroll",
@@ -208,7 +218,8 @@ window.HRRouteConfig = Object.freeze({
       descriptionKey: "employerPayrollDescription",
       marker: "•",
       type: "database-module",
-      entities: ["PayrollPeriods", "Payroll", "SalaryComponents", "PayrollDetails"]
+      entities: ["PayrollPeriods", "Payroll", "SalaryComponents", "PayrollDetails"],
+      backendProcedureEntities: ["Payroll", "PayrollDetails"]
     },
     {
       id: "employer-contracts",
@@ -230,7 +241,8 @@ window.HRRouteConfig = Object.freeze({
       descriptionKey: "employerAccessDescription",
       marker: "•",
       type: "database-module",
-      entities: ["Users", "Roles", "UserRoles", "RolePermissions", "Permissions"]
+      entities: ["Users", "Roles", "UserRoles", "RolePermissions", "Permissions"],
+      readOnlyEntities: ["Permissions"]
     },
     {
       id: "employer-recruitment",
@@ -241,7 +253,8 @@ window.HRRouteConfig = Object.freeze({
       descriptionKey: "employerRecruitmentPageDescription",
       marker: "•",
       type: "database-module",
-      entities: ["JobVacancies", "Candidates", "JobApplications", "JobInterviews", "JobOffers"]
+      entities: ["JobVacancies", "Candidates", "JobApplications", "JobInterviews", "JobOffers"],
+      backendProcedureEntities: ["JobVacancies", "Candidates", "JobApplications", "JobInterviews", "JobOffers"]
     },
     {
       id: "employer-projects",
@@ -358,7 +371,7 @@ window.HRRouteConfig = Object.freeze({
       pageTitleKey: "superAdminCompaniesTitle",
       descriptionKey: "superAdminCompaniesDescription",
       number: "02",
-      type: "database-module",
+      type: "companies",
       entities: ["Companies"]
     },
     {

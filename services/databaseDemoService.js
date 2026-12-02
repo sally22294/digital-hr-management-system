@@ -2,8 +2,13 @@ const databaseBaseUrl = new URL("../mock/database/", document.currentScript.src)
 
 window.HRDatabaseDemoService = (function () {
   const storageKey = "digitalHrDatabaseDemo.demo.v1";
+  const schemaVersion = 2;
   let definitionsPromise;
   const readOnlyTables = new Set(["PlatformAuditLogs", "AuditLogs"]);
+
+  function allowsSafePlatformUserFields(tableName) {
+    return tableName === "PlatformUsers";
+  }
 
   function createError(code, message, details) {
     const error = new Error(message);
@@ -129,13 +134,19 @@ window.HRDatabaseDemoService = (function () {
         if (!row || typeof row !== "object" || Array.isArray(row)) {
           throw createError("invalid-storage", tableName + " contains a malformed record.");
         }
-        if (table.sensitive) {
+        if (table.sensitive && !allowsSafePlatformUserFields(tableName)) {
           throw createError("sensitive-data-forbidden", tableName + " records are excluded from browser storage because they contain authentication fields.");
         }
         const allowed = new Set(table.columns.map((column) => column.name));
+        const sensitiveFields = new Set(
+          table.columns.filter((column) => column.sensitive).map((column) => column.name)
+        );
         Object.keys(row).forEach((fieldName) => {
           if (!allowed.has(fieldName)) {
             throw createError("unknown-field", tableName + "." + fieldName + " is not a documented field.");
+          }
+          if (sensitiveFields.has(fieldName)) {
+            throw createError("sensitive-data-forbidden", tableName + "." + fieldName + " is never stored in browser demo data.");
           }
         });
         table.columns.forEach((field) => {
@@ -183,6 +194,73 @@ window.HRDatabaseDemoService = (function () {
     });
   }
 
+  function migrateLegacyField(row, tableName, oldName, newName) {
+    if (!Object.prototype.hasOwnProperty.call(row, oldName)) return;
+    if (
+      Object.prototype.hasOwnProperty.call(row, newName)
+      && row[oldName] !== row[newName]
+    ) {
+      throw createError(
+        "invalid-storage-version",
+        tableName + " contains conflicting legacy and documented fields. Browser data was left unchanged."
+      );
+    }
+    if (!Object.prototype.hasOwnProperty.call(row, newName)) row[newName] = row[oldName];
+    delete row[oldName];
+  }
+
+  function removeEmptyLegacyField(row, tableName, fieldName) {
+    if (!Object.prototype.hasOwnProperty.call(row, fieldName)) return;
+    if (row[fieldName] != null) {
+      throw createError(
+        "invalid-storage-version",
+        tableName + "." + fieldName + " has data with no documented replacement. Browser data was left unchanged."
+      );
+    }
+    delete row[fieldName];
+  }
+
+  function migrateSchemaV1State(state) {
+    if (
+      !state
+      || state.presentationOnly !== true
+      || !state.tables
+      || typeof state.tables !== "object"
+      || Array.isArray(state.tables)
+    ) {
+      throw createError("invalid-storage", "Database demo storage has an invalid structure.");
+    }
+
+    const migrated = clone(state);
+    function updateRows(tableName, update) {
+      const rows = migrated.tables[tableName];
+      if (!Array.isArray(rows)) return;
+      rows.forEach((row) => {
+        if (row && typeof row === "object" && !Array.isArray(row)) update(row);
+      });
+    }
+
+    updateRows("RolePermissions", (row) => {
+      removeEmptyLegacyField(row, "RolePermissions", "AssignedByUserID");
+    });
+    updateRows("JobApplications", (row) => {
+      migrateLegacyField(row, "JobApplications", "CVPath", "CVFilePath");
+      removeEmptyLegacyField(row, "JobApplications", "CreatedAt");
+    });
+    updateRows("JobInterviews", (row) => {
+      migrateLegacyField(row, "JobInterviews", "InterviewDate", "InterviewDateTime");
+    });
+    updateRows("JobOffers", (row) => {
+      migrateLegacyField(row, "JobOffers", "ProposedBasicSalary", "ProposedSalary");
+    });
+    updateRows("AuditLogs", (row) => {
+      if (typeof row.RecordID === "number") row.RecordID = String(row.RecordID);
+    });
+
+    migrated.schemaVersion = schemaVersion;
+    return migrated;
+  }
+
   async function readState(definitions) {
     let raw;
     try {
@@ -193,7 +271,7 @@ window.HRDatabaseDemoService = (function () {
     if (raw === null) {
       return {
         presentationOnly: true,
-        schemaVersion: 1,
+        schemaVersion,
         tables: clone(definitions.seed.tables)
       };
     }
@@ -204,7 +282,20 @@ window.HRDatabaseDemoService = (function () {
     } catch (error) {
       throw createError("invalid-storage", "Database demo storage contains invalid JSON.");
     }
-    if (state.schemaVersion !== 1) {
+    if (!state || typeof state !== "object" || Array.isArray(state)) {
+      throw createError("invalid-storage", "Database demo storage has an invalid structure.");
+    }
+    if (state.schemaVersion === 1) {
+      state = migrateSchemaV1State(state);
+      validateState(state, definitions);
+      try {
+        window.localStorage.setItem(storageKey, JSON.stringify(state));
+      } catch (error) {
+        throw createError("storage-unavailable", "Migrated database demo data could not be saved in this browser.");
+      }
+      return state;
+    }
+    if (state.schemaVersion !== schemaVersion) {
       throw createError("invalid-storage-version", "Database demo storage uses an unsupported schema version.");
     }
     validateState(state, definitions);
@@ -218,7 +309,7 @@ window.HRDatabaseDemoService = (function () {
   }
 
   function ensureWritable(tableName, table) {
-    if (table.sensitive) {
+    if (table.sensitive && !allowsSafePlatformUserFields(tableName)) {
       throw createError("sensitive-data-forbidden", tableName + " is not available in browser-local demo storage.");
     }
     if (table.readOnly || readOnlyTables.has(tableName)) {
@@ -345,8 +436,16 @@ window.HRDatabaseDemoService = (function () {
           throw createError("company-access-denied", "Employers cannot create another company.");
         }
         const source = values || {};
-        const allowed = new Set(table.columns.map((column) => column.name));
+        const allowed = new Set(
+          table.columns.filter((field) => !field.sensitive).map((column) => column.name)
+        );
+        const sensitiveFields = new Set(
+          table.columns.filter((field) => field.sensitive).map((column) => column.name)
+        );
         Object.keys(source).forEach((fieldName) => {
+          if (sensitiveFields.has(fieldName)) {
+            throw createError("sensitive-data-forbidden", tableName + "." + fieldName + " is never stored in browser demo data.");
+          }
           if (!allowed.has(fieldName)) {
             throw createError("unknown-field", tableName + "." + fieldName + " is not a documented field.");
           }
@@ -356,7 +455,7 @@ window.HRDatabaseDemoService = (function () {
         });
         const row = {};
         table.columns.forEach((field) => {
-          if (field.primaryKey || field.computed) return;
+          if (field.primaryKey || field.computed || field.sensitive) return;
           if (fieldNameIsCompanyId(field.name, table)) {
             row[field.name] = Number(context && context.companyId);
             return;
@@ -385,8 +484,16 @@ window.HRDatabaseDemoService = (function () {
         ensureWritable(tableName, table);
         const row = findRow(tableName, keyValue, state, definitions, context);
         const source = values || {};
-        const allowed = new Set(table.columns.map((column) => column.name));
+        const allowed = new Set(
+          table.columns.filter((field) => !field.sensitive).map((column) => column.name)
+        );
+        const sensitiveFields = new Set(
+          table.columns.filter((field) => field.sensitive).map((column) => column.name)
+        );
         Object.keys(source).forEach((fieldName) => {
+          if (sensitiveFields.has(fieldName)) {
+            throw createError("sensitive-data-forbidden", tableName + "." + fieldName + " is never stored in browser demo data.");
+          }
           if (!allowed.has(fieldName)) {
             throw createError("unknown-field", tableName + "." + fieldName + " is not a documented field.");
           }
@@ -395,11 +502,24 @@ window.HRDatabaseDemoService = (function () {
           }
         });
         table.columns.forEach((field) => {
-          if (field.primaryKey || field.computed || field.name === "CompanyID") return;
+          if (field.primaryKey || field.computed || field.sensitive || field.name === "CompanyID") return;
           if (Object.prototype.hasOwnProperty.call(source, field.name)) {
             row[field.name] = normalizeValue(field, source[field.name], tableName);
           }
         });
+        validateForeignKeys(tableName, table, row, state, definitions);
+        return row;
+      });
+    },
+
+    async markNotificationRead(keyValue, context) {
+      return transact((state, definitions) => {
+        const tableName = "Notifications";
+        const table = getTable(tableName, definitions);
+        ensureWritable(tableName, table);
+        const row = findRow(tableName, keyValue, state, definitions, context);
+        row.IsRead = true;
+        row.ReadAt = new Date().toISOString();
         validateForeignKeys(tableName, table, row, state, definitions);
         return row;
       });

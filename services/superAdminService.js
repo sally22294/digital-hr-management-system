@@ -4,10 +4,22 @@ window.HRSuperAdminService = (function () {
   }
 
   async function getDashboardStatistics() {
-    const [companies, vacancies, jobSeekers] = await Promise.all([
+    const [
+      companies,
+      vacancies,
+      jobSeekers,
+      plans,
+      subscriptions,
+      invoices,
+      platformUsers
+    ] = await Promise.all([
       getCompanyRows(),
       window.HRDatabaseDemoService.getRows("JobVacancies"),
-      Promise.resolve(window.HRJobSeekerAuthService.getProfileCount())
+      Promise.resolve(window.HRJobSeekerAuthService.getProfileCount()),
+      window.HRDatabaseDemoService.getRows("SubscriptionPlans"),
+      window.HRDatabaseDemoService.getRows("CompanySubscriptions"),
+      window.HRDatabaseDemoService.getRows("SubscriptionInvoices"),
+      window.HRDatabaseDemoService.getRows("PlatformUsers")
     ]);
 
     return {
@@ -18,7 +30,11 @@ window.HRSuperAdminService = (function () {
       publishedVacancies: vacancies.filter((vacancy) => (
         String(vacancy.VacancyStatus || "").toLowerCase() === "published"
       )).length,
-      jobSeekers
+      jobSeekers,
+      subscriptionPlans: plans.length,
+      companySubscriptions: subscriptions.length,
+      subscriptionInvoices: invoices.length,
+      platformUsers: platformUsers.length
     };
   }
 
@@ -38,11 +54,8 @@ window.HRSuperAdminService = (function () {
   }
 
   async function getRecentActivities() {
-    const [platformLogs, companyLogs] = await Promise.all([
-      window.HRDatabaseDemoService.getRows("PlatformAuditLogs"),
-      window.HRDatabaseDemoService.getRows("AuditLogs")
-    ]);
-    return platformLogs.concat(companyLogs)
+    const platformLogs = await window.HRDatabaseDemoService.getRows("PlatformAuditLogs");
+    return platformLogs
       .filter((log) => typeof log.ActionDate === "string" && typeof log.ActionType === "string")
       .sort((left, right) => String(right.ActionDate || "").localeCompare(String(left.ActionDate || "")))
       .slice(0, 5)

@@ -22,6 +22,10 @@ window.HRDatabaseModule = {
     let companies = [];
     let searchQuery = "";
     let statusFilter = route.registrationRequests ? "pending" : "";
+    let notificationReadFilter = "";
+    let notificationTypeFilter = "";
+    let referenceFilters = {};
+    let dateFilter = { field: "", from: "", to: "" };
 
     function translate(key, fallback) {
       const value = window.HRLocalization.translate(key);
@@ -136,6 +140,94 @@ window.HRDatabaseModule = {
       };
     }
 
+    function safePlatformUserTable(tableName) {
+      return platformRoute && tableName === "PlatformUsers";
+    }
+
+    function isBlockedSensitiveTable(tableName, table) {
+      return Boolean(table.sensitive && !safePlatformUserTable(tableName));
+    }
+
+    function isBackendProcedureEntity(tableName) {
+      return isEmployer
+        && Array.isArray(route.backendProcedureEntities)
+        && route.backendProcedureEntities.includes(tableName);
+    }
+
+    function isDeferredEntity(tableName) {
+      return isEmployer
+        && Array.isArray(route.deferredEntities)
+        && route.deferredEntities.includes(tableName);
+    }
+
+    function isEntityReadOnly(tableName, table) {
+      return Boolean(
+        route.readOnly
+        || (isEmployer && route.id === "employer-notifications" && tableName === "Notifications")
+        || table.readOnly
+        || isBlockedSensitiveTable(tableName, table)
+        || isBackendProcedureEntity(tableName)
+        || isDeferredEntity(tableName)
+        || (Array.isArray(route.readOnlyEntities) && route.readOnlyEntities.includes(tableName))
+      );
+    }
+
+    function hasUnavailableSensitiveReference(tableName, table) {
+      return isEmployer
+        && route.id === "employer-access"
+        && tableName === "UserRoles"
+        && Object.values(table.references || {}).some((reference) => (
+          schema.tables[reference.table] && schema.tables[reference.table].sensitive
+        ));
+    }
+
+    function hasUnavailableAssignmentReferences(tableName, referenceData) {
+      return isEmployer
+        && tableName === "RolePermissions"
+        && (
+          !referenceData.options.RoleID
+          || !referenceData.options.RoleID.length
+          || !referenceData.options.PermissionID
+          || !referenceData.options.PermissionID.length
+        );
+    }
+
+    function canCreateOrEdit(tableName, table, referenceData) {
+      return !isEntityReadOnly(tableName, table)
+        && !hasUnavailableSensitiveReference(tableName, table)
+        && !hasUnavailableAssignmentReferences(tableName, referenceData);
+    }
+
+    function canDelete(tableName, table) {
+      if (isEntityReadOnly(tableName, table)) return false;
+      if (isEmployer) {
+        const policy = window.HRRouteConfig.employerDataPolicy;
+        return Boolean(
+          policy
+          && Array.isArray(policy.deletableEntities)
+          && policy.deletableEntities.includes(tableName)
+        );
+      }
+      return !hasUnavailableSensitiveReference(tableName, table);
+    }
+
+    function visibleColumns(tableName, table) {
+      const employerProtectedCandidateFields = new Set([
+        "NationalID",
+        "Email",
+        "Phone",
+        "Address"
+      ]);
+      return table.columns.filter((field) => (
+        !field.sensitive
+        && !(
+          isEmployer
+          && tableName === "Candidates"
+          && employerProtectedCandidateFields.has(field.name)
+        )
+      ));
+    }
+
     function currentTableName() {
       return entitySelect.value;
     }
@@ -154,10 +246,13 @@ window.HRDatabaseModule = {
         "invalid-storage-version": "databaseErrorInvalidStorageVersion",
         "sensitive-data-forbidden": "databaseErrorSensitiveDataForbidden",
         "invalid-foreign-key": "databaseErrorInvalidForeignKey",
+        "invalid-field-value": "databaseErrorInvalidFieldValue",
         "cross-company-reference": "databaseErrorCrossCompanyReference",
         "record-in-use": "databaseErrorRecordInUse",
+        "read-only-entity": "databaseErrorReadOnlyEntity",
         "company-access-denied": "databaseErrorCompanyAccessDenied",
-        "company-context-required": "databaseErrorCompanyContextRequired"
+        "company-context-required": "databaseErrorCompanyContextRequired",
+        "company-not-found": "databaseErrorCompanyNotFound"
       };
       const key = errorKeys[error.code];
       return key ? translate(key, error.message) : error.message;
@@ -174,15 +269,43 @@ window.HRDatabaseModule = {
       return String(value);
     }
 
-    function rowMatches(tableName, row, table) {
+    function rowMatches(tableName, row, table, referenceData) {
       const query = searchQuery.trim().toLocaleLowerCase();
-      const textMatches = !query || table.columns.some((field) => (
-        String(row[field.name] == null ? "" : row[field.name]).toLocaleLowerCase().includes(query)
-      ));
+      const textMatches = !query || visibleColumns(tableName, table).some((field) => {
+        const value = String(row[field.name] == null ? "" : row[field.name]).toLocaleLowerCase();
+        const relatedValue = String(formatFieldValue(row, field, referenceData)).toLocaleLowerCase();
+        return value.includes(query) || relatedValue.includes(query);
+      });
       if (!textMatches) return false;
+      if (isEmployer && tableName === "Notifications" && notificationReadFilter) {
+        const isRead = Boolean(row.IsRead);
+        if (notificationReadFilter === "read" && !isRead) return false;
+        if (notificationReadFilter === "unread" && isRead) return false;
+      }
+      if (
+        isEmployer
+        && tableName === "Notifications"
+        && notificationTypeFilter
+        && String(row.NotificationType || "") !== notificationTypeFilter
+      ) {
+        return false;
+      }
       const statusField = table.columns.find((field) => /Status$/.test(field.name));
-      return !statusFilter || !statusField
+      const statusMatches = !statusFilter || !statusField
         || String(row[statusField.name] || "").toLowerCase() === statusFilter.toLowerCase();
+      const referencesMatch = Object.entries(referenceFilters).every(([fieldName, value]) => (
+        !value || String(row[fieldName] == null ? "" : row[fieldName]) === value
+      ));
+      const dateMatches = !dateFilter.from && !dateFilter.to
+        ? true
+        : (() => {
+          const value = row[dateFilter.field];
+          if (value == null || value === "") return false;
+          const date = String(value).slice(0, 10);
+          return (!dateFilter.from || date >= dateFilter.from)
+            && (!dateFilter.to || date <= dateFilter.to);
+        })();
+      return statusMatches && referencesMatch && dateMatches;
     }
 
     function updateRegistrationStatus(row, nextStatus) {
@@ -244,6 +367,37 @@ window.HRDatabaseModule = {
       }));
     }
 
+    async function getReferenceData(tableName, table) {
+      const options = {};
+      const labels = {};
+      if (!isEmployer) return { options, labels };
+      const referenceFields = Object.entries(table.references || {})
+        .filter(([fieldName, reference]) => (
+          fieldName !== "CompanyID"
+          && schema.tables[reference.table]
+          && !schema.tables[reference.table].sensitive
+        ));
+
+      await Promise.all(referenceFields.map(async ([fieldName]) => {
+        options[fieldName] = await getReferenceOptions(tableName, fieldName);
+        labels[fieldName] = new Map(options[fieldName].map((option) => [
+          String(option.value),
+          option.label
+        ]));
+      }));
+
+      return { options, labels };
+    }
+
+    function formatFieldValue(row, field, referenceData) {
+      const referenceLabels = referenceData.labels[field.name];
+      const value = row[field.name];
+      if (referenceLabels && value != null && referenceLabels.has(String(value))) {
+        return referenceLabels.get(String(value));
+      }
+      return formatValue(value, field);
+    }
+
     async function createControl(tableName, field, value, disabled) {
       const id = "database-field-" + field.name;
       const common = {
@@ -254,7 +408,7 @@ window.HRDatabaseModule = {
         disabled
       };
 
-      if (field.type === "computed" || field.primaryKey || field.name === "CompanyID") return null;
+      if (field.sensitive || field.type === "computed" || field.primaryKey || field.name === "CompanyID") return null;
       if (field.type === "bit") {
         return window.HRFormFields.create({
           ...common,
@@ -320,7 +474,7 @@ window.HRDatabaseModule = {
       submit.className = "ui-button ui-button--primary";
       submit.textContent = translate("databaseSave", "Save");
 
-      for (const field of table.columns) {
+      for (const field of visibleColumns(tableName, table)) {
         const control = await createControl(tableName, field, row && row[field.name], false);
         if (control) fields.appendChild(control);
       }
@@ -362,7 +516,176 @@ window.HRDatabaseModule = {
       else dialog.setAttribute("open", "");
     }
 
-    async function renderFilters(tableName, rows, table) {
+    async function employeeRelatedDetails(employee) {
+      const employeeTable = schema.tables.Employees;
+      const details = [];
+      const positionReference = employeeTable.references.JobPositionID;
+      let position = null;
+
+      if (positionReference && employee.JobPositionID != null) {
+        const positions = await window.HRDatabaseDemoService.getRows(
+          positionReference.table,
+          contextFor(positionReference.table)
+        );
+        position = positions.find((item) => (
+          item[positionReference.key] === employee.JobPositionID
+        )) || null;
+        details.push({
+          label: translate("databaseRelatedPosition", "Related position"),
+          value: position
+            ? getRowLabel(positionReference.table, position)
+            : translate("databaseRelatedRecordUnavailable", "No linked record")
+        });
+      }
+
+      const positionTable = positionReference && schema.tables[positionReference.table];
+      const departmentReference = positionTable && positionTable.references.DepartmentID;
+      if (departmentReference && position && position.DepartmentID != null) {
+        const departments = await window.HRDatabaseDemoService.getRows(
+          departmentReference.table,
+          contextFor(departmentReference.table)
+        );
+        const department = departments.find((item) => (
+          item[departmentReference.key] === position.DepartmentID
+        ));
+        details.push({
+          label: translate("databaseRelatedDepartment", "Related department"),
+          value: department
+            ? getRowLabel(departmentReference.table, department)
+            : translate("databaseRelatedRecordUnavailable", "No linked record")
+        });
+      }
+
+      const assignmentsTable = schema.tables.EmployeeBranchAssignments;
+      const employeeAssignmentReference = assignmentsTable
+        && assignmentsTable.references.EmployeeID;
+      const branchReference = assignmentsTable && assignmentsTable.references.BranchID;
+      if (
+        employeeAssignmentReference
+        && employeeAssignmentReference.table === "Employees"
+        && branchReference
+      ) {
+        const [assignments, branches] = await Promise.all([
+          window.HRDatabaseDemoService.getRows(
+            "EmployeeBranchAssignments",
+            contextFor("EmployeeBranchAssignments")
+          ),
+          window.HRDatabaseDemoService.getRows(
+            branchReference.table,
+            contextFor(branchReference.table)
+          )
+        ]);
+        const employeeAssignments = assignments.filter((item) => (
+          item[employeeAssignmentReference.key] === employee[employeeTable.key]
+        ));
+        const branchValues = employeeAssignments.map((assignment) => {
+          const branch = branches.find((item) => (
+            item[branchReference.key] === assignment.BranchID
+          ));
+          const values = [];
+          ["AssignmentType", "AssignmentStatus", "EffectiveFrom", "EffectiveTo"]
+            .forEach((fieldName) => {
+              if (assignment[fieldName] != null && assignment[fieldName] !== "") {
+                values.push(labelFor(fieldName) + ": " + assignment[fieldName]);
+              }
+            });
+          const branchName = branch
+            ? getRowLabel(branchReference.table, branch)
+            : translate("databaseRelatedRecordUnavailable", "No linked record");
+          return values.length ? branchName + " (" + values.join(", ") + ")" : branchName;
+        });
+        details.push({
+          label: translate("databaseRelatedBranches", "Recorded branch assignments"),
+          value: branchValues.length
+            ? branchValues.join("; ")
+            : translate("databaseNoRelatedRecords", "No related records are available.")
+        });
+      }
+
+      return details;
+    }
+
+    async function openRecordDetails(tableName, row, referenceData) {
+      const table = schema.tables[tableName];
+      const heading = document.createElement("h2");
+      const details = document.createElement("dl");
+      const actions = document.createElement("div");
+      const close = document.createElement("button");
+      heading.id = "database-record-detail-heading";
+      heading.textContent = entityLabel(tableName) + " (#" + row[table.key] + ")";
+      dialog.setAttribute("aria-labelledby", heading.id);
+      details.className = "super-admin-company-dialog__details";
+      visibleColumns(tableName, table).forEach((field) => {
+        const term = document.createElement("dt");
+        const description = document.createElement("dd");
+        term.textContent = labelFor(field.name);
+        description.textContent = formatFieldValue(row, field, referenceData);
+        details.append(term, description);
+      });
+      if (isEmployer && tableName === "Employees") {
+        const relatedDetails = await employeeRelatedDetails(row);
+        relatedDetails.forEach((item) => {
+          const term = document.createElement("dt");
+          const description = document.createElement("dd");
+          term.textContent = item.label;
+          description.textContent = item.value;
+          details.append(term, description);
+        });
+      }
+      actions.className = "ui-dialog__actions";
+      close.type = "button";
+      close.className = "ui-button ui-button--secondary";
+      close.textContent = translate("databaseClose", "Close");
+      close.addEventListener("click", () => dialog.close());
+      actions.appendChild(close);
+      const content = [heading, details];
+      if (isEmployer && tableName === "Attendance") {
+        const note = document.createElement("p");
+        note.className = "database-module__note";
+        note.textContent = translate(
+          "databaseLocationNotVerified",
+          "Recorded coordinates are not GPS-verified by this demo."
+        );
+        content.push(note);
+      }
+      content.push(actions);
+      dialog.replaceChildren(...content);
+      if (typeof dialog.showModal === "function") dialog.showModal();
+      else dialog.setAttribute("open", "");
+    }
+
+    function createFilterField(label, control) {
+      const wrapper = document.createElement("label");
+      const caption = document.createElement("span");
+      wrapper.className = "database-module__filter-field";
+      caption.textContent = label;
+      wrapper.append(caption, control);
+      return wrapper;
+    }
+
+    function defaultDateField(dateFields) {
+      const preferredNames = [
+        "AttendanceDate",
+        "WorkDate",
+        "PeriodStartDate",
+        "StartDate",
+        "EffectiveFrom",
+        "RequestDate",
+        "HireDate",
+        "PaymentDate",
+        "AssignedAt",
+        "DecidedAt",
+        "CreatedAt"
+      ];
+      const preferred = preferredNames
+        .map((name) => dateFields.find((field) => field.name === name))
+        .find((field) => Boolean(field));
+      const fallback = dateFields.find((field) => field.name !== "DateOfBirth")
+        || dateFields[0];
+      return (preferred || fallback).name;
+    }
+
+    async function renderFilters(tableName, rows, table, referenceData) {
       filters.replaceChildren();
       const search = document.createElement("input");
       search.type = "search";
@@ -372,7 +695,7 @@ window.HRDatabaseModule = {
       search.value = searchQuery;
       search.addEventListener("input", () => {
         searchQuery = search.value;
-        renderTable(tableName, rows, table);
+        renderTable(tableName, rows, table, referenceData);
       });
       filters.appendChild(search);
 
@@ -398,90 +721,363 @@ window.HRDatabaseModule = {
         select.value = statusFilter;
         select.addEventListener("change", () => {
           statusFilter = select.value;
-          renderTable(tableName, rows, table);
+          renderTable(tableName, rows, table, referenceData);
         });
         filters.appendChild(select);
       }
+
+      if (isEmployer && tableName === "Notifications") {
+        const readSelect = document.createElement("select");
+        readSelect.className = "form-field__control";
+        readSelect.setAttribute("aria-label", translate("databaseReadState", "Read state"));
+        [
+          ["", translate("databaseAllReadStates", "All read states")],
+          ["unread", translate("databaseUnread", "Unread")],
+          ["read", translate("databaseRead", "Read")]
+        ].forEach(([value, label]) => {
+          const option = document.createElement("option");
+          option.value = value;
+          option.textContent = label;
+          readSelect.appendChild(option);
+        });
+        readSelect.value = notificationReadFilter;
+        readSelect.addEventListener("change", () => {
+          notificationReadFilter = readSelect.value;
+          renderTable(tableName, rows, table, referenceData);
+        });
+        filters.appendChild(createFilterField(
+          translate("databaseReadState", "Read state"),
+          readSelect
+        ));
+
+        const typeValues = Array.from(new Set(rows
+          .map((row) => row.NotificationType)
+          .filter((value) => value != null && value !== "")))
+          .sort((left, right) => String(left).localeCompare(String(right)));
+        if (typeValues.length) {
+          const typeSelect = document.createElement("select");
+          typeSelect.className = "form-field__control";
+          typeSelect.setAttribute("aria-label", translate("databaseNotificationType", "Notification type"));
+          const allOption = document.createElement("option");
+          allOption.value = "";
+          allOption.textContent = translate("databaseAllValues", "All values");
+          typeSelect.appendChild(allOption);
+          typeValues.forEach((value) => {
+            const option = document.createElement("option");
+            option.value = value;
+            option.textContent = value;
+            typeSelect.appendChild(option);
+          });
+          typeSelect.value = notificationTypeFilter;
+          typeSelect.addEventListener("change", () => {
+            notificationTypeFilter = typeSelect.value;
+            renderTable(tableName, rows, table, referenceData);
+          });
+          filters.appendChild(createFilterField(
+            translate("databaseNotificationType", "Notification type"),
+            typeSelect
+          ));
+        }
+      }
+
+      if (isEmployer) {
+        Object.entries(referenceData.options).forEach(([fieldName, options]) => {
+          if (!options.length) return;
+          const select = document.createElement("select");
+          select.className = "form-field__control";
+          select.setAttribute("aria-label", labelFor(fieldName));
+          const allOption = document.createElement("option");
+          allOption.value = "";
+          allOption.textContent = translate("databaseAllValues", "All values");
+          select.appendChild(allOption);
+          options.forEach((item) => {
+            const option = document.createElement("option");
+            option.value = String(item.value);
+            option.textContent = item.label;
+            select.appendChild(option);
+          });
+          select.value = referenceFilters[fieldName] || "";
+          select.addEventListener("change", () => {
+            referenceFilters[fieldName] = select.value;
+            renderTable(tableName, rows, table, referenceData);
+          });
+          filters.appendChild(createFilterField(labelFor(fieldName), select));
+        });
+      }
+
+      const dateFields = isEmployer ? table.columns.filter((field) => (
+        field.type === "date" || field.type === "datetime2"
+      )) : [];
+      if (dateFields.length) {
+        if (!dateFields.some((field) => field.name === dateFilter.field)) {
+          dateFilter.field = defaultDateField(dateFields);
+        }
+
+        const fieldSelect = document.createElement("select");
+        fieldSelect.className = "form-field__control";
+        fieldSelect.setAttribute("aria-label", translate("databaseDateField", "Date field"));
+        dateFields.forEach((field) => {
+          const option = document.createElement("option");
+          option.value = field.name;
+          option.textContent = labelFor(field.name);
+          fieldSelect.appendChild(option);
+        });
+        fieldSelect.value = dateFilter.field;
+        fieldSelect.addEventListener("change", () => {
+          dateFilter.field = fieldSelect.value;
+          renderTable(tableName, rows, table, referenceData);
+        });
+        filters.appendChild(createFilterField(
+          translate("databaseDateField", "Date field"),
+          fieldSelect
+        ));
+
+        const from = document.createElement("input");
+        from.type = "date";
+        from.className = "form-field__control";
+        from.value = dateFilter.from;
+        from.setAttribute("aria-label", translate("databaseFromDate", "From date"));
+        from.addEventListener("change", () => {
+          dateFilter.from = from.value;
+          renderTable(tableName, rows, table, referenceData);
+        });
+        filters.appendChild(createFilterField(
+          translate("databaseFromDate", "From date"),
+          from
+        ));
+
+        const to = document.createElement("input");
+        to.type = "date";
+        to.className = "form-field__control";
+        to.value = dateFilter.to;
+        to.setAttribute("aria-label", translate("databaseToDate", "To date"));
+        to.addEventListener("change", () => {
+          dateFilter.to = to.value;
+          renderTable(tableName, rows, table, referenceData);
+        });
+        filters.appendChild(createFilterField(
+          translate("databaseToDate", "To date"),
+          to
+        ));
+      }
+
+      if (isEmployer) {
+        const clear = document.createElement("button");
+        clear.type = "button";
+        clear.className = "ui-button ui-button--secondary";
+        clear.textContent = translate("databaseClearFilters", "Clear filters");
+        clear.addEventListener("click", () => {
+          searchQuery = "";
+          statusFilter = "";
+          notificationReadFilter = "";
+          notificationTypeFilter = "";
+          referenceFilters = {};
+          dateFilter = {
+            field: dateFields.length ? defaultDateField(dateFields) : "",
+            from: "",
+            to: ""
+          };
+          renderFilters(tableName, rows, table, referenceData)
+            .then(() => renderTable(tableName, rows, table, referenceData))
+            .catch((error) => setStatus(errorMessage(error), true));
+        });
+        filters.appendChild(clear);
+      }
     }
 
-    function renderTable(tableName, rows, table) {
-      const filtered = rows.filter((row) => rowMatches(tableName, row, table));
+    function renderTable(tableName, rows, table, referenceData) {
+      const filtered = rows.filter((row) => (
+        rowMatches(tableName, row, table, referenceData)
+      ));
       count.textContent = translate("databaseRecordCount", "Records:") + " " + filtered.length;
+      const viewAction = (row) => ({
+        label: translate("databaseViewRecord", "View"),
+        onClick: () => openRecordDetails(tableName, row, referenceData)
+          .catch((error) => setStatus(errorMessage(error), true))
+      });
+      const deleteAction = (row) => ({
+        label: translate("databaseDeleteRecord", "Delete"),
+        onClick: async () => {
+          if (!window.confirm(translate("databaseConfirmDelete", "Delete this demo record? Related records may prevent deletion."))) return;
+          try {
+            await window.HRDatabaseDemoService.deleteRecord(
+              tableName,
+              row[table.key],
+              contextFor(tableName)
+            );
+            setStatus(translate("databaseDeleted", "The demo record was deleted."), false);
+            await render();
+          } catch (error) {
+            setStatus(errorMessage(error), true);
+          }
+        }
+      });
+      const actions = route.registrationRequests
+        ? (row) => String(row.CompanyStatus || "").toLowerCase() === "pending"
+          ? [
+            {
+              label: translate("superAdminRequestApprove", "Approve"),
+              ariaLabel: translate("superAdminRequestApprove", "Approve") + ": " + row.CompanyName,
+              onClick: () => updateRegistrationStatus(row, "approved")
+            },
+            {
+              label: translate("superAdminRequestReject", "Reject"),
+              ariaLabel: translate("superAdminRequestReject", "Reject") + ": " + row.CompanyName,
+              onClick: () => updateRegistrationStatus(row, "rejected")
+            }
+          ]
+          : []
+        : isEmployer && route.id === "employer-notifications"
+          ? (row) => {
+            const rowActions = [viewAction(row)];
+            if (!row.IsRead) {
+              rowActions.push({
+                label: translate("databaseMarkNotificationRead", "Mark read"),
+                onClick: async () => {
+                  try {
+                    await window.HRDatabaseDemoService.markNotificationRead(
+                      row[table.key],
+                      contextFor(tableName)
+                    );
+                    setStatus(translate("databaseNotificationMarkedRead", "The mock notification was marked read."), false);
+                    await render();
+                  } catch (error) {
+                    setStatus(errorMessage(error), true);
+                  }
+                }
+              });
+            }
+            return rowActions;
+          }
+        : platformRoute
+          ? (row) => {
+            const rowActions = [viewAction(row)];
+            if (!route.readOnly && !table.readOnly && !route.companyUsage) {
+              rowActions.push({
+                label: translate("databaseEditRecord", "Edit"),
+                onClick: () => openEditor(tableName, row)
+              });
+            }
+            return rowActions;
+          }
+          : isEmployer
+            ? (row) => {
+              const rowActions = [viewAction(row)];
+              if (canCreateOrEdit(tableName, table, referenceData)) {
+                rowActions.push({
+                  label: translate("databaseEditRecord", "Edit"),
+                  onClick: () => openEditor(tableName, row)
+                });
+              }
+              if (canDelete(tableName, table)) rowActions.push(deleteAction(row));
+              return rowActions;
+            }
+            : route.readOnly || table.readOnly || isBlockedSensitiveTable(tableName, table)
+              ? null
+              : (row) => [
+                {
+                  label: translate("databaseEditRecord", "Edit"),
+                  onClick: () => openEditor(tableName, row)
+                },
+                deleteAction(row)
+              ];
       tableHost.replaceChildren(window.HRDataTable.create({
         label: entityLabel(tableName),
-        columns: table.columns.map((field) => ({
+        columns: visibleColumns(tableName, table).map((field) => ({
           key: field.name,
           label: labelFor(field.name),
           sortable: true,
-          render: (row) => formatValue(row[field.name], field)
+          render: (row) => formatFieldValue(row, field, referenceData)
         })),
         rows: filtered,
         pageSize: 8,
-        actions: route.readOnly || table.readOnly || table.sensitive
-          ? null
-          : route.registrationRequests
-            ? (row) => String(row.CompanyStatus || "").toLowerCase() === "pending"
-              ? [
-                {
-                  label: translate("superAdminRequestApprove", "Approve"),
-                  ariaLabel: translate("superAdminRequestApprove", "Approve") + ": " + row.CompanyName,
-                  onClick: () => updateRegistrationStatus(row, "approved")
-                },
-                {
-                  label: translate("superAdminRequestReject", "Reject"),
-                  ariaLabel: translate("superAdminRequestReject", "Reject") + ": " + row.CompanyName,
-                  onClick: () => updateRegistrationStatus(row, "rejected")
-                }
-              ]
-              : []
-            : (row) => [
-            {
-              label: translate("databaseEditRecord", "Edit"),
-              onClick: () => openEditor(tableName, row)
-            },
-            {
-              label: translate("databaseDeleteRecord", "Delete"),
-              onClick: async () => {
-                if (!window.confirm(translate("databaseConfirmDelete", "Delete this demo record? Related records may prevent deletion."))) return;
-                try {
-                  await window.HRDatabaseDemoService.deleteRecord(
-                    tableName,
-                    row[table.key],
-                    contextFor(tableName)
-                  );
-                  setStatus(translate("databaseDeleted", "The demo record was deleted."), false);
-                  await render();
-                } catch (error) {
-                  setStatus(errorMessage(error), true);
-                }
-              }
-            }
-          ],
+        actions,
         emptyTitle: translate("databaseNoRecords", "No records found"),
-        emptyMessage: translate("databaseNoRecordsDetail", "Add a demo record or change the search filters.")
+        emptyMessage: isEntityReadOnly(tableName, table)
+          || !canCreateOrEdit(tableName, table, referenceData)
+          ? translate("databaseReadOnlyNoRecordsDetail", "No records are available in this read-only view for the selected filters.")
+          : translate("databaseNoRecordsDetail", "Add a demo record or change the search filters.")
       }));
+    }
+
+    function renderCompanyUsageSummary(employees, branches) {
+      const container = root.querySelector("[data-company-usage-summary]");
+      const definitions = [
+        { label: "platformUsageEmployeeCount", value: employees },
+        { label: "platformUsageBranchCount", value: branches }
+      ];
+      const cards = definitions.map((definition) => {
+        const card = document.createElement("article");
+        const label = document.createElement("h2");
+        const value = document.createElement("p");
+        card.className = "company-usage-summary__card";
+        label.textContent = translate(definition.label, definition.label);
+        value.textContent = new Intl.NumberFormat(language).format(definition.value);
+        card.append(label, value);
+        return card;
+      });
+      container.replaceChildren(...cards);
+    }
+
+    async function updateCompanyUsageSummary() {
+      if (!route.companyUsage) return;
+      const context = { companyId: currentCompanyId() };
+      const [employees, branches] = await Promise.all([
+        window.HRDatabaseDemoService.getRows("Employees", context),
+        window.HRDatabaseDemoService.getRows("Branches", context)
+      ]);
+      renderCompanyUsageSummary(employees.length, branches.length);
     }
 
     async function render() {
       const tableName = currentTableName();
       const table = schema.tables[tableName];
       if (!table) throw new Error("The selected database entity is not configured.");
+      if (isEmployer) {
+        setStatus(translate("databaseLoading", "Loading demo records..."), false);
+      }
       const context = contextFor(tableName);
       const rows = await window.HRDatabaseDemoService.getRows(tableName, context);
+      const referenceData = await getReferenceData(tableName, table);
       addButton.hidden = Boolean(
-        route.readOnly
-        || table.readOnly
-        || table.sensitive
+        !canCreateOrEdit(tableName, table, referenceData)
         || route.registrationRequests
         || (isEmployer && tableName === "Companies")
       );
-      if (table.sensitive) {
+      if (isBlockedSensitiveTable(tableName, table)) {
         setStatus(translate("databaseSensitiveNotice", "Authentication records are not loaded or saved in browser storage."), false);
+      } else if (safePlatformUserTable(tableName)) {
+        setStatus(translate("platformUsersSafeFieldsNotice", "Password hashes and authentication secrets are excluded from this browser demo."), false);
+      } else if (hasUnavailableSensitiveReference(tableName, table)) {
+        setStatus(translate("databaseSensitiveReferenceNotice", "This table references protected user records and cannot be changed in the browser demo."), false);
+      } else if (isEmployer && route.id === "employer-notifications") {
+        setStatus(translate("databaseNotificationMockNotice", "Mock notifications only. Marking read updates browser-local demo data; no notification is sent."), false);
+      } else if (isEmployer && route.id === "employer-recruitment") {
+        setStatus(translate("databaseRecruitmentMockNotice", "Recruitment workflows are not implemented. These records are view-only mock demonstrations."), false);
+      } else if (isEmployer && route.id === "employer-audit") {
+        setStatus(translate("databaseAuditMockNotice", "Frontend audit view only. No browser action creates real or backend audit entries."), false);
+      } else if (isBackendProcedureEntity(tableName)) {
+        setStatus(translate("databaseBackendProcedureNotice", "Viewing only: writes require the documented backend procedure; this browser demo does not perform it."), false);
+      } else if (isDeferredEntity(tableName)) {
+        setStatus(translate("databaseDeferredFeatureNotice", "Viewing only: this feature is deferred; no flexible, multiple-shift, or overnight behavior is simulated."), false);
+      } else if (isEmployer && tableName === "Permissions") {
+        setStatus(translate("databaseGlobalPermissionsNotice", "The permission catalog is global and read-only for company users."), false);
+      } else if (hasUnavailableAssignmentReferences(tableName, referenceData)) {
+        setStatus(translate("databaseAssignmentReferenceNotice", "Role-permission assignments are unavailable until the documented roles and permissions exist in the demo data."), false);
+      } else if (isEmployer && tableName === "RolePermissions") {
+        setStatus(translate("databaseMockAuthorizationNotice", "Role assignments update browser demo data only; they do not enforce authorization."), false);
+      } else if (
+        isEmployer
+        && canCreateOrEdit(tableName, table, referenceData)
+        && !canDelete(tableName, table)
+      ) {
+        setStatus(translate("databaseDeleteRestrictionNotice", "Company demo records cannot be deleted here; only documented role-assignment records are deletable."), false);
       } else {
         setStatus("", false);
       }
-      await renderFilters(tableName, rows, table);
-      renderTable(tableName, rows, table);
+      await updateCompanyUsageSummary();
+      await renderFilters(tableName, rows, table, referenceData);
+      renderTable(tableName, rows, table, referenceData);
     }
 
     async function initialize() {
@@ -502,6 +1098,8 @@ window.HRDatabaseModule = {
       });
 
       const hasCompanyScopedEntity = entityNames.some((name) => schema.tables[name].tenantScoped);
+      const usageSummary = root.querySelector("[data-company-usage-summary]");
+      usageSummary.hidden = !route.companyUsage;
       if (platformRoute && hasCompanyScopedEntity) {
         companyField.hidden = false;
         companySelect.replaceChildren();
@@ -523,12 +1121,20 @@ window.HRDatabaseModule = {
       entitySelect.addEventListener("change", () => {
         searchQuery = "";
         statusFilter = route.registrationRequests ? "pending" : "";
+        notificationReadFilter = "";
+        notificationTypeFilter = "";
+        referenceFilters = {};
+        dateFilter = { field: "", from: "", to: "" };
         render().catch((error) => setStatus(errorMessage(error), true));
       });
       if (!companyField.hidden) {
         companySelect.addEventListener("change", () => {
           searchQuery = "";
           statusFilter = "";
+          notificationReadFilter = "";
+          notificationTypeFilter = "";
+          referenceFilters = {};
+          dateFilter = { field: "", from: "", to: "" };
           render().catch((error) => setStatus(errorMessage(error), true));
         });
       }

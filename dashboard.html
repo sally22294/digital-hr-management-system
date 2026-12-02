@@ -88,7 +88,7 @@
                   <p data-i18n="superAdminDemoDataNote">Company and vacancy totals use browser-local schema-shaped records and are not live database counts.</p>
                 </div>
               </div>
-              <div class="super-admin-stat-grid" data-super-admin-statistics aria-live="polite">
+              <div class="super-admin-stat-grid super-admin-dashboard-stat-grid" data-super-admin-statistics aria-live="polite">
                 <div class="super-admin-loading" data-super-admin-loading></div>
               </div>
             </section>
@@ -131,7 +131,10 @@
 
         <template id="companiesTemplate">
           <section class="super-admin-companies" data-super-admin-companies>
-            <p class="super-admin-companies__demo-note" data-i18n="superAdminCompaniesDemoNote"></p>
+            <div class="super-admin-companies__toolbar">
+              <p class="super-admin-companies__demo-note" data-i18n="superAdminCompaniesDemoNote"></p>
+              <button class="ui-button ui-button--primary" type="button" data-companies-add data-i18n="superAdminCompaniesAdd"></button>
+            </div>
             <div class="super-admin-companies__status" data-companies-status aria-live="polite"></div>
             <div class="super-admin-companies__filters" data-companies-filters></div>
             <div class="super-admin-companies__results">
@@ -139,6 +142,7 @@
               <div data-companies-table></div>
             </div>
             <dialog class="ui-dialog super-admin-company-dialog" data-company-details></dialog>
+            <dialog class="ui-dialog super-admin-company-dialog" data-company-editor></dialog>
           </section>
         </template>
 
@@ -673,6 +677,7 @@
               </label>
               <button class="ui-button ui-button--primary" type="button" data-database-add data-i18n="databaseAddRecord">Add record</button>
             </div>
+            <div class="company-usage-summary" data-company-usage-summary hidden></div>
             <div class="database-module__filters" data-database-filters></div>
             <p class="super-admin-companies__count" data-database-count aria-live="polite"></p>
             <div class="database-module__table" data-database-table></div>

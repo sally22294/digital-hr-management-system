@@ -11,9 +11,10 @@ A frontend-only graduation project for demonstrating public hiring pages and HR 
 
 ### Super Admin Portal
 
-- Dashboard and company directory driven by the browser-local database fixture.
-- Company registration review that updates the documented `CompanyStatus` field locally.
-- Generic modules for platform subscriptions, invoices, users, audit records, and company usage. Authentication records are excluded from browser storage.
+- Dashboard totals are derived from browser-local companies, vacancies, subscriptions, invoices, platform users, and audit records; Job Seeker totals come from the separate global demo account store.
+- Company directory supports schema-backed add/edit, search, status filtering, detail inspection, and subscription summaries. Registration review updates only the documented `CompanyStatus` field.
+- Platform plans, subscriptions, and invoices support local record management; platform audit is read-only, and company usage shows employee and branch counts by selected company.
+- Platform user records expose only documented non-secret fields. Password hashes and authentication secrets are never displayed or stored.
 
 ### Employer Portal
 
