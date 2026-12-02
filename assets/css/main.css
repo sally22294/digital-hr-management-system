@@ -125,7 +125,7 @@ body {
   min-height: 48px;
   padding: 8px 12px;
   border-radius: 10px;
-  color: rgba(255, 255, 255, 0.76);
+  color: rgba(255, 255, 255, 0.9);
   font-size: 14px;
   transition: background-color 160ms ease, color 160ms ease;
 }

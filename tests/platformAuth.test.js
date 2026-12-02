@@ -147,7 +147,7 @@ function getNavigationIds(config, accessControl) {
 test("demo Super Admin credentials create an authenticated Super Admin session", async () => {
   const storage = createStorage();
   const { service, authContext, events } = loadService(storage);
-  const result = await service.signIn("superadmin", "ChangeMe!2026");
+  const result = await service.signIn("superadmin", "V9!rQ2#kLm7@zP4$xN8");
 
   assert.equal(result.ok, true);
   assert.equal(result.user.Username, "superadmin");
@@ -160,7 +160,7 @@ test("demo Super Admin credentials create an authenticated Super Admin session",
   const stored = JSON.parse(storage.getItem(STORAGE_KEY));
   const payload = JSON.parse(stored.payload);
   assert.deepEqual(Object.keys(payload).sort(), ["expiresAt", "username", "version"]);
-  assert.equal(JSON.stringify(stored).includes("ChangeMe!2026"), false);
+  assert.equal(JSON.stringify(stored).includes("V9!rQ2#kLm7@zP4$xN8"), false);
   assert.equal(JSON.stringify(stored).includes("PlatformRole"), false);
 });
 
@@ -178,7 +178,7 @@ test("successful demo login reveals Super Admin navigation; Employer login hides
     !getNavigationIds(config, guard).includes(id)
   ));
 
-  await service.signIn("superadmin", "ChangeMe!2026");
+  await service.signIn("superadmin", "V9!rQ2#kLm7@zP4$xN8");
   const adminNavigationIds = getNavigationIds(config, guard);
   assert.ok(superAdminIds.every((id) => adminNavigationIds.includes(id)));
 
@@ -192,9 +192,12 @@ test("successful demo login reveals Super Admin navigation; Employer login hides
 test("incorrect password and unknown username are rejected", async () => {
   const { service } = loadService(createStorage());
   const incorrectPassword = await service.signIn("superadmin", "incorrect");
-  const unknownUser = await service.signIn("not-a-demo-user", "ChangeMe!2026");
+  const oldPassword = await service.signIn("superadmin", "ChangeMe!2026");
+  const unknownUser = await service.signIn("not-a-demo-user", "V9!rQ2#kLm7@zP4$xN8");
   assert.equal(incorrectPassword.ok, false);
   assert.equal(incorrectPassword.reason, "invalid-credentials");
+  assert.equal(oldPassword.ok, false);
+  assert.equal(oldPassword.reason, "invalid-credentials");
   assert.equal(unknownUser.ok, false);
   assert.equal(unknownUser.reason, "invalid-credentials");
   assert.equal(service.getCurrentUser(), null);
@@ -217,7 +220,7 @@ test("Employer demo account cannot access Super Admin routes", async () => {
 test("Super Admin session survives a new service instance after refresh", async () => {
   const storage = createStorage();
   const firstLoad = loadService(storage, 5000);
-  await firstLoad.service.signIn("superadmin", "ChangeMe!2026");
+  await firstLoad.service.signIn("superadmin", "V9!rQ2#kLm7@zP4$xN8");
 
   const refreshed = loadService(storage, 6000);
   assert.equal(refreshed.authContext.getCurrentUser(), null);
@@ -229,7 +232,7 @@ test("Super Admin session survives a new service instance after refresh", async 
 test("logout clears the stored session and immediately removes guarded access", async () => {
   const storage = createStorage();
   const { service, authContext, events } = loadService(storage);
-  await service.signIn("superadmin", "ChangeMe!2026");
+  await service.signIn("superadmin", "V9!rQ2#kLm7@zP4$xN8");
   const guard = loadAccessControl(authContext);
   assert.equal(guard.canAccessSuperAdmin(), true);
 
@@ -261,7 +264,7 @@ test("corrupt, edited, and expired sessions are denied", async () => {
 
   const expiredStorage = createStorage();
   const expiring = loadService(expiredStorage, 1000);
-  await expiring.service.signIn("superadmin", "ChangeMe!2026");
+  await expiring.service.signIn("superadmin", "V9!rQ2#kLm7@zP4$xN8");
   expiring.setTime(1000 + (8 * 60 * 60 * 1000));
   assert.equal(expiring.authContext.getCurrentUser(), null);
   assert.equal(expiredStorage.getItem(STORAGE_KEY), null);
@@ -296,4 +299,13 @@ test("login labels and errors are present in Arabic and English", () => {
       "authContinueAsGuest"
     ].forEach((key) => assert.ok(messages[key], `${language} is missing ${key}`));
   }
+});
+
+test("sidebar text is localized after rerender and has high-contrast interaction states", () => {
+  const router = read("assets/js/router.js");
+  const styles = read("assets/css/main.css");
+  assert.match(router, /HRLocalization\.apply\(window\.HRLocalization\.getLanguage\(\), false\)/);
+  assert.match(styles, /\.nav-item\s*\{[^}]*color:\s*rgba\(255,\s*255,\s*255,\s*0\.9\)/s);
+  assert.match(styles, /\.nav-item:hover,\s*\.nav-item:focus-visible\s*\{[^}]*color:\s*var\(--white\)/s);
+  assert.match(styles, /\.nav-item--active\s*\{[^}]*color:\s*var\(--white\)/s);
 });

@@ -63,6 +63,9 @@ window.HRRouter = (function () {
       config.jobSeekerRoutes,
       config.platformRoutes
     );
+    if (window.HRLocalization) {
+      window.HRLocalization.apply(window.HRLocalization.getLanguage(), false);
+    }
     window.HRAppShell.bindNavigation();
     if (currentRoute) {
       window.HRAppShell.setActivePortal(currentRoute.id, currentRoute.parentId);

@@ -6,7 +6,7 @@
   const demoAccounts = Object.freeze({
     superadmin: Object.freeze({
       username: "superadmin",
-      password: "ChangeMe!2026",
+      password: "V9!rQ2#kLm7@zP4$xN8",
       PlatformRole: "Super Admin",
       roleKey: "superAdmin",
       IsActive: true,
