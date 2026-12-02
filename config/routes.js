@@ -302,6 +302,78 @@ window.HRRouteConfig = Object.freeze({
       readOnly: true
     }
   ],
+  employeeRoutes: [
+    {
+      id: "employee-dashboard",
+      parentId: "employee",
+      hash: "#employee",
+      navigationKey: "employeeDashboardNav",
+      pageTitleKey: "employeeDashboardTitle",
+      descriptionKey: "employeeDashboardDescription",
+      marker: "•",
+      type: "employee-portal"
+    },
+    {
+      id: "employee-attendance",
+      parentId: "employee",
+      hash: "#employee-attendance",
+      navigationKey: "employeeAttendanceNav",
+      pageTitleKey: "employeeAttendanceTitle",
+      descriptionKey: "employeeAttendanceDescription",
+      marker: "•",
+      type: "employee-portal"
+    },
+    {
+      id: "employee-leave",
+      parentId: "employee",
+      hash: "#employee-leave",
+      navigationKey: "employeeLeaveNav",
+      pageTitleKey: "employeeLeaveTitle",
+      descriptionKey: "employeeLeaveDescription",
+      marker: "•",
+      type: "employee-portal"
+    },
+    {
+      id: "employee-payroll",
+      parentId: "employee",
+      hash: "#employee-payroll",
+      navigationKey: "employeePayrollNav",
+      pageTitleKey: "employeePayrollTitle",
+      descriptionKey: "employeePayrollDescription",
+      marker: "•",
+      type: "employee-portal"
+    },
+    {
+      id: "employee-profile",
+      parentId: "employee",
+      hash: "#employee-profile",
+      navigationKey: "employeeProfileNav",
+      pageTitleKey: "employeeProfileTitle",
+      descriptionKey: "employeeProfileDescription",
+      marker: "•",
+      type: "employee-portal"
+    },
+    {
+      id: "employee-projects-training",
+      parentId: "employee",
+      hash: "#employee-projects-training",
+      navigationKey: "employeeProjectsTrainingNav",
+      pageTitleKey: "employeeProjectsTrainingTitle",
+      descriptionKey: "employeeProjectsTrainingDescription",
+      marker: "•",
+      type: "employee-portal"
+    },
+    {
+      id: "employee-notifications",
+      parentId: "employee",
+      hash: "#employee-notifications",
+      navigationKey: "employeeNotificationsNav",
+      pageTitleKey: "employeeNotificationsTitle",
+      descriptionKey: "employeeNotificationsDescription",
+      marker: "•",
+      type: "employee-portal"
+    }
+  ],
   jobSeekerRoutes: [
     {
       id: "job-seeker-dashboard",
@@ -391,6 +463,15 @@ window.HRRouteConfig = Object.freeze({
       descriptionKey: "jobSeekerDashboardDescription",
       number: "04",
       type: "placeholder"
+    },
+    {
+      id: "employee",
+      hash: "#employee",
+      navigationKey: "employee",
+      pageTitleKey: "employeeDashboardTitle",
+      descriptionKey: "employeeDashboardDescription",
+      number: "06",
+      type: "employee-portal"
     }
   ]
 });

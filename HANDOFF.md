@@ -2,10 +2,13 @@
 
 ## Completed frontend scope
 
+- Portal numbering: 01 Super Admin, 02 Companies, 03 Employer, 04 Job Seeker, 05 Public Website, 06 Employee.
+
 - **Public Website:** bilingual informational pages, careers, vacancy search/details, and a client-side contact form.
 - **Super Admin Portal:** data-derived dashboard, company directory with add/edit/detail views and subscription summaries, company status review, schema-driven plans/subscriptions/invoices, non-secret platform user management, read-only platform audit, and company usage summaries.
 - **Employer Portal:** company-scoped dashboard and modules for company data, organization, workforce, schedules, attendance, leave, payroll, recruitment, contracts, projects, training, notifications, and audit.
 - **Job Seeker Portal:** one demo account can manage a profile and CV metadata, save vacancies, apply, and review applications across companies.
+- **Employee Portal:** separate mock self-service pages for employee dashboard, attendance, leave, payroll, profile/contract, projects/training, and notifications. The demo context is employee 1 in company 1 and is not linked to Job Seeker identity or real authorization.
 
 The database modules are generic schema-backed CRUD demonstrations, not full production workflows. Recruitment Administration, Projects, and Training still need workflow-level completion. Company Settings are browser-local frontend preferences, not documented database fields.
 

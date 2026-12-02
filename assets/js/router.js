@@ -7,6 +7,7 @@ window.HRRouter = (function () {
     return (config.superAdminRequestsRoute.hash === hash && config.superAdminRequestsRoute)
       || config.platformRoutes.find((route) => route.hash === hash)
       || config.employerRoutes.find((route) => route.hash === hash)
+      || config.employeeRoutes.find((route) => route.hash === hash)
       || config.jobSeekerRoutes.find((route) => route.hash === hash)
       || config.portals.find((portal) => portal.hash === hash)
       || config.portals.find((portal) => portal.id === config.defaultPortal);
@@ -35,6 +36,7 @@ window.HRRouter = (function () {
       && config.superAdminRequestsRoute.hash !== window.location.hash
       && !config.platformRoutes.some((route) => route.hash === window.location.hash)
       && !config.employerRoutes.some((route) => route.hash === window.location.hash)
+      && !config.employeeRoutes.some((route) => route.hash === window.location.hash)
       && !config.jobSeekerRoutes.some((route) => route.hash === window.location.hash)
     ) {
       window.history.replaceState(null, "", window.location.pathname + window.location.search + route.hash);
@@ -92,6 +94,19 @@ window.HRRouter = (function () {
     } else if (currentRoute.type === "employer-dashboard") {
       const employerTemplate = document.getElementById("employerDashboardTemplate");
       if (employerTemplate) main.appendChild(employerTemplate.content.cloneNode(true));
+    } else if (currentRoute.type === "employee-portal") {
+      main.append(
+        window.HRPageHeader.create({
+          eyebrowKey: "employeePortalEyebrow",
+          eyebrow: translate("employeePortalEyebrow"),
+          titleKey: currentRoute.pageTitleKey,
+          title: translate(currentRoute.pageTitleKey),
+          descriptionKey: currentRoute.descriptionKey,
+          description: translate(currentRoute.descriptionKey)
+        })
+      );
+      const employeeTemplate = document.getElementById("employeePortalTemplate");
+      if (employeeTemplate) main.appendChild(employeeTemplate.content.cloneNode(true));
     } else if (
       currentRoute.type === "job-seeker-dashboard"
       || currentRoute.type === "job-seeker-profile"
@@ -243,6 +258,11 @@ window.HRRouter = (function () {
       window.HRJobSeekerCv.mount(main.querySelector("[data-job-seeker-cv]"));
     } else if (currentRoute.type === "job-seeker-saved-jobs" && window.HRJobSeekerSavedJobs) {
       window.HRJobSeekerSavedJobs.mount(main.querySelector("[data-job-seeker-saved-jobs]"));
+    } else if (currentRoute.type === "employee-portal" && window.HREmployeePortal) {
+      window.HREmployeePortal.mount(
+        main.querySelector("[data-employee-portal]"),
+        currentRoute
+      );
     } else if (currentRoute.type === "database-module" && window.HRDatabaseModule) {
       window.HRDatabaseModule.mount(main.querySelector("[data-database-module]"), currentRoute);
     }
@@ -257,6 +277,7 @@ window.HRRouter = (function () {
       config.publicWebsiteLink,
       config.superAdminRequestsRoute,
       config.employerRoutes,
+      config.employeeRoutes,
       config.jobSeekerRoutes,
       config.platformRoutes
     );

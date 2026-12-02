@@ -4,6 +4,15 @@ A frontend-only graduation project for demonstrating public hiring pages and HR 
 
 ## Application areas
 
+Portal numbering:
+
+- 01 — Super Admin
+- 02 — Companies
+- 03 — Employer
+- 04 — Job Seeker
+- 05 — Public Website
+- 06 — Employee
+
 ### Public Website
 
 - Bilingual informational pages, careers, vacancy search/details, FAQ, and legal pages.
@@ -21,6 +30,13 @@ A frontend-only graduation project for demonstrating public hiring pages and HR 
 - Company-scoped dashboard, profile, departments, positions, branches, employees, schedules, attendance, leave, payroll, contracts, recruitment, projects, training, notifications, and audit modules.
 - Database modules render schema-defined fields and validate tenant-scoped records and documented foreign-key references.
 - The Company Settings page contains frontend-only preferences; it does not represent documented database fields.
+
+### Employee Portal
+
+- Separate employee self-service navigation for dashboard, attendance, leave, payroll, profile and contract, projects and training, and notifications.
+- Uses an isolated mock context for company 1 and employee 1; it does not reuse Job Seeker identity.
+- Company and employee scoping are demonstrations only and do not provide real backend authorization.
+- Leave submission, payroll, attendance, GPS, projects, training, and notifications retain the documented frontend limitations.
 
 ### Job Seeker Portal
 

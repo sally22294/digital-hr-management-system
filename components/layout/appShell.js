@@ -1,5 +1,5 @@
 window.HRAppShell = {
-  renderNavigation(primaryPortals, publicWebsiteLink, superAdminRequestsRoute, employerRoutes, jobSeekerRoutes, platformRoutes) {
+  renderNavigation(primaryPortals, publicWebsiteLink, superAdminRequestsRoute, employerRoutes, employeeRoutes, jobSeekerRoutes, platformRoutes) {
     const navigation = document.getElementById("portalNavigation");
     const label = navigation && navigation.querySelector(".sidebar__label");
 
@@ -8,7 +8,7 @@ window.HRAppShell = {
     const childRoutesByParent = new Map();
     [superAdminRequestsRoute]
       .concat(platformRoutes || [])
-      .concat(employerRoutes || [], jobSeekerRoutes || [])
+      .concat(employerRoutes || [], employeeRoutes || [], jobSeekerRoutes || [])
       .filter((route) => route && route.parentId)
       .forEach((route) => {
         const routes = childRoutesByParent.get(route.parentId) || [];
