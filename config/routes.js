@@ -12,6 +12,7 @@ window.HRRouteConfig = Object.freeze({
   superAdminRequestsRoute: {
     id: "super-admin-requests",
     parentId: "super-admin",
+    access: "super-admin",
     hash: "#registration-requests",
     navigationKey: "superAdminRequestsNav",
     pageTitleKey: "superAdminRequestsPageTitle",
@@ -25,6 +26,7 @@ window.HRRouteConfig = Object.freeze({
     {
       id: "super-admin-subscriptions",
       parentId: "super-admin",
+      access: "super-admin",
       hash: "#subscriptions",
       navigationKey: "platformSubscriptionsNav",
       pageTitleKey: "platformSubscriptionsTitle",
@@ -36,6 +38,7 @@ window.HRRouteConfig = Object.freeze({
     {
       id: "super-admin-invoices",
       parentId: "super-admin",
+      access: "super-admin",
       hash: "#subscription-invoices",
       navigationKey: "platformInvoicesNav",
       pageTitleKey: "platformInvoicesTitle",
@@ -47,6 +50,7 @@ window.HRRouteConfig = Object.freeze({
     {
       id: "super-admin-platform-users",
       parentId: "super-admin",
+      access: "super-admin",
       hash: "#platform-users",
       navigationKey: "platformUsersNav",
       pageTitleKey: "platformUsersTitle",
@@ -58,6 +62,7 @@ window.HRRouteConfig = Object.freeze({
     {
       id: "super-admin-platform-audit",
       parentId: "super-admin",
+      access: "super-admin",
       hash: "#platform-audit",
       navigationKey: "platformAuditNav",
       pageTitleKey: "platformAuditTitle",
@@ -70,6 +75,7 @@ window.HRRouteConfig = Object.freeze({
     {
       id: "super-admin-company-usage",
       parentId: "super-admin",
+      access: "super-admin",
       hash: "#company-usage",
       navigationKey: "platformUsageNav",
       pageTitleKey: "platformUsageTitle",
@@ -430,6 +436,7 @@ window.HRRouteConfig = Object.freeze({
     {
       id: "super-admin",
       hash: "#dashboard",
+      access: "super-admin",
       navigationKey: "superAdmin",
       pageTitleKey: "superAdminDashboardTitle",
       descriptionKey: "superAdminDashboardText",
@@ -439,6 +446,7 @@ window.HRRouteConfig = Object.freeze({
     {
       id: "super-admin-companies",
       hash: "#companies",
+      access: "super-admin",
       navigationKey: "superAdminCompaniesNav",
       pageTitleKey: "superAdminCompaniesTitle",
       descriptionKey: "superAdminCompaniesDescription",

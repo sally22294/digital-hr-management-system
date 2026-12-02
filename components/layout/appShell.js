@@ -5,11 +5,19 @@ window.HRAppShell = {
 
     if (!navigation) return;
 
+    function canShowRoute(route) {
+      if (!route || route.access !== "super-admin") return true;
+      return Boolean(
+        window.HRAccessControl
+        && window.HRAccessControl.canAccessRoute(route)
+      );
+    }
+
     const childRoutesByParent = new Map();
     [superAdminRequestsRoute]
       .concat(platformRoutes || [])
       .concat(employerRoutes || [], employeeRoutes || [], jobSeekerRoutes || [])
-      .filter((route) => route && route.parentId)
+      .filter((route) => route && route.parentId && canShowRoute(route))
       .forEach((route) => {
         const routes = childRoutesByParent.get(route.parentId) || [];
         routes.push(route);
@@ -39,7 +47,7 @@ window.HRAppShell = {
     navigation.replaceChildren();
     if (label) navigation.appendChild(label);
 
-    primaryPortals.forEach((portal) => {
+    (primaryPortals || []).filter(canShowRoute).forEach((portal) => {
       const link = document.createElement("a");
       const number = document.createElement("span");
       const text = document.createElement("span");

@@ -25,10 +25,41 @@ window.HRRouter = (function () {
     document.title = translate(titleKey) + " | " + translate("appName");
   }
 
+  function renderAccessDenied() {
+    const main = document.getElementById("mainContent");
+    if (!main) return;
+
+    currentRoute = null;
+    window.HRAppShell.setActivePortal("");
+    window.HRAppShell.setPageTitle("superAdminAccessDeniedTitle");
+    document.title = translate("superAdminAccessDeniedTitle") + " | " + translate("appName");
+
+    const state = document.createElement("section");
+    const title = document.createElement("h1");
+    const message = document.createElement("p");
+    state.className = "ui-empty-state";
+    state.setAttribute("role", "alert");
+    state.dataset.accessDenied = "";
+    title.dataset.i18n = "superAdminAccessDeniedTitle";
+    title.textContent = translate("superAdminAccessDeniedTitle");
+    message.dataset.i18n = "superAdminAccessDeniedMessage";
+    message.textContent = translate("superAdminAccessDeniedMessage");
+    state.append(title, message);
+    main.replaceChildren(state);
+  }
+
   function render() {
     const main = document.getElementById("mainContent");
     const template = document.getElementById("dashboardTemplate");
     const route = getRoute();
+
+    if (
+      route.access === "super-admin"
+      && (!window.HRAccessControl || !window.HRAccessControl.canAccessRoute(route))
+    ) {
+      renderAccessDenied();
+      return;
+    }
 
     if (
       window.location.hash

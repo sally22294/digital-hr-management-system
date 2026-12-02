@@ -80,6 +80,7 @@ English and Arabic are supported. Language switching updates page direction for 
 
 - There is no backend, SQL Server connection, API integration, or shared persistence.
 - Authentication is demo-only; passwords are not stored or verified.
+- Super Admin routes are hidden and guarded unless `window.HRAuthContext.getCurrentUser()` returns an authenticated user with a positive `PlatformUserID`, `IsActive: true`, and `PlatformRole: "Super Admin"`. No such provider is included in this demo, so Super Admin pages default to denied. This frontend-only check is not production security; the Backend must independently enforce authorization on every Super Admin API endpoint.
 - CV binaries are not uploaded or persisted; only file metadata is kept.
 - Applications, company decisions, and HR operations use browser-local demo data and are not delivered to employers or persisted centrally.
 - The global Job Seeker account and company-scoped `Candidates` entity have no confirmed documented mapping.

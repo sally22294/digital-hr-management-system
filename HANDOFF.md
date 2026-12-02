@@ -35,6 +35,7 @@ The database modules are generic schema-backed CRUD demonstrations, not full pro
 - Schema-shaped entity rows, company status decisions, candidate profiles, saved vacancies, applications, and feature preferences are stored locally in the current browser profile. Clearing site data removes them.
 - Super Admin company/vacancy statistics use the local database fixture. The Job Seeker count is read separately from the global demo-account store; it is not a count from a documented database entity.
 - Authentication is demonstration-only. Passwords are neither verified nor stored.
+- Super Admin routes and navigation require `window.HRAuthContext.getCurrentUser()` to return `isAuthenticated: true`, a positive `PlatformUserID`, `IsActive: true`, and `PlatformRole: "Super Admin"`. The demo does not provide this context, so Super Admin pages default to denied until an authentication provider supplies it. This adapter does not authenticate users or provide production security.
 - CV files are not uploaded or persisted; only permitted metadata is retained.
 - Applications are not delivered to companies. Leave, payroll, recruitment, projects, and training are not complete production workflows.
 - Employer attendance, schedule/branch assignments, evaluations, shortfalls, leave requests/balances, and payroll records are view-only where the approved document requires backend procedures. Work-schedule flex rules and shifts remain deferred; employer-side deletion is limited to the documented role-assignment links.
@@ -42,4 +43,4 @@ The database modules are generic schema-backed CRUD demonstrations, not full pro
 
 ## Future integration
 
-Confirm the final schema details, candidate-account relationship, requiredness/constraints, business rules, and API contract with the database owner and stakeholders. Integrate through the agreed frontend service/API boundary; the browser must not access SQL Server directly. Backend authentication/authorization, tenant enforcement, validation, file storage, application delivery, and complete HR workflows are separate work.
+Confirm the final schema details, candidate-account relationship, requiredness/constraints, business rules, and API contract with the database owner and stakeholders. Integrate through the agreed frontend service/API boundary; the browser must not access SQL Server directly. The Backend must authenticate and authorize every Super Admin API endpoint independently; the frontend route guard is only a demo visibility/control layer and must never be treated as production authorization. Backend tenant enforcement, validation, file storage, application delivery, and complete HR workflows are separate work.

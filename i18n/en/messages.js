@@ -895,6 +895,8 @@ window.HRMessages.en = {
   superAdminDashboardTitle: "Super Admin Dashboard",
   superAdminDashboardText: "A central view of the platform's company activity, vacancies, and candidate community.",
   superAdminSectionEyebrow: "Super Admin workspace",
+  superAdminAccessDeniedTitle: "Access denied",
+  superAdminAccessDeniedMessage: "A verified, active Super Admin account is required to open this page.",
   superAdminCompaniesNav: "Companies",
   superAdminCompaniesTitle: "Companies",
   superAdminCompaniesDescription: "Search, inspect, add, and edit documented company information. Registration status is reviewed separately.",

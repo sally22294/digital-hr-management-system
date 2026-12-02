@@ -895,6 +895,8 @@ window.HRMessages.ar = {
   superAdminDashboardTitle: "لوحة المشرف العام",
   superAdminDashboardText: "نظرة مركزية على نشاط الشركات والشواغر ومجتمع الباحثين عن عمل في المنصة.",
   superAdminSectionEyebrow: "مساحة المشرف العام",
+  superAdminAccessDeniedTitle: "تم رفض الوصول",
+  superAdminAccessDeniedMessage: "يلزم وجود حساب مشرف عام نشط وموثّق لفتح هذه الصفحة.",
   superAdminCompaniesNav: "الشركات",
   superAdminCompaniesTitle: "الشركات",
   superAdminCompaniesDescription: "ابحث عن معلومات الشركات الموثقة واستعرضها وأضفها وعدّلها. وتُراجع حالة التسجيل في صفحة مستقلة.",
