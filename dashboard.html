@@ -53,18 +53,75 @@
               <button class="language-button language-button--active" type="button" data-language="en" aria-pressed="true">English</button>
             </div>
 
-            <button class="user-menu" type="button" aria-label="User menu" data-i18n-aria-label="userMenuLabel">
-              <span class="user-avatar" aria-hidden="true">A</span>
-              <span class="user-menu__copy">
-                <strong data-i18n="demoUser">Demo User</strong>
-                <small data-i18n="demoRole">Administrator</small>
-              </span>
-              <span class="user-menu__chevron" aria-hidden="true">⌄</span>
-            </button>
+            <div class="user-menu-container" data-user-menu>
+              <button
+                class="user-menu"
+                id="userMenuButton"
+                type="button"
+                aria-label="User menu"
+                data-i18n-aria-label="userMenuLabel"
+                aria-expanded="false"
+                aria-controls="userMenuPanel"
+              >
+                <span class="user-avatar" data-user-avatar aria-hidden="true">?</span>
+                <span class="user-menu__copy">
+                  <strong data-user-name data-i18n="guestUser">Guest</strong>
+                  <small data-user-role data-i18n="authSignedOutRole">Not signed in</small>
+                </span>
+                <span class="user-menu__chevron" aria-hidden="true">⌄</span>
+              </button>
+              <section
+                class="user-menu-panel"
+                id="userMenuPanel"
+                aria-labelledby="userMenuButton"
+                data-user-menu-panel
+                hidden
+              >
+                <div class="user-menu-panel__account">
+                  <strong data-user-panel-name data-user-name>Guest</strong>
+                  <span data-user-panel-role data-user-role>Not signed in</span>
+                  <small data-i18n="authDemoAccountNote">Frontend demo account</small>
+                </div>
+                <button class="user-menu-panel__action" type="button" data-auth-sign-in data-i18n="authSignIn">Sign in</button>
+                <button class="user-menu-panel__action" type="button" data-auth-switch data-i18n="authSwitchAccount" hidden>Switch account</button>
+                <button class="user-menu-panel__action user-menu-panel__action--danger" type="button" data-auth-sign-out data-i18n="authSignOut" hidden>Sign out</button>
+              </section>
+            </div>
           </div>
         </header>
 
         <main class="content" id="mainContent" tabindex="-1"></main>
+
+        <dialog class="ui-dialog platform-login-dialog" id="platformLoginDialog" aria-labelledby="platformLoginTitle">
+          <form class="platform-login-form" id="platformLoginForm" novalidate>
+            <div class="platform-login-dialog__header">
+              <div>
+                <span class="platform-login-dialog__eyebrow" data-i18n="authDemoLabel">Frontend demo sign-in</span>
+                <h2 id="platformLoginTitle" data-i18n="authLoginTitle">Sign in to Digital HR</h2>
+              </div>
+              <button class="platform-login-dialog__close" type="button" data-auth-close aria-label="Continue without signing in" data-i18n-aria-label="authContinueAsGuest">×</button>
+            </div>
+            <p class="platform-login-dialog__notice" data-i18n="authDemoSecurityNotice">Demo only. This does not provide production authentication or security.</p>
+            <div class="platform-login-dialog__status" data-auth-status role="status" aria-live="polite"></div>
+            <div class="form-field">
+              <label class="form-field__label" for="platformLoginUsername" data-i18n="authUsernameLabel">Username</label>
+              <input class="form-field__control" id="platformLoginUsername" name="username" type="text" autocomplete="username" maxlength="64" required aria-describedby="platformLoginUsernameError">
+              <small class="form-field__error" id="platformLoginUsernameError" data-auth-username-error role="alert" hidden></small>
+            </div>
+            <div class="form-field">
+              <label class="form-field__label" for="platformLoginPassword" data-i18n="authPasswordLabel">Password</label>
+              <div class="platform-login-password">
+                <input class="form-field__control" id="platformLoginPassword" name="password" type="password" autocomplete="current-password" required aria-describedby="platformLoginPasswordError">
+                <button class="platform-login-password__toggle" type="button" data-auth-password-toggle aria-pressed="false" aria-label="Show password" data-i18n-aria-label="authShowPassword" data-i18n="authShowPassword">Show</button>
+              </div>
+              <small class="form-field__error" id="platformLoginPasswordError" data-auth-password-error role="alert" hidden></small>
+            </div>
+            <div class="ui-dialog__actions platform-login-dialog__actions">
+              <button class="ui-button ui-button--secondary" type="button" data-auth-close data-i18n="authContinueAsGuest">Continue as guest</button>
+              <button class="ui-button ui-button--primary" type="submit" data-auth-submit data-i18n="authSignIn">Sign in</button>
+            </div>
+          </form>
+        </dialog>
 
         <template id="dashboardTemplate">
           <div class="super-admin-dashboard" data-super-admin-dashboard>
@@ -693,6 +750,7 @@
     <script src="./i18n/ar/messages.js"></script>
     <script src="./config/appConfig.js"></script>
     <script src="./config/routes.js"></script>
+    <script src="./services/platformAuthService.js"></script>
     <script src="./services/superAdminAccessControl.js"></script>
     <script src="./utils/formatters.js"></script>
     <script src="./components/layout/breadcrumbs.js"></script>

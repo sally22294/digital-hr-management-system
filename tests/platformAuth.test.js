@@ -1,0 +1,299 @@
+const assert = require("node:assert/strict");
+const crypto = require("node:crypto").webcrypto;
+const fs = require("node:fs");
+const path = require("node:path");
+const test = require("node:test");
+const vm = require("node:vm");
+
+const root = path.resolve(__dirname, "..");
+const STORAGE_KEY = "digitalHrPlatformAuth.demo.v1";
+
+function read(relativePath) {
+  return fs.readFileSync(path.join(root, relativePath), "utf8");
+}
+
+function loadService(storage, initialTime) {
+  let now = initialTime || 1000000;
+  const events = [];
+  const listeners = new Map();
+  class DemoDate extends Date {
+    static now() {
+      return now;
+    }
+  }
+  const window = {
+    crypto,
+    TextEncoder,
+    localStorage: storage,
+    CustomEvent: class CustomEvent {
+      constructor(type, options) {
+        this.type = type;
+        this.detail = options && options.detail;
+      }
+    },
+    dispatchEvent(event) {
+      events.push(event);
+      (listeners.get(event.type) || []).forEach((listener) => listener(event));
+    },
+    addEventListener(type, listener) {
+      const current = listeners.get(type) || [];
+      current.push(listener);
+      listeners.set(type, current);
+    }
+  };
+  const sandbox = { window, Date: DemoDate, Uint8Array, console };
+  vm.runInNewContext(read("services/platformAuthService.js"), sandbox);
+  return {
+    service: window.HRPlatformAuthService,
+    authContext: window.HRAuthContext,
+    events,
+    setTime(value) {
+      now = value;
+    }
+  };
+}
+
+function createStorage(initial) {
+  const values = new Map(initial || []);
+  return {
+    values,
+    getItem(key) {
+      return values.has(key) ? values.get(key) : null;
+    },
+    setItem(key, value) {
+      values.set(key, String(value));
+    },
+    removeItem(key) {
+      values.delete(key);
+    }
+  };
+}
+
+function loadAccessControl(authContext) {
+  const sandbox = { window: { HRAuthContext: authContext }, console };
+  vm.runInNewContext(read("services/superAdminAccessControl.js"), sandbox);
+  return sandbox.window.HRAccessControl;
+}
+
+function loadRoutes() {
+  const sandbox = { window: {} };
+  vm.runInNewContext(read("config/routes.js"), sandbox);
+  return sandbox.window.HRRouteConfig;
+}
+
+class FakeElement {
+  constructor(tagName) {
+    this.tagName = tagName;
+    this.children = [];
+    this.dataset = {};
+    this.attributes = {};
+    this.classList = { toggle() {} };
+  }
+
+  append(...children) {
+    this.children.push(...children);
+  }
+
+  appendChild(child) {
+    this.children.push(child);
+    return child;
+  }
+
+  replaceChildren(...children) {
+    this.children = children;
+  }
+
+  setAttribute(name, value) {
+    this.attributes[name] = value;
+  }
+
+  querySelector() {
+    return null;
+  }
+}
+
+function getNavigationIds(config, accessControl) {
+  const navigation = new FakeElement("nav");
+  const sandbox = {
+    document: {
+      getElementById() {
+        return navigation;
+      },
+      createElement(tagName) {
+        return new FakeElement(tagName);
+      }
+    },
+    window: { HRAccessControl: accessControl }
+  };
+  vm.runInNewContext(read("components/layout/appShell.js"), sandbox);
+  sandbox.window.HRAppShell.renderNavigation(
+    config.portals,
+    config.publicWebsiteLink,
+    config.superAdminRequestsRoute,
+    config.employerRoutes,
+    config.employeeRoutes,
+    config.jobSeekerRoutes,
+    config.platformRoutes
+  );
+  const ids = [];
+  function collect(element) {
+    if (element.dataset.portalId) ids.push(element.dataset.portalId);
+    element.children.forEach(collect);
+  }
+  collect(navigation);
+  return ids;
+}
+
+test("demo Super Admin credentials create an authenticated Super Admin session", async () => {
+  const storage = createStorage();
+  const { service, authContext, events } = loadService(storage);
+  const result = await service.signIn("superadmin", "ChangeMe!2026");
+
+  assert.equal(result.ok, true);
+  assert.equal(result.user.Username, "superadmin");
+  assert.equal(result.user.PlatformRole, "Super Admin");
+  assert.equal(result.user.IsActive, true);
+  assert.ok(Number.isSafeInteger(authContext.getCurrentUser().PlatformUserID));
+  assert.ok(authContext.getCurrentUser().PlatformUserID > 0);
+  assert.equal(events.at(-1).type, "hr:authchange");
+
+  const stored = JSON.parse(storage.getItem(STORAGE_KEY));
+  const payload = JSON.parse(stored.payload);
+  assert.deepEqual(Object.keys(payload).sort(), ["expiresAt", "username", "version"]);
+  assert.equal(JSON.stringify(stored).includes("ChangeMe!2026"), false);
+  assert.equal(JSON.stringify(stored).includes("PlatformRole"), false);
+});
+
+test("successful demo login reveals Super Admin navigation; Employer login hides it", async () => {
+  const config = loadRoutes();
+  const { service, authContext } = loadService(createStorage());
+  const guard = loadAccessControl(authContext);
+  const superAdminIds = [
+    ...config.portals,
+    config.superAdminRequestsRoute,
+    ...config.platformRoutes
+  ].filter((route) => route && route.access === "super-admin").map((route) => route.id);
+
+  assert.ok(superAdminIds.every((id) =>
+    !getNavigationIds(config, guard).includes(id)
+  ));
+
+  await service.signIn("superadmin", "ChangeMe!2026");
+  const adminNavigationIds = getNavigationIds(config, guard);
+  assert.ok(superAdminIds.every((id) => adminNavigationIds.includes(id)));
+
+  service.signOut();
+  await service.signIn("employer", "EmployerDemo!2026");
+  const employerNavigationIds = getNavigationIds(config, guard);
+  assert.ok(superAdminIds.every((id) => !employerNavigationIds.includes(id)));
+  assert.ok(employerNavigationIds.includes("employer"));
+});
+
+test("incorrect password and unknown username are rejected", async () => {
+  const { service } = loadService(createStorage());
+  const incorrectPassword = await service.signIn("superadmin", "incorrect");
+  const unknownUser = await service.signIn("not-a-demo-user", "ChangeMe!2026");
+  assert.equal(incorrectPassword.ok, false);
+  assert.equal(incorrectPassword.reason, "invalid-credentials");
+  assert.equal(unknownUser.ok, false);
+  assert.equal(unknownUser.reason, "invalid-credentials");
+  assert.equal(service.getCurrentUser(), null);
+});
+
+test("Employer demo account cannot access Super Admin routes", async () => {
+  const { service, authContext } = loadService(createStorage());
+  const login = await service.signIn("employer", "EmployerDemo!2026");
+  const config = loadRoutes();
+  const guard = loadAccessControl(authContext);
+
+  assert.equal(login.ok, true);
+  assert.equal(login.user.Username, "employer");
+  assert.equal(login.user.PlatformRole, "Employer");
+  assert.equal(guard.canAccessSuperAdmin(), false);
+  assert.equal(guard.canAccessRoute(config.portals.find((route) => route.id === "super-admin")), false);
+  assert.equal(guard.canAccessRoute(config.employerRoutes[0]), true);
+});
+
+test("Super Admin session survives a new service instance after refresh", async () => {
+  const storage = createStorage();
+  const firstLoad = loadService(storage, 5000);
+  await firstLoad.service.signIn("superadmin", "ChangeMe!2026");
+
+  const refreshed = loadService(storage, 6000);
+  assert.equal(refreshed.authContext.getCurrentUser(), null);
+  const user = await refreshed.service.initialize();
+  assert.equal(user.Username, "superadmin");
+  assert.equal(loadAccessControl(refreshed.authContext).canAccessSuperAdmin(), true);
+});
+
+test("logout clears the stored session and immediately removes guarded access", async () => {
+  const storage = createStorage();
+  const { service, authContext, events } = loadService(storage);
+  await service.signIn("superadmin", "ChangeMe!2026");
+  const guard = loadAccessControl(authContext);
+  assert.equal(guard.canAccessSuperAdmin(), true);
+
+  service.signOut();
+  assert.equal(storage.getItem(STORAGE_KEY), null);
+  assert.equal(authContext.getCurrentUser(), null);
+  assert.equal(guard.canAccessSuperAdmin(), false);
+  assert.equal(events.at(-1).detail.user, null);
+});
+
+test("corrupt, edited, and expired sessions are denied", async () => {
+  const corruptStorage = createStorage([[STORAGE_KEY, "{not-json"]]);
+  const corruptService = loadService(corruptStorage);
+  assert.equal(await corruptService.service.initialize(), null);
+  assert.equal(corruptService.authContext.getCurrentUser(), null);
+  assert.equal(corruptStorage.getItem(STORAGE_KEY), null);
+
+  const editedStorage = createStorage();
+  const original = loadService(editedStorage);
+  await original.service.signIn("employer", "EmployerDemo!2026");
+  const edited = JSON.parse(editedStorage.getItem(STORAGE_KEY));
+  const editedPayload = JSON.parse(edited.payload);
+  editedPayload.username = "superadmin";
+  editedPayload.PlatformRole = "Super Admin";
+  edited.payload = JSON.stringify(editedPayload);
+  editedStorage.setItem(STORAGE_KEY, JSON.stringify(edited));
+  const editedService = loadService(editedStorage);
+  assert.equal(await editedService.service.initialize(), null);
+
+  const expiredStorage = createStorage();
+  const expiring = loadService(expiredStorage, 1000);
+  await expiring.service.signIn("superadmin", "ChangeMe!2026");
+  expiring.setTime(1000 + (8 * 60 * 60 * 1000));
+  assert.equal(expiring.authContext.getCurrentUser(), null);
+  assert.equal(expiredStorage.getItem(STORAGE_KEY), null);
+  assert.equal(loadAccessControl(expiring.authContext).canAccessSuperAdmin(), false);
+});
+
+test("dashboard includes sign-in and accessible account dropdown controls", () => {
+  const html = read("dashboard.html");
+  assert.match(html, /data-user-menu/);
+  assert.match(html, /aria-controls="userMenuPanel"/);
+  assert.match(html, /data-auth-sign-in/);
+  assert.match(html, /data-auth-switch/);
+  assert.match(html, /data-auth-sign-out/);
+  assert.match(html, /id="platformLoginDialog"/);
+  assert.match(html, /data-auth-password-toggle/);
+  assert.match(html, /data-auth-close/);
+  assert.match(read("components/layout/appShell.js"), /event\.key === "Escape"/);
+  assert.match(read("components/layout/appShell.js"), /!root\.contains\(event\.target\)/);
+});
+
+test("login labels and errors are present in Arabic and English", () => {
+  for (const language of ["en", "ar"]) {
+    const sandbox = { window: { HRMessages: {} } };
+    vm.runInNewContext(read(`i18n/${language}/messages.js`), sandbox);
+    const messages = sandbox.window.HRMessages[language];
+    [
+      "authLoginTitle",
+      "authUsernameLabel",
+      "authPasswordLabel",
+      "authSignIn",
+      "authInvalidCredentials",
+      "authContinueAsGuest"
+    ].forEach((key) => assert.ok(messages[key], `${language} is missing ${key}`));
+  }
+});

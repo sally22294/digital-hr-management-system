@@ -79,14 +79,17 @@ English and Arabic are supported. Language switching updates page direction for 
 ## Limitations
 
 - There is no backend, SQL Server connection, API integration, or shared persistence.
-- Authentication is demo-only; passwords are not stored or verified.
-- Super Admin routes are hidden and guarded unless `window.HRAuthContext.getCurrentUser()` returns an authenticated user with a positive `PlatformUserID`, `IsActive: true`, and `PlatformRole: "Super Admin"`. No such provider is included in this demo, so Super Admin pages default to denied. This frontend-only check is not production security; the Backend must independently enforce authorization on every Super Admin API endpoint.
+- Platform dashboard sign-in is a frontend-only demonstration. Use `superadmin` / `ChangeMe!2026` for the Super Admin account or `employer` / `EmployerDemo!2026` for the non-admin demonstration account. Open the user menu in the top-right to switch accounts or sign out.
+- After Super Admin sign-in, all current portals are visible, including the Super Admin portal. The Employer demo hides and is denied access to all Super Admin routes; other existing non-Super-Admin portals remain available in this frontend demonstration. Job Seeker account sign-in remains a separate mock flow and is not connected to platform account sessions.
+- Demo credentials and session-signing code are shipped to the browser. The password is not stored in localStorage; the demo persists a signed, expiring session record and derives the role from its fixed account registry. The guard’s positive `PlatformUserID` is a synthetic session identifier, not a seeded database user. This detects simple storage edits but is not tamper-proof authentication and provides no production security.
+- Super Admin routes are hidden and guarded unless `window.HRAuthContext.getCurrentUser()` returns an authenticated, active, unlocked account with a positive `PlatformUserID` and the exact `PlatformRole: "Super Admin"`. The guard is a frontend control only; the Backend must independently authenticate and authorize every Super Admin API endpoint.
+- Job Seeker passwords are neither stored nor verified by its separate demo authentication flow.
 - CV binaries are not uploaded or persisted; only file metadata is kept.
 - Applications, company decisions, and HR operations use browser-local demo data and are not delivered to employers or persisted centrally.
 - The global Job Seeker account and company-scoped `Candidates` entity have no confirmed documented mapping.
 - Rejection reasons are not collected because no corresponding field is documented for `Companies`.
 - Generic database modules demonstrate schema-shaped CRUD, not complete production workflows. Recruitment Administration, Projects, and Training still need workflow-level completion; Company Settings are frontend-only preferences.
-- Production authentication, authorization, file storage, API contracts, business rules, and database integration require separate implementation through the agreed service/API boundary.
+- Before production, the Backend must verify passwords using secure password hashing, establish and validate secure sessions, return trusted current-user identity and role data, enforce active/locked account status, and authorize every Super Admin API operation server-side. Replace the demo account registry and frontend session signature; do not rely on browser checks for security. File storage, API contracts, business rules, and database integration also require separate implementation.
 
 ## Database reference
 

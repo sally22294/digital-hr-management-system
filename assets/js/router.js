@@ -48,6 +48,27 @@ window.HRRouter = (function () {
     main.replaceChildren(state);
   }
 
+  function renderNavigation() {
+    const navigation = document.getElementById("portalNavigation");
+    if (navigation && navigation.parentNode) {
+      navigation.parentNode.replaceChild(navigation.cloneNode(true), navigation);
+    }
+
+    window.HRAppShell.renderNavigation(
+      config.portals,
+      config.publicWebsiteLink,
+      config.superAdminRequestsRoute,
+      config.employerRoutes,
+      config.employeeRoutes,
+      config.jobSeekerRoutes,
+      config.platformRoutes
+    );
+    window.HRAppShell.bindNavigation();
+    if (currentRoute) {
+      window.HRAppShell.setActivePortal(currentRoute.id, currentRoute.parentId);
+    }
+  }
+
   function render() {
     const main = document.getElementById("mainContent");
     const template = document.getElementById("dashboardTemplate");
@@ -303,16 +324,10 @@ window.HRRouter = (function () {
   }
 
   function start() {
-    window.HRAppShell.renderNavigation(
-      config.portals,
-      config.publicWebsiteLink,
-      config.superAdminRequestsRoute,
-      config.employerRoutes,
-      config.employeeRoutes,
-      config.jobSeekerRoutes,
-      config.platformRoutes
-    );
-    window.HRAppShell.bindNavigation();
+    renderNavigation();
+    if (window.HRAppShell.bindAccountMenu) {
+      window.HRAppShell.bindAccountMenu();
+    }
 
     if (!window.location.hash) {
       window.history.replaceState(
@@ -323,6 +338,10 @@ window.HRRouter = (function () {
     }
 
     window.addEventListener("hashchange", render);
+    window.addEventListener("hr:authchange", () => {
+      renderNavigation();
+      render();
+    });
     render();
   }
 

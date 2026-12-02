@@ -429,6 +429,181 @@ html[dir="rtl"] .nav-item--active {
   font-size: 12px;
 }
 
+.user-menu-container {
+  position: relative;
+}
+
+.user-menu-panel {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 8px);
+  inset-inline-end: 0;
+  display: grid;
+  width: min(280px, calc(100vw - 24px));
+  gap: 4px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--white);
+  box-shadow: 0 16px 40px rgba(23, 41, 67, 0.16);
+}
+
+.user-menu-panel[hidden] {
+  display: none;
+}
+
+.user-menu-panel__account {
+  display: grid;
+  gap: 5px;
+  padding: 12px;
+  overflow-wrap: anywhere;
+}
+
+.user-menu-panel__account strong {
+  color: var(--navy);
+  font-size: 14px;
+}
+
+.user-menu-panel__account span,
+.user-menu-panel__account small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.user-menu-panel__action {
+  min-height: 40px;
+  padding: 9px 12px;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text);
+  text-align: start;
+  cursor: pointer;
+}
+
+.user-menu-panel__action:hover,
+.user-menu-panel__action:focus-visible {
+  background: var(--background);
+}
+
+.user-menu-panel__action--danger {
+  color: #a33e3a;
+}
+
+.platform-login-dialog {
+  width: min(440px, calc(100vw - 32px));
+  max-width: none;
+  max-height: min(90dvh, 760px);
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  color: var(--text);
+}
+
+.platform-login-dialog::backdrop {
+  background: rgba(15, 29, 48, 0.58);
+  backdrop-filter: blur(3px);
+}
+
+.platform-login-form {
+  display: grid;
+  gap: 16px;
+}
+
+.platform-login-dialog__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.platform-login-dialog__eyebrow {
+  color: var(--gold);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.platform-login-dialog__header h2 {
+  margin: 5px 0 0;
+  color: var(--navy);
+  font-size: 21px;
+}
+
+.platform-login-dialog__close {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--white);
+  color: var(--muted);
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.platform-login-dialog__notice {
+  padding: 10px 12px;
+  margin: 0;
+  border-radius: 9px;
+  background: var(--background);
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.platform-login-dialog__status:not(:empty) {
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: #fff3f1;
+  color: #a33e3a;
+  font-size: 13px;
+}
+
+.platform-login-dialog__status[data-state="loading"] {
+  background: #f2f6fb;
+  color: var(--navy);
+}
+
+.platform-login-password {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+}
+
+.platform-login-password .form-field__control {
+  min-width: 0;
+}
+
+.platform-login-password__toggle {
+  align-self: stretch;
+  padding-inline: 12px;
+  border: 1px solid var(--border);
+  border-inline-start: 0;
+  border-radius: 0 9px 9px 0;
+  background: var(--background);
+  color: var(--navy);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+html[dir="rtl"] .platform-login-password__toggle {
+  border-radius: 9px 0 0 9px;
+}
+
+.platform-login-password .form-field__control {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+html[dir="rtl"] .platform-login-password .form-field__control {
+  border-radius: 9px 0 0 9px;
+}
+
+.platform-login-dialog__actions {
+  margin-top: 2px;
+}
+
 .content {
   width: 100%;
   max-width: 1240px;
@@ -859,6 +1034,18 @@ html[dir="rtl"] .nav-item--active {
   .user-avatar {
     width: 34px;
     height: 34px;
+  }
+
+  .platform-login-dialog {
+    padding: 20px;
+  }
+
+  .platform-login-dialog__actions {
+    flex-direction: column-reverse;
+  }
+
+  .platform-login-dialog__actions .ui-button {
+    width: 100%;
   }
 
   .content {

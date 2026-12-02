@@ -180,7 +180,11 @@
   bindLanguageSwitching();
   if (document.getElementById("appShell")) {
     bindSidebar();
-    window.HRRouter.start();
+    window.HRPlatformAuthService.initialize()
+      .catch((error) => {
+        console.error("Platform demo session could not be initialized.", error);
+      })
+      .then(() => window.HRRouter.start());
   } else {
     startPublicWebsite();
   }

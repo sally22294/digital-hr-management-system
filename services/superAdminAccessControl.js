@@ -8,6 +8,7 @@
       && Number.isSafeInteger(user.PlatformUserID)
       && user.PlatformUserID > 0
       && user.IsActive === true
+      && user.IsLocked === false
       && user.PlatformRole === REQUIRED_PLATFORM_ROLE
     );
   }

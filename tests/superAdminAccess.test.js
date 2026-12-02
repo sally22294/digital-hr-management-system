@@ -38,7 +38,8 @@ function authenticatedUser(platformRole, overrides) {
     isAuthenticated: true,
     PlatformUserID: 1,
     PlatformRole: platformRole,
-    IsActive: true
+    IsActive: true,
+    IsLocked: false
   }, overrides);
 }
 
@@ -172,6 +173,7 @@ test("only an active, authenticated PlatformUsers Super Admin role is accepted",
   for (const user of [
     authenticatedUser("Super Admin", { isAuthenticated: false }),
     authenticatedUser("Super Admin", { IsActive: false }),
+    authenticatedUser("Super Admin", { IsLocked: true }),
     authenticatedUser("Super Admin", { PlatformUserID: 0 }),
     authenticatedUser("Super Admin", { PlatformRole: undefined })
   ]) {

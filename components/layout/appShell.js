@@ -121,6 +121,216 @@ window.HRAppShell = {
     }
   },
 
+  bindAccountMenu() {
+    const root = document.querySelector("[data-user-menu]");
+    if (!root || root.dataset.authUiBound === "true") return;
+    root.dataset.authUiBound = "true";
+
+    const trigger = root.querySelector("#userMenuButton");
+    const panel = root.querySelector("[data-user-menu-panel]");
+    const dialog = document.getElementById("platformLoginDialog");
+    const form = document.getElementById("platformLoginForm");
+    const status = dialog && dialog.querySelector("[data-auth-status]");
+    const submit = dialog && dialog.querySelector("[data-auth-submit]");
+    const password = form && form.elements.password;
+    const passwordToggle = dialog && dialog.querySelector("[data-auth-password-toggle]");
+
+    function translate(key, fallback) {
+      return window.HRLocalization
+        ? window.HRLocalization.translate(key)
+        : fallback;
+    }
+
+    function renderIdentity() {
+      const user = window.HRPlatformAuthService
+        ? window.HRPlatformAuthService.getCurrentUser()
+        : null;
+      const username = user ? user.Username : translate("guestUser", "Guest");
+      const role = user
+        ? translate(user.roleKey || "", user.PlatformRole)
+        : translate("authSignedOutRole", "Not signed in");
+      root.querySelectorAll("[data-user-name]").forEach((element) => {
+        element.textContent = username;
+      });
+      root.querySelectorAll("[data-user-role]").forEach((element) => {
+        element.textContent = role;
+      });
+      const avatar = root.querySelector("[data-user-avatar]");
+      if (avatar) avatar.textContent = Array.from(username.trim())[0] || "?";
+
+      root.querySelectorAll("[data-auth-sign-in]").forEach((button) => {
+        button.hidden = Boolean(user);
+      });
+      root.querySelectorAll("[data-auth-switch], [data-auth-sign-out]").forEach((button) => {
+        button.hidden = !user;
+      });
+    }
+
+    function setMenuOpen(isOpen, restoreFocus) {
+      panel.hidden = !isOpen;
+      trigger.setAttribute("aria-expanded", String(isOpen));
+      if (restoreFocus && !isOpen) trigger.focus();
+    }
+
+    function openLoginDialog() {
+      if (dialog && !dialog.open) dialog.showModal();
+      setMenuOpen(false, false);
+      const username = form && form.elements.username;
+      if (username) username.focus();
+    }
+
+    function clearLoginStatus() {
+      if (status) {
+        status.textContent = "";
+        delete status.dataset.state;
+      }
+      if (!form) return;
+      [form.elements.username, form.elements.password].forEach((control) => {
+        const error = form.querySelector(
+          control.name === "username" ? "[data-auth-username-error]" : "[data-auth-password-error]"
+        );
+        control.removeAttribute("aria-invalid");
+        if (error) {
+          error.textContent = "";
+          error.hidden = true;
+        }
+      });
+    }
+
+    renderIdentity();
+    trigger.addEventListener("click", () => {
+      setMenuOpen(panel.hidden, false);
+    });
+
+    root.querySelectorAll("[data-auth-sign-in]").forEach((button) => {
+      button.addEventListener("click", openLoginDialog);
+    });
+    root.querySelectorAll("[data-auth-switch]").forEach((button) => {
+      button.addEventListener("click", () => {
+        try {
+          window.HRPlatformAuthService.signOut();
+          openLoginDialog();
+        } catch (error) {
+          console.error("Could not switch the demo account.", error);
+        }
+      });
+    });
+    root.querySelectorAll("[data-auth-sign-out]").forEach((button) => {
+      button.addEventListener("click", () => {
+        try {
+          window.HRPlatformAuthService.signOut();
+          setMenuOpen(false, true);
+        } catch (error) {
+          console.error("Could not sign out of the demo account.", error);
+          renderIdentity();
+        }
+      });
+    });
+
+    document.addEventListener("click", (event) => {
+      if (!root.contains(event.target) && !panel.hidden) setMenuOpen(false, false);
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !panel.hidden) {
+        event.preventDefault();
+        setMenuOpen(false, true);
+      }
+    });
+    window.addEventListener("hr:authchange", renderIdentity);
+    window.addEventListener("hr:languagechange", renderIdentity);
+
+    if (dialog) {
+      dialog.querySelectorAll("[data-auth-close]").forEach((button) => {
+        button.addEventListener("click", () => dialog.close());
+      });
+      dialog.addEventListener("click", (event) => {
+        if (event.target === dialog) dialog.close();
+      });
+      dialog.addEventListener("close", clearLoginStatus);
+    }
+
+    if (passwordToggle && password) {
+      passwordToggle.addEventListener("click", () => {
+        const isVisible = password.type === "text";
+        password.type = isVisible ? "password" : "text";
+        passwordToggle.setAttribute("aria-pressed", String(!isVisible));
+        passwordToggle.dataset.i18n = isVisible ? "authShowPassword" : "authHidePassword";
+        passwordToggle.dataset.i18nAriaLabel = isVisible ? "authShowPassword" : "authHidePassword";
+        passwordToggle.textContent = translate(passwordToggle.dataset.i18n, isVisible ? "Show" : "Hide");
+        passwordToggle.setAttribute("aria-label", passwordToggle.textContent);
+      });
+    }
+
+    if (form) {
+      form.addEventListener("input", clearLoginStatus);
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        clearLoginStatus();
+        const username = form.elements.username.value.trim();
+        const passwordValue = form.elements.password.value;
+        let isValid = true;
+
+        [
+          [form.elements.username, "authUsernameRequired"],
+          [form.elements.password, "authPasswordRequired"]
+        ].forEach(([control, messageKey]) => {
+          if (control.value.trim()) return;
+          control.setAttribute("aria-invalid", "true");
+          const error = control.parentElement.parentElement.querySelector(
+            control.name === "username" ? "[data-auth-username-error]" : "[data-auth-password-error]"
+          );
+          if (error) {
+            error.textContent = translate(messageKey, messageKey);
+            error.hidden = false;
+          }
+          isValid = false;
+        });
+        if (!isValid) return;
+
+        if (submit) {
+          submit.disabled = true;
+          submit.textContent = translate("authSigningIn", "Checking demo account...");
+        }
+        if (status) {
+          status.dataset.state = "loading";
+          status.textContent = translate("authSigningIn", "Checking demo account...");
+        }
+
+        try {
+          const result = await window.HRPlatformAuthService.signIn(username, passwordValue);
+          if (!result.ok) {
+            if (status) {
+              status.dataset.state = "error";
+              status.textContent = translate("authInvalidCredentials", "The username or password is incorrect.");
+            }
+            return;
+          }
+          form.reset();
+          dialog.close();
+          trigger.focus();
+        } catch (error) {
+          console.error("Demo sign-in could not be completed.", error);
+          if (status) {
+            status.dataset.state = "error";
+            status.textContent = translate(
+              "authSignInUnavailable",
+              "Demo sign-in is unavailable in this browser."
+            );
+          }
+        } finally {
+          if (submit) {
+            submit.disabled = false;
+            submit.textContent = translate("authSignIn", "Sign in");
+          }
+        }
+      });
+    }
+
+    if (!window.HRPlatformAuthService || !window.HRPlatformAuthService.getCurrentUser()) {
+      openLoginDialog();
+    }
+  },
+
   setActivePortal(portalId, parentId) {
     document.querySelectorAll("[data-portal-link]").forEach((link) => {
       const isActive = link.dataset.portalId === portalId;
