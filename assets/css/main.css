@@ -470,6 +470,24 @@ html[dir="rtl"] .nav-item--active {
   font-size: 12px;
 }
 
+.user-menu-panel__account .user-menu-panel__account-type-badge {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  padding: 3px 8px;
+  border: 1px solid rgba(197, 161, 91, 0.4);
+  border-radius: 999px;
+  background: rgba(197, 161, 91, 0.14);
+  color: var(--navy);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.user-menu-panel__account .user-menu-panel__account-type-badge[hidden] {
+  display: none;
+}
+
 .user-menu-panel__action {
   min-height: 40px;
   padding: 9px 12px;
@@ -560,6 +578,11 @@ html[dir="rtl"] .nav-item--active {
 }
 
 .platform-login-dialog__status[data-state="loading"] {
+  background: #f2f6fb;
+  color: var(--navy);
+}
+
+.platform-login-dialog__status[data-state="notice"] {
   background: #f2f6fb;
   color: var(--navy);
 }

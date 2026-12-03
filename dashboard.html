@@ -15,10 +15,10 @@
     <div class="app-shell" id="appShell">
       <aside class="sidebar" id="sidebar" aria-label="Primary navigation" data-i18n-aria-label="primaryNavLabel">
         <div class="sidebar__brand">
-          <div class="brand-mark" aria-hidden="true">HR</div>
+          <div class="brand-mark" aria-hidden="true"><a href="./index.html" aria-label="Back to home">HR</a></div>
           <div class="brand-copy">
-            <strong data-i18n="appName">Digital HR</strong>
-            <span data-i18n="brandSubtitle">Management System</span>
+            <a href="./index.html" aria-label="Back to home"><strong data-i18n="appName">Digital HR</strong></a>
+            <a href="./index.html" aria-label="Back to home"><span data-i18n="brandSubtitle">Management System</span></a>
           </div>
         </div>
 
@@ -80,7 +80,7 @@
               >
                 <div class="user-menu-panel__account">
                   <strong data-user-panel-name data-user-name>Guest</strong>
-                  <span data-user-panel-role data-user-role>Not signed in</span>
+                  <span class="user-menu-panel__account-type-badge" data-user-role-badge data-user-panel-role data-user-role hidden>Not signed in</span>
                   <small data-i18n="authDemoAccountNote">Frontend demo account</small>
                 </div>
                 <button class="user-menu-panel__action" type="button" data-auth-sign-in data-i18n="authSignIn">Sign in</button>
@@ -104,6 +104,17 @@
             </div>
             <p class="platform-login-dialog__notice" data-i18n="authDemoSecurityNotice">Demo only. This does not provide production authentication or security.</p>
             <div class="platform-login-dialog__status" data-auth-status role="status" aria-live="polite"></div>
+            <div class="form-field">
+              <label class="form-field__label" for="platformLoginAccountType" data-i18n="authAccountTypeLabel">Account type</label>
+              <select class="form-field__control" id="platformLoginAccountType" name="accountType" required aria-describedby="platformLoginAccountTypeError">
+                <option value="" selected data-i18n="authAccountTypePlaceholder">Select account type</option>
+                <option value="superAdmin" data-i18n="superAdmin">Super Admin</option>
+                <option value="employer" data-i18n="authAccountTypeEmployer">Company / Employer</option>
+                <option value="employee" data-i18n="authAccountTypeEmployee">Employee</option>
+                <option value="jobSeeker" data-i18n="jobSeeker">Job Seeker</option>
+              </select>
+              <small class="form-field__error" id="platformLoginAccountTypeError" data-auth-account-type-error role="alert" hidden></small>
+            </div>
             <div class="form-field">
               <label class="form-field__label" for="platformLoginUsername" data-i18n="authUsernameLabel">Username</label>
               <input class="form-field__control" id="platformLoginUsername" name="username" type="text" autocomplete="username" maxlength="64" required aria-describedby="platformLoginUsernameError">

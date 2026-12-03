@@ -134,6 +134,7 @@ window.HRAppShell = {
     const submit = dialog && dialog.querySelector("[data-auth-submit]");
     const password = form && form.elements.password;
     const passwordToggle = dialog && dialog.querySelector("[data-auth-password-toggle]");
+    const roleBadge = root.querySelector("[data-user-role-badge]");
 
     function translate(key, fallback) {
       return window.HRLocalization
@@ -155,6 +156,7 @@ window.HRAppShell = {
       root.querySelectorAll("[data-user-role]").forEach((element) => {
         element.textContent = role;
       });
+      if (roleBadge) roleBadge.hidden = !user;
       const avatar = root.querySelector("[data-user-avatar]");
       if (avatar) avatar.textContent = Array.from(username.trim())[0] || "?";
 
@@ -172,6 +174,13 @@ window.HRAppShell = {
       if (restoreFocus && !isOpen) trigger.focus();
     }
 
+    function updateAccountTypeNotice() {
+      if (!status || !form) return;
+      if (!["employee", "jobSeeker"].includes(form.elements.accountType.value)) return;
+      status.dataset.state = "notice";
+      status.textContent = translate("authAccountTypeUnavailable", "authAccountTypeUnavailable");
+    }
+
     function openLoginDialog() {
       if (dialog && !dialog.open) dialog.showModal();
       setMenuOpen(false, false);
@@ -185,6 +194,12 @@ window.HRAppShell = {
         delete status.dataset.state;
       }
       if (!form) return;
+      const accountTypeError = form.querySelector("[data-auth-account-type-error]");
+      form.elements.accountType.removeAttribute("aria-invalid");
+      if (accountTypeError) {
+        accountTypeError.textContent = "";
+        accountTypeError.hidden = true;
+      }
       [form.elements.username, form.elements.password].forEach((control) => {
         const error = form.querySelector(
           control.name === "username" ? "[data-auth-username-error]" : "[data-auth-password-error]"
@@ -195,6 +210,7 @@ window.HRAppShell = {
           error.hidden = true;
         }
       });
+      updateAccountTypeNotice();
     }
 
     renderIdentity();
@@ -268,7 +284,18 @@ window.HRAppShell = {
         clearLoginStatus();
         const username = form.elements.username.value.trim();
         const passwordValue = form.elements.password.value;
+        const accountType = form.elements.accountType.value;
         let isValid = true;
+
+        if (!accountType) {
+          form.elements.accountType.setAttribute("aria-invalid", "true");
+          const error = form.querySelector("[data-auth-account-type-error]");
+          if (error) {
+            error.textContent = translate("authAccountTypeRequired", "authAccountTypeRequired");
+            error.hidden = false;
+          }
+          isValid = false;
+        }
 
         [
           [form.elements.username, "authUsernameRequired"],
@@ -297,11 +324,20 @@ window.HRAppShell = {
         }
 
         try {
-          const result = await window.HRPlatformAuthService.signIn(username, passwordValue);
+          const result = await window.HRPlatformAuthService.signIn(
+            username,
+            passwordValue,
+            accountType
+          );
           if (!result.ok) {
             if (status) {
               status.dataset.state = "error";
-              status.textContent = translate("authInvalidCredentials", "The username or password is incorrect.");
+              const messageKey = result.reason === "account-type-mismatch"
+                ? "authAccountTypeMismatch"
+                : result.reason === "account-type-unavailable"
+                  ? "authAccountTypeUnavailable"
+                  : "authInvalidCredentials";
+              status.textContent = translate(messageKey, messageKey);
             }
             return;
           }
@@ -324,6 +360,7 @@ window.HRAppShell = {
           }
         }
       });
+      form.addEventListener("change", clearLoginStatus);
     }
 
     if (!window.HRPlatformAuthService || !window.HRPlatformAuthService.getCurrentUser()) {

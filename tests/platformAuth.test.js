@@ -46,6 +46,7 @@ function loadService(storage, initialTime) {
   return {
     service: window.HRPlatformAuthService,
     authContext: window.HRAuthContext,
+    window,
     events,
     setTime(value) {
       now = value;
@@ -112,6 +113,109 @@ class FakeElement {
   }
 }
 
+class FakeUiElement {
+  constructor(text) {
+    this.textContent = text || "";
+    this.hidden = false;
+    this.dataset = {};
+    this.attributes = {};
+    this.listeners = {};
+  }
+
+  addEventListener(type, listener) {
+    this.listeners[type] = listener;
+  }
+
+  setAttribute(name, value) {
+    this.attributes[name] = value;
+  }
+
+  focus() {}
+}
+
+function mountAccountMenu(window) {
+  const trigger = new FakeUiElement();
+  const panel = new FakeUiElement();
+  panel.hidden = true;
+  const topName = new FakeUiElement();
+  const panelName = new FakeUiElement();
+  const topRole = new FakeUiElement();
+  const roleBadge = new FakeUiElement();
+  const avatar = new FakeUiElement();
+  const signInButton = new FakeUiElement();
+  const switchButton = new FakeUiElement();
+  const signOutButton = new FakeUiElement();
+  const elements = {
+    "#userMenuButton": trigger,
+    "[data-user-menu-panel]": panel,
+    "[data-user-avatar]": avatar,
+    "[data-user-role-badge]": roleBadge
+  };
+  const collections = {
+    "[data-user-name]": [topName, panelName],
+    "[data-user-role]": [topRole, roleBadge],
+    "[data-auth-sign-in]": [signInButton],
+    "[data-auth-switch]": [switchButton],
+    "[data-auth-sign-out]": [signOutButton],
+    "[data-auth-switch], [data-auth-sign-out]": [switchButton, signOutButton]
+  };
+  const rootElement = {
+    dataset: {},
+    querySelector(selector) {
+      return elements[selector] || null;
+    },
+    querySelectorAll(selector) {
+      return collections[selector] || [];
+    },
+    contains() {
+      return false;
+    }
+  };
+  const document = {
+    querySelector() {
+      return rootElement;
+    },
+    getElementById() {
+      return null;
+    },
+    listeners: {},
+    addEventListener(type, listener) {
+      this.listeners[type] = listener;
+    }
+  };
+  const translations = {
+    guestUser: "Guest",
+    authSignedOutRole: "Not signed in",
+    superAdmin: "Super Admin",
+    employer: "Employer"
+  };
+
+  window.HRLocalization = {
+    translate(key) {
+      return translations[key] || key;
+    }
+  };
+  vm.runInNewContext(read("components/layout/appShell.js"), {
+    window,
+    document,
+    console
+  });
+  window.HRAppShell.bindAccountMenu();
+
+  return {
+    trigger,
+    panel,
+    topName,
+    panelName,
+    topRole,
+    roleBadge,
+    document,
+    signInButton,
+    switchButton,
+    signOutButton
+  };
+}
+
 function getNavigationIds(config, accessControl) {
   const navigation = new FakeElement("nav");
   const sandbox = {
@@ -147,10 +251,11 @@ function getNavigationIds(config, accessControl) {
 test("demo Super Admin credentials create an authenticated Super Admin session", async () => {
   const storage = createStorage();
   const { service, authContext, events } = loadService(storage);
-  const result = await service.signIn("superadmin", "V9!rQ2#kLm7@zP4$xN8");
+  const result = await service.signIn("superadmin", "V9!rQ2#kLm7@zP4$xN8", "superAdmin");
 
   assert.equal(result.ok, true);
   assert.equal(result.user.Username, "superadmin");
+  assert.equal(result.user.AccountType, "superAdmin");
   assert.equal(result.user.PlatformRole, "Super Admin");
   assert.equal(result.user.IsActive, true);
   assert.ok(Number.isSafeInteger(authContext.getCurrentUser().PlatformUserID));
@@ -178,12 +283,12 @@ test("successful demo login reveals Super Admin navigation; Employer login hides
     !getNavigationIds(config, guard).includes(id)
   ));
 
-  await service.signIn("superadmin", "V9!rQ2#kLm7@zP4$xN8");
+  await service.signIn("superadmin", "V9!rQ2#kLm7@zP4$xN8", "superAdmin");
   const adminNavigationIds = getNavigationIds(config, guard);
   assert.ok(superAdminIds.every((id) => adminNavigationIds.includes(id)));
 
   service.signOut();
-  await service.signIn("employer", "EmployerDemo!2026");
+  await service.signIn("employer", "EmployerDemo!2026", "employer");
   const employerNavigationIds = getNavigationIds(config, guard);
   assert.ok(superAdminIds.every((id) => !employerNavigationIds.includes(id)));
   assert.ok(employerNavigationIds.includes("employer"));
@@ -191,9 +296,9 @@ test("successful demo login reveals Super Admin navigation; Employer login hides
 
 test("incorrect password and unknown username are rejected", async () => {
   const { service } = loadService(createStorage());
-  const incorrectPassword = await service.signIn("superadmin", "incorrect");
-  const oldPassword = await service.signIn("superadmin", "ChangeMe!2026");
-  const unknownUser = await service.signIn("not-a-demo-user", "V9!rQ2#kLm7@zP4$xN8");
+  const incorrectPassword = await service.signIn("superadmin", "incorrect", "superAdmin");
+  const oldPassword = await service.signIn("superadmin", "ChangeMe!2026", "superAdmin");
+  const unknownUser = await service.signIn("not-a-demo-user", "V9!rQ2#kLm7@zP4$xN8", "superAdmin");
   assert.equal(incorrectPassword.ok, false);
   assert.equal(incorrectPassword.reason, "invalid-credentials");
   assert.equal(oldPassword.ok, false);
@@ -205,7 +310,7 @@ test("incorrect password and unknown username are rejected", async () => {
 
 test("Employer demo account cannot access Super Admin routes", async () => {
   const { service, authContext } = loadService(createStorage());
-  const login = await service.signIn("employer", "EmployerDemo!2026");
+  const login = await service.signIn("employer", "EmployerDemo!2026", "employer");
   const config = loadRoutes();
   const guard = loadAccessControl(authContext);
 
@@ -217,10 +322,94 @@ test("Employer demo account cannot access Super Admin routes", async () => {
   assert.equal(guard.canAccessRoute(config.employerRoutes[0]), true);
 });
 
+test("the selected account type must match verified credentials and cannot elevate Employer", async () => {
+  const { service, authContext } = loadService(createStorage());
+  const guard = loadAccessControl(authContext);
+  const wrongAdminType = await service.signIn(
+    "superadmin",
+    "V9!rQ2#kLm7@zP4$xN8",
+    "employer"
+  );
+  assert.equal(wrongAdminType.ok, false);
+  assert.equal(wrongAdminType.reason, "account-type-mismatch");
+
+  const employerSelectedAsAdmin = await service.signIn(
+    "employer",
+    "EmployerDemo!2026",
+    "superAdmin"
+  );
+  assert.equal(employerSelectedAsAdmin.ok, false);
+  assert.equal(employerSelectedAsAdmin.reason, "account-type-mismatch");
+  assert.equal(authContext.getCurrentUser(), null);
+  assert.equal(guard.canAccessSuperAdmin(), false);
+
+  const employerLogin = await service.signIn(
+    "employer",
+    "EmployerDemo!2026",
+    "employer"
+  );
+  assert.equal(employerLogin.ok, true);
+  assert.equal(employerLogin.user.PlatformRole, "Employer");
+  assert.equal(employerLogin.user.AccountType, "employer");
+  assert.equal(guard.canAccessSuperAdmin(), false);
+});
+
+test("Employee and Job Seeker types stay visible but unavailable for platform demo login", async () => {
+  const { service, authContext } = loadService(createStorage());
+  for (const accountType of ["employee", "jobSeeker"]) {
+    const result = await service.signIn("employer", "EmployerDemo!2026", accountType);
+    assert.equal(result.ok, false);
+    assert.equal(result.reason, "account-type-unavailable");
+  }
+  const missingType = await service.signIn("superadmin", "V9!rQ2#kLm7@zP4$xN8");
+  assert.equal(missingType.ok, false);
+  assert.equal(missingType.reason, "account-type-required");
+  assert.equal(authContext.getCurrentUser(), null);
+});
+
+test("account dropdown badge follows authenticated identity across switch and sign out", async () => {
+  const { service, window } = loadService(createStorage());
+  const menu = mountAccountMenu(window);
+
+  menu.trigger.listeners.click();
+  assert.equal(menu.panel.hidden, false);
+  menu.document.listeners.keydown({
+    key: "Escape",
+    preventDefault() {}
+  });
+  assert.equal(menu.panel.hidden, true);
+  menu.trigger.listeners.click();
+  menu.document.listeners.click({ target: {} });
+  assert.equal(menu.panel.hidden, true);
+
+  assert.equal(menu.topName.textContent, "Guest");
+  assert.equal(menu.panelName.textContent, "Guest");
+  assert.equal(menu.topRole.textContent, "Not signed in");
+  assert.equal(menu.roleBadge.hidden, true);
+
+  await service.signIn("superadmin", "V9!rQ2#kLm7@zP4$xN8", "superAdmin");
+  assert.equal(menu.topName.textContent, "superadmin");
+  assert.equal(menu.panelName.textContent, "superadmin");
+  assert.equal(menu.roleBadge.textContent, "Super Admin");
+  assert.equal(menu.roleBadge.hidden, false);
+
+  menu.switchButton.listeners.click();
+  await service.signIn("employer", "EmployerDemo!2026", "employer");
+  assert.equal(menu.panelName.textContent, "employer");
+  assert.equal(menu.roleBadge.textContent, "Employer");
+  assert.equal(menu.roleBadge.hidden, false);
+
+  menu.signOutButton.listeners.click();
+  assert.equal(menu.topName.textContent, "Guest");
+  assert.equal(menu.panelName.textContent, "Guest");
+  assert.equal(menu.topRole.textContent, "Not signed in");
+  assert.equal(menu.roleBadge.hidden, true);
+});
+
 test("Super Admin session survives a new service instance after refresh", async () => {
   const storage = createStorage();
   const firstLoad = loadService(storage, 5000);
-  await firstLoad.service.signIn("superadmin", "V9!rQ2#kLm7@zP4$xN8");
+  await firstLoad.service.signIn("superadmin", "V9!rQ2#kLm7@zP4$xN8", "superAdmin");
 
   const refreshed = loadService(storage, 6000);
   assert.equal(refreshed.authContext.getCurrentUser(), null);
@@ -232,7 +421,7 @@ test("Super Admin session survives a new service instance after refresh", async 
 test("logout clears the stored session and immediately removes guarded access", async () => {
   const storage = createStorage();
   const { service, authContext, events } = loadService(storage);
-  await service.signIn("superadmin", "V9!rQ2#kLm7@zP4$xN8");
+  await service.signIn("superadmin", "V9!rQ2#kLm7@zP4$xN8", "superAdmin");
   const guard = loadAccessControl(authContext);
   assert.equal(guard.canAccessSuperAdmin(), true);
 
@@ -252,7 +441,7 @@ test("corrupt, edited, and expired sessions are denied", async () => {
 
   const editedStorage = createStorage();
   const original = loadService(editedStorage);
-  await original.service.signIn("employer", "EmployerDemo!2026");
+  await original.service.signIn("employer", "EmployerDemo!2026", "employer");
   const edited = JSON.parse(editedStorage.getItem(STORAGE_KEY));
   const editedPayload = JSON.parse(edited.payload);
   editedPayload.username = "superadmin";
@@ -264,7 +453,7 @@ test("corrupt, edited, and expired sessions are denied", async () => {
 
   const expiredStorage = createStorage();
   const expiring = loadService(expiredStorage, 1000);
-  await expiring.service.signIn("superadmin", "V9!rQ2#kLm7@zP4$xN8");
+  await expiring.service.signIn("superadmin", "V9!rQ2#kLm7@zP4$xN8", "superAdmin");
   expiring.setTime(1000 + (8 * 60 * 60 * 1000));
   assert.equal(expiring.authContext.getCurrentUser(), null);
   assert.equal(expiredStorage.getItem(STORAGE_KEY), null);
@@ -279,6 +468,11 @@ test("dashboard includes sign-in and accessible account dropdown controls", () =
   assert.match(html, /data-auth-switch/);
   assert.match(html, /data-auth-sign-out/);
   assert.match(html, /id="platformLoginDialog"/);
+  assert.match(html, /name="accountType"[^>]*required/);
+  for (const accountType of ["superAdmin", "employer", "employee", "jobSeeker"]) {
+    assert.match(html, new RegExp(`<option value="${accountType}"`));
+  }
+  assert.match(html, /data-user-role-badge/);
   assert.match(html, /data-auth-password-toggle/);
   assert.match(html, /data-auth-close/);
   assert.match(read("components/layout/appShell.js"), /event\.key === "Escape"/);
@@ -294,6 +488,12 @@ test("login labels and errors are present in Arabic and English", () => {
       "authLoginTitle",
       "authUsernameLabel",
       "authPasswordLabel",
+      "authAccountTypeLabel",
+      "authAccountTypePlaceholder",
+      "authAccountTypeEmployer",
+      "authAccountTypeEmployee",
+      "authAccountTypeMismatch",
+      "authAccountTypeUnavailable",
       "authSignIn",
       "authInvalidCredentials",
       "authContinueAsGuest"

@@ -7,6 +7,7 @@
     superadmin: Object.freeze({
       username: "superadmin",
       password: "V9!rQ2#kLm7@zP4$xN8",
+      accountType: "superAdmin",
       PlatformRole: "Super Admin",
       roleKey: "superAdmin",
       IsActive: true,
@@ -15,6 +16,7 @@
     employer: Object.freeze({
       username: "employer",
       password: "EmployerDemo!2026",
+      accountType: "employer",
       PlatformRole: "Employer",
       roleKey: "employer",
       IsActive: true,
@@ -117,6 +119,7 @@
       isAuthenticated: true,
       PlatformUserID: platformUserId,
       Username: account.username,
+      AccountType: account.accountType,
       PlatformRole: account.PlatformRole,
       roleKey: account.roleKey,
       IsActive: account.IsActive,
@@ -174,8 +177,16 @@
     }
   }
 
-  async function signIn(username, password) {
+  async function signIn(username, password, accountType) {
     const normalizedUsername = String(username || "").trim().toLowerCase();
+    const selectedAccountType = String(accountType || "");
+    if (!selectedAccountType) {
+      return { ok: false, reason: "account-type-required" };
+    }
+    if (!["superAdmin", "employer"].includes(selectedAccountType)) {
+      return { ok: false, reason: "account-type-unavailable" };
+    }
+
     const account = demoAccounts[normalizedUsername];
     if (
       !account
@@ -185,6 +196,9 @@
       || password !== account.password
     ) {
       return { ok: false, reason: "invalid-credentials" };
+    }
+    if (account.accountType !== selectedAccountType) {
+      return { ok: false, reason: "account-type-mismatch" };
     }
 
     const session = {
