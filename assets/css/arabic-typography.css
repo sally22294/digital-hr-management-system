@@ -1,0 +1,146 @@
+html[dir="rtl"] {
+  --arabic-page-title-size: clamp(22px, 2.7vw, 30px);
+  --arabic-module-title-size: clamp(20px, 2.3vw, 27px);
+  --arabic-seeker-welcome-size: clamp(22px, 2.5vw, 28px);
+  --arabic-section-title-size: 17px;
+  --arabic-card-title-size: 15px;
+  --arabic-public-hero-size: clamp(34px, 4.7vw, 56px);
+  --arabic-public-page-title-size: clamp(33px, 4.7vw, 54px);
+  --arabic-public-section-size: clamp(24px, 2.5vw, 32px);
+}
+
+html[dir="rtl"] .topbar__title {
+  font-size: 15px;
+}
+
+html[dir="rtl"] .nav-item {
+  font-size: 13px;
+}
+
+html[dir="rtl"] .nav-item--secondary {
+  font-size: 12px;
+}
+
+html[dir="rtl"] .user-menu__copy strong {
+  font-size: 11px;
+}
+
+html[dir="rtl"] .app-main .welcome-panel h1 {
+  font-size: var(--arabic-page-title-size);
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+html[dir="rtl"] .app-main .page-heading__title {
+  font-size: var(--arabic-module-title-size);
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+html[dir="rtl"] .job-seeker-panel h2 {
+  font-size: 22px;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+html[dir="rtl"] .job-seeker-portal-welcome h2 {
+  font-size: var(--arabic-seeker-welcome-size);
+}
+
+html[dir="rtl"] .app-main .summary-card h2,
+html[dir="rtl"] .app-main .ui-empty-state h2,
+html[dir="rtl"] .job-seeker-portal-stat h2,
+html[dir="rtl"] .job-seeker-recent-card h3,
+html[dir="rtl"] .job-seeker-saved-card h2 {
+  font-size: var(--arabic-card-title-size);
+}
+
+html[dir="rtl"] .app-main .super-admin-section-heading h2,
+html[dir="rtl"] .app-main .super-admin-panel__heading h2,
+html[dir="rtl"] .app-main .employee-self-service__section h2,
+html[dir="rtl"] .app-main .employee-self-service__form h2,
+html[dir="rtl"] .job-seeker-portal-panel h2,
+html[dir="rtl"] .job-seeker-application-card__header h2,
+html[dir="rtl"] .job-seeker-selected-job h3 {
+  font-size: var(--arabic-section-title-size);
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+html[dir="rtl"] .platform-login-dialog__header h2,
+html[dir="rtl"] .ui-dialog h2 {
+  font-size: 18px;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+html[dir="rtl"] .public-site .public-nav a {
+  font-size: 14px;
+}
+
+html[dir="rtl"] .public-site .public-hero h1,
+html[dir="rtl"] .public-site .public-page-hero h1 {
+  font-size: var(--arabic-public-hero-size);
+  letter-spacing: 0;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+html[dir="rtl"] .public-site .public-page-hero h1 {
+  font-size: var(--arabic-public-page-title-size);
+}
+
+html[dir="rtl"] .public-site :is(
+  .public-section-heading h2,
+  .public-why h2,
+  .public-final-cta h2,
+  .public-stats .public-section-heading h2,
+  .public-contact-information .public-section-heading h2,
+  .public-contact-form-card .public-section-heading h2
+) {
+  font-size: var(--arabic-public-section-size);
+  line-height: 1.4;
+  letter-spacing: 0;
+  text-wrap: balance;
+}
+
+html[dir="rtl"] .public-site :is(
+  .public-jobs-results-heading h2,
+  .public-job-detail__section h2,
+  .public-faq-category > h2,
+  .public-policy-section h2
+) {
+  font-size: 19px;
+  line-height: 1.45;
+}
+
+html[dir="rtl"] .public-site :is(
+  .public-feature-card h3,
+  .public-job-card h3,
+  .public-contact-card h3,
+  .public-why-point h3
+) {
+  font-size: var(--arabic-card-title-size);
+  line-height: 1.5;
+}
+
+html[dir="rtl"] .public-site .public-journey-card h3 {
+  font-size: 18px;
+  line-height: 1.45;
+}
+
+html[dir="rtl"] .public-site .public-job-detail__title {
+  font-size: clamp(23px, 3.7vw, 31px);
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+@media (max-width: 600px) {
+  html[dir="rtl"] .public-site .public-hero h1 {
+    font-size: clamp(32px, 9vw, 44px);
+  }
+
+  html[dir="rtl"] .public-site .public-page-hero h1 {
+    font-size: clamp(31px, 9vw, 44px);
+  }
+}
