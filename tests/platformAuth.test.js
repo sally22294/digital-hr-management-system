@@ -373,14 +373,17 @@ test("account dropdown badge follows authenticated identity across switch and si
 
   menu.trigger.listeners.click();
   assert.equal(menu.panel.hidden, false);
+  assert.equal(menu.trigger.attributes["aria-expanded"], "true");
   menu.document.listeners.keydown({
     key: "Escape",
     preventDefault() {}
   });
   assert.equal(menu.panel.hidden, true);
+  assert.equal(menu.trigger.attributes["aria-expanded"], "false");
   menu.trigger.listeners.click();
   menu.document.listeners.click({ target: {} });
   assert.equal(menu.panel.hidden, true);
+  assert.equal(menu.trigger.attributes["aria-expanded"], "false");
 
   assert.equal(menu.topName.textContent, "Guest");
   assert.equal(menu.panelName.textContent, "Guest");
@@ -477,6 +480,21 @@ test("dashboard includes sign-in and accessible account dropdown controls", () =
   assert.match(html, /data-auth-close/);
   assert.match(read("components/layout/appShell.js"), /event\.key === "Escape"/);
   assert.match(read("components/layout/appShell.js"), /!root\.contains\(event\.target\)/);
+});
+
+test("user account chevron is decorative and follows the accessible menu state", () => {
+  const html = read("dashboard.html");
+  const styles = read("assets/css/main.css");
+  const icon = html.match(/<span class="user-menu__chevron" aria-hidden="true">([\s\S]*?)<\/span>/);
+
+  assert.ok(icon);
+  assert.match(icon[1], /<svg\b[^>]*focusable="false"/);
+  assert.match(icon[1], /<path\b/);
+  assert.doesNotMatch(icon[1], /⌄/);
+  assert.match(styles, /\.user-menu\[aria-expanded="true"\]\s+\.user-menu__chevron\s*\{[^}]*transform:\s*rotate\(180deg\)/s);
+  assert.match(styles, /\.user-menu__chevron\s*\{[^}]*transition:\s*color 180ms ease,\s*transform 180ms ease/s);
+  assert.match(styles, /\.user-menu:hover \.user-menu__chevron/);
+  assert.doesNotMatch(styles, /\.user-menu__copy,\s*\.user-menu__chevron\s*\{\s*display:\s*none;/);
 });
 
 test("login labels and errors are present in Arabic and English", () => {
