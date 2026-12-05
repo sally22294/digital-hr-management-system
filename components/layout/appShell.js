@@ -129,7 +129,7 @@ window.HRAppShell = {
 
       number.className = "nav-item__number-badge";
       number.setAttribute("aria-hidden", "true");
-      number.textContent = publicWebsiteLink.number;
+      number.textContent = "06";
 
       text.dataset.i18n = publicWebsiteLink.navigationKey;
       link.append(number, text);

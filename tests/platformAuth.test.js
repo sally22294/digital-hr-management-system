@@ -296,7 +296,7 @@ test("Super Admin sidebar preserves the required portal order, numbers, and dest
   );
   assert.deepEqual(
     links.map((link) => link.children[0].textContent),
-    ["01", "02", "03", "04", "05", "05"]
+    ["01", "02", "03", "04", "05", "06"]
   );
   assert.deepEqual(
     links.map((link) => link.href),
