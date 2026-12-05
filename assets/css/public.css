@@ -90,6 +90,10 @@ html[dir="rtl"] .public-site {
   gap: 24px;
 }
 
+.public-site:not(.job-seeker-site) .public-header__inner {
+  gap: clamp(8px, 1vw, 14px);
+}
+
 .public-brand {
   display: inline-flex;
   min-width: max-content;
@@ -134,6 +138,22 @@ html[dir="rtl"] .public-site {
   gap: clamp(16px, 2.5vw, 32px);
 }
 
+.public-site:not(.job-seeker-site) .public-brand {
+  flex: 0 0 auto;
+}
+
+.public-site:not(.job-seeker-site) .public-nav {
+  min-width: 0;
+  flex: 1 1 auto;
+  justify-content: center;
+  gap: clamp(8px, 1vw, 14px);
+}
+
+.public-site:not(.job-seeker-site) .public-nav a {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
 .public-nav a {
   position: relative;
   padding-block: 9px;
@@ -174,6 +194,17 @@ html[dir="rtl"] .public-nav a::after {
   display: flex;
   align-items: center;
   gap: 10px;
+}
+
+.public-site:not(.job-seeker-site) .public-header__actions {
+  flex: 0 0 auto;
+  gap: 8px;
+}
+
+.public-site:not(.job-seeker-site) .public-header__actions > .public-button {
+  flex-shrink: 0;
+  padding-inline: 14px;
+  white-space: nowrap;
 }
 
 .public-language {
@@ -1707,6 +1738,103 @@ html[dir="rtl"] .public-text-link:hover .public-text-link__icon {
     flex-direction: column;
     gap: 8px;
     font-size: 14px;
+  }
+}
+
+@media (max-width: 1100px) {
+  .public-site:not(.job-seeker-site) .public-header__inner {
+    min-height: 70px;
+    justify-content: flex-start;
+  }
+
+  .public-site:not(.job-seeker-site) .public-menu-toggle {
+    display: flex;
+    order: 3;
+    margin-inline-start: auto;
+  }
+
+  .public-site:not(.job-seeker-site) .public-header__actions {
+    order: 2;
+    margin-inline-start: auto;
+  }
+
+  .public-site:not(.job-seeker-site) .public-nav {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: calc(100% - 1px);
+    display: none;
+    flex: initial;
+    align-items: stretch;
+    gap: 0;
+    padding: 8px 15px 14px;
+    border: 1px solid var(--public-border);
+    border-top: 0;
+    border-radius: 0 0 14px 14px;
+    background: white;
+    box-shadow: 0 16px 25px rgba(23, 41, 67, 0.1);
+  }
+
+  .public-site:not(.job-seeker-site).public-site--menu-open .public-nav {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .public-site:not(.job-seeker-site) .public-nav a {
+    padding: 12px 5px;
+    border-bottom: 1px solid #edf0f4;
+    font-size: 14px;
+  }
+
+  .public-site:not(.job-seeker-site) .public-nav a:last-child {
+    border-bottom: 0;
+  }
+
+  .public-site:not(.job-seeker-site) .public-nav a::after {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .public-site:not(.job-seeker-site) .public-header__inner {
+    display: grid;
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      "brand language menu"
+      "cta cta cta";
+    gap: 8px;
+    padding-block: 10px;
+  }
+
+  .public-site:not(.job-seeker-site) .public-brand {
+    min-width: 0;
+    grid-area: brand;
+  }
+
+  .public-site:not(.job-seeker-site) .public-language {
+    grid-area: language;
+  }
+
+  .public-site:not(.job-seeker-site) .public-menu-toggle {
+    grid-area: menu;
+    order: initial;
+    margin: 0;
+  }
+
+  .public-site:not(.job-seeker-site) .public-header__actions {
+    display: contents;
+  }
+
+  .public-site:not(.job-seeker-site) .public-header__actions > .public-button {
+    display: inline-flex;
+    min-height: 36px;
+    grid-area: cta;
+    justify-self: start;
+    padding: 7px 12px;
+  }
+
+  .public-site:not(.job-seeker-site) .public-nav {
+    inset-block-start: 100%;
   }
 }
 
