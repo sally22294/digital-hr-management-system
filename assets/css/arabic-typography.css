@@ -77,7 +77,7 @@ html[dir="rtl"] .ui-dialog h2 {
 html[dir="rtl"] .public-site .public-nav a {
   font-size: 14px;
   font-weight: 500;
-  padding-left: 8px;
+  padding-left: 4px;
 }
 
 html[dir="rtl"] a.public-button.public-button--small.public-button--navy {
