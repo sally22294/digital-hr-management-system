@@ -47,7 +47,23 @@ window.HRAppShell = {
     navigation.replaceChildren();
     if (label) navigation.appendChild(label);
 
-    (primaryPortals || []).filter(canShowRoute).forEach((portal) => {
+    const portalDisplayOrder = [
+      "super-admin",
+      "super-admin-companies",
+      "employer",
+      "job-seeker",
+      "employee"
+    ];
+    const orderedPortals = (primaryPortals || []).filter(Boolean).slice().sort((left, right) => {
+      const leftOrder = portalDisplayOrder.indexOf(left.id);
+      const rightOrder = portalDisplayOrder.indexOf(right.id);
+      if (leftOrder < 0 && rightOrder < 0) return 0;
+      if (leftOrder < 0) return 1;
+      if (rightOrder < 0) return -1;
+      return leftOrder - rightOrder;
+    });
+
+    orderedPortals.filter(canShowRoute).forEach((portal) => {
       const link = document.createElement("a");
       const number = document.createElement("span");
       const text = document.createElement("span");
@@ -60,7 +76,7 @@ window.HRAppShell = {
 
       number.className = "nav-item__number-badge";
       number.setAttribute("aria-hidden", "true");
-      number.textContent = portal.number;
+      number.textContent = portal.id === "employee" ? "05" : portal.number;
 
       text.dataset.i18n = portal.navigationKey;
       link.append(number, text);

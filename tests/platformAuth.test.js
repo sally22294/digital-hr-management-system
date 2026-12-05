@@ -216,7 +216,7 @@ function mountAccountMenu(window) {
   };
 }
 
-function getNavigationIds(config, accessControl) {
+function renderNavigation(config, accessControl) {
   const navigation = new FakeElement("nav");
   const sandbox = {
     document: {
@@ -239,6 +239,11 @@ function getNavigationIds(config, accessControl) {
     config.jobSeekerRoutes,
     config.platformRoutes
   );
+  return navigation;
+}
+
+function getNavigationIds(config, accessControl) {
+  const navigation = renderNavigation(config, accessControl);
   const ids = [];
   function collect(element) {
     if (element.dataset.portalId) ids.push(element.dataset.portalId);
@@ -246,6 +251,12 @@ function getNavigationIds(config, accessControl) {
   }
   collect(navigation);
   return ids;
+}
+
+function getPrimaryNavigationLinks(config, accessControl) {
+  return renderNavigation(config, accessControl).children.map((item) =>
+    item.dataset.portalId ? item : item.children[0]
+  );
 }
 
 test("demo Super Admin credentials create an authenticated Super Admin session", async () => {
@@ -267,6 +278,41 @@ test("demo Super Admin credentials create an authenticated Super Admin session",
   assert.deepEqual(Object.keys(payload).sort(), ["expiresAt", "username", "version"]);
   assert.equal(JSON.stringify(stored).includes("V9!rQ2#kLm7@zP4$xN8"), false);
   assert.equal(JSON.stringify(stored).includes("PlatformRole"), false);
+});
+
+test("Super Admin sidebar preserves the required portal order, numbers, and destinations", async () => {
+  const config = loadRoutes();
+  const { service, authContext } = loadService(createStorage());
+  await service.signIn("superadmin", "V9!rQ2#kLm7@zP4$xN8", "superAdmin");
+
+  const reversedConfig = {
+    ...config,
+    portals: config.portals.slice().reverse()
+  };
+  const links = getPrimaryNavigationLinks(reversedConfig, loadAccessControl(authContext));
+  assert.deepEqual(
+    links.map((link) => link.dataset.portalId),
+    ["super-admin", "super-admin-companies", "employer", "job-seeker", "employee", "public-website"]
+  );
+  assert.deepEqual(
+    links.map((link) => link.children[0].textContent),
+    ["01", "02", "03", "04", "05", "05"]
+  );
+  assert.deepEqual(
+    links.map((link) => link.href),
+    [
+      "#dashboard",
+      "#companies",
+      "#employer",
+      "#job-seeker",
+      "#employee",
+      "./index.html"
+    ]
+  );
+  assert.deepEqual(
+    reversedConfig.portals.map((portal) => portal.id),
+    config.portals.slice().reverse().map((portal) => portal.id)
+  );
 });
 
 test("successful demo login reveals Super Admin navigation; Employer login hides it", async () => {
