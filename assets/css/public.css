@@ -135,7 +135,7 @@ html[dir="rtl"] .public-site {
 .public-nav {
   display: flex;
   align-items: center;
-  gap: clamp(16px, 2.5vw, 32px);
+  gap: 24px;
 }
 
 .public-site:not(.job-seeker-site) .public-brand {
@@ -159,8 +159,9 @@ html[dir="rtl"] .public-site {
   padding-block: 9px;
   color: #526174;
   font-size: 15px;
-  font-weight: 650;
+  font-weight: 600;
   transition: color 160ms ease;
+  padding-right: 8px;
 }
 
 .public-nav a::after {
